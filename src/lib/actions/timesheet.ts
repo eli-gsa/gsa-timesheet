@@ -73,15 +73,29 @@ async function assertCellsEditable(
 // Assigns a project to a batch of cells for one agent. Used by the timesheet
 // grid's "Assign project" action on a multi-select. Upserts so re-assigning an
 // already-filled cell just overwrites its project.
-export async function assignSlots(agentId: string, cells: CellRef[], projectId: string, mode: ZoneMode = "local") {
+export type ActionResult = { ok: true } | { ok: false; error: string };
+
+// Expected refusals (not assigned to the project, a locked slot, the weekly hours
+// limit) come back as { ok: false, error } so the grid can show them; a thrown
+// error would only surface as a generic failure in production.
+export async function assignSlots(
+  agentId: string,
+  cells: CellRef[],
+  projectId: string,
+  mode: ZoneMode = "local"
+): Promise<ActionResult> {
   const me = await getCurrentAgent();
   if (!me) throw new Error("Not signed in");
   if (me.id !== agentId && me.role !== "admin") throw new Error("Not allowed");
-  if (cells.length === 0) return;
+  if (cells.length === 0) return { ok: true };
 
   const supabase = await createClient();
   const zone = await resolveZone(supabase, me, agentId, mode);
-  await assertCellsEditable(supabase, me, agentId, zone, cells, projectId);
+  try {
+    await assertCellsEditable(supabase, me, agentId, zone, cells, projectId);
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Not allowed" };
+  }
 
   const { error } = await supabase.rpc("assign_slots_local", {
     p_agent: agentId,
@@ -90,7 +104,11 @@ export async function assignSlots(agentId: string, cells: CellRef[], projectId: 
     p_dates: cells.map((c) => c.date),
     p_slots: cells.map((c) => c.slot),
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    // The database refuses hours beyond a restricted week's schedule (migration 0016).
+    if (error.message.startsWith("Weekly limit reached")) return { ok: false, error: error.message };
+    throw new Error(error.message);
+  }
 
   const { data: project } = await supabase
     .from("projects")
@@ -107,6 +125,7 @@ export async function assignSlots(agentId: string, cells: CellRef[], projectId: 
   });
 
   revalidatePath("/timesheet");
+  return { ok: true };
 }
 
 // Clears (deletes) a batch of cells for one agent.

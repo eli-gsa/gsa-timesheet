@@ -107,6 +107,7 @@ export default function TimesheetGrid({
   const [isPending, startTransition] = useBusyTransition();
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [assignOpen, setAssignOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [leadsProject, setLeadsProject] = useState<Project | null>(null);
   const [projectsModalOpen, setProjectsModalOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -304,9 +305,15 @@ export default function TimesheetGrid({
   function handleAssign(projectId: string) {
     const cells = selectedCells();
     startTransition(async () => {
-      await assignSlots(viewing.id, cells, projectId, zoneMode);
-      setSelection(new Set());
+      const res = await assignSlots(viewing.id, cells, projectId, zoneMode);
       setAssignOpen(false);
+      if (!res.ok) {
+        // Keep the selection so nothing is lost; the reason is shown above the grid.
+        setNotice(res.error);
+        return;
+      }
+      setNotice(null);
+      setSelection(new Set());
       router.refresh();
     });
   }
@@ -361,6 +368,17 @@ export default function TimesheetGrid({
 
   return (
     <div onMouseUp={endDrag} onMouseLeave={endDrag}>
+      {notice && (
+        <div
+          role="alert"
+          className="mb-3 flex items-start gap-3 rounded-md border border-[#e5b3ad] bg-[#fbeceb] px-3 py-2 text-[13px] text-[#8a1f17]"
+        >
+          <span className="mr-auto">{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-[12px] underline shrink-0">
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
           <h2 className="text-[19px] font-semibold">

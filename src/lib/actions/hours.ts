@@ -314,3 +314,33 @@ export async function setBonusCurrency(projectId: string, currency: string) {
   });
   revalidatePath("/assigned-hours");
 }
+
+// Over-schedule restriction for one agent on one campaign. true = blocked from
+// logging beyond the hours assigned for a week; false = allowed (the default,
+// stored as no row). Enforced in the database (migration 0016).
+export async function setRestrictions(projectId: string, agentIds: string[], blocked: boolean) {
+  const me = await admin();
+  if (agentIds.length === 0) return;
+  if (agentIds.length > 1000) throw new Error("Too many agents at once");
+  const supabase = await createClient();
+  if (blocked) {
+    const { error } = await supabase.from("hour_restrictions").upsert(
+      agentIds.map((a) => ({ project_id: projectId, agent_id: a, updated_by: me.id, updated_at: new Date().toISOString() })),
+      { onConflict: "project_id,agent_id" }
+    );
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await supabase.from("hour_restrictions").delete().eq("project_id", projectId).in("agent_id", agentIds);
+    if (error) throw new Error(error.message);
+  }
+  for (const a of agentIds.length === 1 ? agentIds : [null]) {
+    await logAudit(supabase, {
+      actorId: me.id,
+      agentId: a,
+      projectId,
+      field: "hour_restriction",
+      newValue: blocked ? `blocked over schedule${a ? "" : ` (${agentIds.length} agents)`}` : `allowed over schedule${a ? "" : ` (${agentIds.length} agents)`}`,
+    });
+  }
+  revalidatePath("/timesheet");
+}

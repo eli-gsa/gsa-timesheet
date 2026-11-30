@@ -24,14 +24,16 @@ import {
   setColour,
   setHours,
   setHoursMany,
+  setRestrictions,
   updateWeek,
 } from "@/lib/actions/hours";
 import ExportDialog from "./ExportDialog";
 import FillDialog, { type FillTarget } from "./FillDialog";
+import { UK_ZONE, todayIn } from "@/lib/timezones";
 
 type P = { id: string; name: string; color: string; active: boolean };
 type A = { id: string; name: string; active: boolean };
-type View = "hours" | "bonus" | "leads";
+type View = "hours" | "bonus" | "leads" | "restrictions";
 type Many = { w: string; a: string; v: number | null }[];
 type FillSpec = { title: string; label: string; targets: FillTarget[] };
 
@@ -39,6 +41,7 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "hours", label: "Hours" },
   { key: "bonus", label: "Lead bonus" },
   { key: "leads", label: "Number of leads" },
+  { key: "restrictions", label: "Restrictions" },
 ];
 
 const kv = (rows: { week_id: string; agent_id: string }[], f: (r: never) => number) =>
@@ -69,6 +72,9 @@ export default function AssignHoursClient({
     kv(initial.leadCounts, (r: { leads: number }) => r.leads)
   );
   const [currencies, setCurrencies] = useState<Record<string, string>>(initial.currencies);
+  const [restricted, setRestricted] = useState<Set<string>>(
+    () => new Set(initial.restrictions.map((r) => `${r.project_id}|${r.agent_id}`))
+  );
   const [view, setView] = useState<View>("hours");
   const [exportOpen, setExportOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -87,6 +93,7 @@ export default function AssignHoursClient({
     setRates(kv(d.rates, (r: { amount: number }) => r.amount));
     setLeadCounts(kv(d.leadCounts, (r: { leads: number }) => r.leads));
     setCurrencies(d.currencies);
+    setRestricted(new Set(d.restrictions.map((r) => `${r.project_id}|${r.agent_id}`)));
   }, []);
 
   // Other admins' edits show up on their own: refresh every 30s and when the tab
@@ -191,18 +198,19 @@ export default function AssignHoursClient({
             </button>
           ))}
         </div>
-        {view !== "hours" && (
+        {view !== "restrictions" && (
           <button
             onClick={() => setExportOpen(true)}
             className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 text-[12.5px] hover:bg-[#f3f2ee]"
           >
-            Export PDF…
+            {view === "hours" ? "Export Excel…" : "Export PDF…"}
           </button>
         )}
         <span className="text-[12px] text-[#898781]">
           {view === "hours" && "Hours assigned per agent per week."}
           {view === "bonus" && "Bonus paid per lead, per agent per week. 0 or blank = no bonus."}
           {view === "leads" && "Leads counted automatically from agents' timesheets (by lead date). Read-only."}
+          {view === "restrictions" && "Blocked = the agent can't log more hours in a week than assigned (prefilling later weeks within their hours is fine). Default: allowed."}
         </span>
       </div>
 
@@ -257,6 +265,17 @@ export default function AssignHoursClient({
             rates={rates}
             leadCounts={leadCounts}
             currency={currencies[p.id] ?? DEFAULT_CURRENCY}
+            restricted={restricted}
+            onRestrict={(agentIds, blocked) =>
+              setRestricted((cur) => {
+                const n = new Set(cur);
+                for (const a of agentIds) {
+                  if (blocked) n.add(`${p.id}|${a}`);
+                  else n.delete(`${p.id}|${a}`);
+                }
+                return n;
+              })
+            }
             view={view}
             brush={brush}
             forceOpen={q.length > 0}
@@ -307,6 +326,7 @@ export default function AssignHoursClient({
 
       {exportOpen && (
         <ExportDialog
+          kind={view === "hours" ? "hours" : "leads"}
           projects={projects}
           agents={agents}
           weeks={weeks}
@@ -329,6 +349,8 @@ function CampaignTable({
   rates,
   leadCounts,
   currency,
+  restricted,
+  onRestrict,
   view,
   brush,
   forceOpen,
@@ -352,6 +374,8 @@ function CampaignTable({
   rates: Record<string, number>;
   leadCounts: Record<string, number>;
   currency: string;
+  restricted: Set<string>;
+  onRestrict: (agentIds: string[], blocked: boolean) => void;
   view: View;
   brush: string | null | undefined;
   forceOpen: boolean;
@@ -430,8 +454,15 @@ function CampaignTable({
     });
   }
 
-  const unit = hoursView ? "h" : bonusView ? currency : "leads";
-  const headline = hoursView ? fmtHrs(grand) : bonusView ? formatNumber(grandMoney) : String(grandLeads);
+  const blockedCount = rows.filter((r) => restricted.has(`${project.id}|${r.id}`)).length;
+  const unit = hoursView ? "h" : bonusView ? currency : view === "restrictions" ? "blocked" : "leads";
+  const headline = hoursView
+    ? fmtHrs(grand)
+    : bonusView
+      ? formatNumber(grandMoney)
+      : view === "restrictions"
+        ? String(blockedCount)
+        : String(grandLeads);
 
   return (
     <section className="rounded-lg border border-[#e1e0d9] bg-white">
@@ -465,7 +496,7 @@ function CampaignTable({
             </select>
           </label>
         )}
-        {!(view === "leads") && weeks.length > 0 && (
+        {(view === "hours" || view === "bonus") && weeks.length > 0 && (
           <button
             onClick={() => openFill(`${project.name}: all weeks, all agents`, `${project.name} (campaign)`, weeks, active)}
             className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] hover:bg-[#f3f2ee]"
@@ -479,7 +510,22 @@ function CampaignTable({
         </span>
       </header>
 
-      {isOpen && (
+      {isOpen && view === "restrictions" && (
+        <div className="p-3 overflow-x-auto">
+          <RestrictionsBody
+            projectId={project.id}
+            weeks={weeks}
+            rows={rows}
+            cells={cells}
+            logged={logged}
+            restricted={restricted}
+            run={run}
+            onRestrict={onRestrict}
+          />
+        </div>
+      )}
+
+      {isOpen && view !== "restrictions" && (
         <div className="p-3 overflow-x-auto">
           {weeks.length === 0 ? (
             <div className="flex items-center gap-2 text-[13px] text-[#52514e]">
@@ -718,6 +764,122 @@ function CampaignTable({
         />
       )}
     </section>
+  );
+}
+
+// Per agent: may they log beyond the hours assigned for a week? Shows the current
+// (or next) week's assigned vs logged hours for context.
+function RestrictionsBody({
+  projectId,
+  weeks,
+  rows,
+  cells,
+  logged,
+  restricted,
+  run,
+  onRestrict,
+}: {
+  projectId: string;
+  weeks: HourWeek[];
+  rows: { id: string; name: string; active: boolean; unassigned: boolean }[];
+  cells: Record<string, number>;
+  logged: Record<string, number>;
+  restricted: Set<string>;
+  run: (fn: () => Promise<void>) => Promise<void>;
+  onRestrict: (agentIds: string[], blocked: boolean) => void;
+}) {
+  const today = todayIn(UK_ZONE);
+  const current = weeks.find((w) => w.start_date <= today && today <= w.end_date);
+  const upcoming = weeks.find((w) => w.start_date > today);
+  const wk = current ?? upcoming;
+  const editable = rows.filter((r) => !r.unassigned && r.active);
+  const isBlocked = (a: string) => restricted.has(`${projectId}|${a}`);
+
+  function set(ids: string[], blocked: boolean) {
+    if (ids.length === 0) return;
+    run(async () => {
+      await setRestrictions(projectId, ids, blocked);
+      onRestrict(ids, blocked);
+    });
+  }
+
+  if (rows.length === 0) return <p className="text-[13px] text-[#898781]">No agents are assigned to this campaign.</p>;
+  return (
+    <>
+      <div className="flex items-center gap-2 mb-2 text-[12.5px]">
+        <button
+          onClick={() => set(editable.filter((r) => !isBlocked(r.id)).map((r) => r.id), true)}
+          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]"
+        >
+          Block all
+        </button>
+        <button
+          onClick={() => set(editable.filter((r) => isBlocked(r.id)).map((r) => r.id), false)}
+          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]"
+        >
+          Allow all
+        </button>
+        <span className="text-[#898781]">Applies to assigned, active agents.</span>
+      </div>
+      <table className="text-[13px] border-separate border-spacing-0 min-w-full">
+        <thead>
+          <tr>
+            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[160px]">Agent</th>
+            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[220px]">Logging over schedule</th>
+            <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[190px]">
+              {wk ? `${current ? "This week" : "Next week"} · ${fmtRange(wk.start_date, wk.end_date)}` : "This week"}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const blocked = isBlocked(r.id);
+            const a = wk ? cells[cellKey(wk.id, r.id)] : undefined;
+            const l = wk ? halfToHours(logged[cellKey(wk.id, r.id)] ?? 0) : 0;
+            const atLimit = blocked && a !== undefined && l >= a;
+            return (
+              <tr key={r.id} className={r.unassigned || !r.active ? "opacity-60" : ""}>
+                <td className="px-2 py-1.5 border-b border-[#f0efe9]">
+                  {r.name}
+                  {r.unassigned && (
+                    <span className="ml-1.5 rounded bg-[#ececE6] px-1.5 py-0.5 text-[10.5px] text-[#52514e]">Unassigned</span>
+                  )}
+                </td>
+                <td className="px-2 py-1.5 border-b border-[#f0efe9]">
+                  <div className="inline-flex rounded-md border border-[#c3c2b7] bg-white p-0.5 text-[12px]">
+                    <button
+                      onClick={() => blocked && set([r.id], false)}
+                      className={`rounded px-2.5 py-0.5 ${!blocked ? "bg-[#e6f4ea] text-[#1e6b34] font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+                    >
+                      Allowed
+                    </button>
+                    <button
+                      onClick={() => !blocked && set([r.id], true)}
+                      className={`rounded px-2.5 py-0.5 ${blocked ? "bg-[#fbeceb] text-[#8a1f17] font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+                    >
+                      Blocked
+                    </button>
+                  </div>
+                  {atLimit && <span className="ml-2 text-[11.5px] text-[#8a1f17]">at limit</span>}
+                </td>
+                <td className="px-2 py-1.5 border-b border-[#f0efe9] text-right tabular-nums">
+                  {wk ? (
+                    <>
+                      {fmtHrs(l)} logged / {a === undefined ? "–" : `${fmtHrs(a)}h`} assigned
+                    </>
+                  ) : (
+                    <span className="text-[#898781]">no current week</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="mt-2 text-[11.5px] text-[#898781]">
+        Not enforced for dates outside a scheduled week, or for weeks where no hours have been entered for the agent. Hours already logged are never removed.
+      </p>
+    </>
   );
 }
 

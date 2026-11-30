@@ -6,6 +6,9 @@ import type { Agent, Project, TimesheetEntry } from "@/lib/types";
 import { fmtHours } from "@/lib/types";
 import { BarChartH, ChartLegend, LineChartMulti } from "@/components/charts";
 import SearchMultiSelect from "@/components/SearchMultiSelect";
+import { buildReportsWorkbook } from "@/lib/reportsXlsx";
+import { XLSX_MIME } from "@/lib/xlsx";
+import { downloadBytes } from "@/lib/download";
 import { resolveSelection, type GroupLite } from "@/lib/groups";
 
 const COMBINED = "combined";
@@ -218,29 +221,32 @@ export default function ReportsClient({
     router.push(`/reports?${sp.toString()}`);
   }
 
-  function exportCsv() {
-    const header = "Date,Time,Agent,Project,Hours";
-    const lines = entries
-      .slice()
-      .sort((a, b) => (a.entry_date + a.slot < b.entry_date + b.slot ? -1 : 1))
-      .map((e) => {
-        const agent = agentById.get(e.agent_id);
-        const project = projectById.get(e.project_id);
-        const h = Math.floor(e.slot / 2);
-        const min = (e.slot % 2) * 30;
-        const time = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-        return [e.entry_date, time, csvEscape(agent?.name ?? e.agent_id), csvEscape(project?.name ?? e.project_id), "0.5"].join(
-          ","
-        );
-      });
-    const csv = [header, ...lines].join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `hours-export-${to}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  function exportXlsx() {
+    const scopeLabel =
+      selection.length === 0
+        ? "All campaigns"
+        : selection
+            .map((t) =>
+              t.startsWith("g:")
+                ? `${groups.find((g) => g.id === t.slice(2))?.name ?? "Group"} (group)`
+                : (projectById.get(t.slice(2))?.name ?? "Campaign")
+            )
+            .join(", ");
+    const bytes = buildReportsWorkbook({
+      entries: entries.map((e) => ({
+        entry_date: e.entry_date,
+        slot: e.slot,
+        agent: agentById.get(e.agent_id)?.name ?? e.agent_id,
+        campaign: projectById.get(e.project_id)?.name ?? e.project_id,
+      })),
+      from,
+      to,
+      agentLabel: agentFilter === "all" ? "All agents" : (agentById.get(agentFilter)?.name ?? "Agent"),
+      scopeLabel,
+      view,
+      combinedName,
+    });
+    downloadBytes(bytes, `hours-report-${from}-to-${to}.xlsx`, XLSX_MIME);
   }
 
   return (
@@ -321,9 +327,9 @@ export default function ReportsClient({
         </div>
         <button
           className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] font-semibold ml-auto"
-          onClick={exportCsv}
+          onClick={exportXlsx}
         >
-          Export CSV
+          Export Excel
         </button>
       </div>
 
@@ -448,11 +454,6 @@ export default function ReportsClient({
       )}
     </div>
   );
-}
-
-function csvEscape(s: string) {
-  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

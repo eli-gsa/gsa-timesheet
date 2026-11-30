@@ -78,6 +78,11 @@ Total hands-on time: roughly 30–45 minutes.
      a `lead_date` on every lead (existing leads are back-filled), and campaign
      groups for Reports. Additive; no existing data is changed. Run **before**
      deploying.
+   - `supabase/migrations/0016_hour_budget_restrictions.sql` — optional "stay
+     within schedule" restriction per agent per campaign (Assign Hours and Lead
+     Bonuses -> Restrictions). New table plus a database check on timesheet
+     entries. Nothing changes for anyone until a restriction is switched on.
+     Run **before** deploying.
    - *(Optional, only if the read-only `reporting` schema exists)*
      `supabase/reporting_views_utc.sql` — adds `timezone`, `agent_timezone`
      and `starts_at_utc` to the reporting views.

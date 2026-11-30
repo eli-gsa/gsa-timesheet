@@ -7,13 +7,15 @@ import { useBusyTransition } from "@/components/BusyOverlay";
 import { fmtHours } from "@/lib/types";
 import {
   addMonthsYm,
-  csvCell,
   currencyOptions,
   formatNumber,
   lineAmount,
   monthLabelLong,
   type RateCell,
 } from "@/lib/invoicing";
+import { buildInvoicingWorkbook } from "@/lib/invoicingXlsx";
+import { XLSX_MIME } from "@/lib/xlsx";
+import { downloadBytes } from "@/lib/download";
 import { saveInvoiceRates, suggestInvoiceNumber, type RateChange } from "@/lib/actions/invoicing";
 
 type AgentRow = { id: string; name: string };
@@ -138,34 +140,16 @@ export default function InvoicingClient({
     });
   }
 
-  function exportCsv() {
-    const rows: (string | number)[][] = [];
-    const head = ["Agent", ...shownProjects.map((p) => p.name), "Total"];
-    rows.push([`Monthly hours - ${monthLabelLong(month)}`]);
-    rows.push(head);
-    for (const a of shownAgents) {
-      rows.push([a.name, ...shownProjects.map((p) => hh(a.id, p.id) * 0.5), rowHH[a.id] * 0.5]);
-    }
-    rows.push(["Total", ...shownProjects.map((p) => colHH[p.id] * 0.5), grandHH * 0.5]);
-    rows.push([]);
-    rows.push([`Hourly rates (${currency})`]);
-    rows.push(["Agent", ...shownProjects.map((p) => p.name)]);
-    for (const a of shownAgents) rows.push([a.name, ...shownProjects.map((p) => rateOf(a.id, p.id) ?? "")]);
-    rows.push([]);
-    rows.push([`Amount due (${currency})`]);
-    rows.push(head);
-    for (const a of shownAgents) {
-      rows.push([a.name, ...shownProjects.map((p) => amount(a.id, p.id)), r2(rowAmt(a.id))]);
-    }
-    rows.push(["Total", ...shownProjects.map((p) => r2(colAmt(p.id))), r2(grandAmt)]);
-
-    const csv = rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `invoicing-${month}-${currency}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  function exportXlsx() {
+    const bytes = buildInvoicingWorkbook({
+      month,
+      currency,
+      agents: shownAgents,
+      projects: shownProjects,
+      halfHours: hh,
+      rate: rateOf,
+    });
+    downloadBytes(bytes, `invoicing-${month}-${currency}.xlsx`, XLSX_MIME);
   }
 
   const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] font-medium whitespace-nowrap";
@@ -217,8 +201,8 @@ export default function InvoicingClient({
             <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />
             Hide all-zero rows/columns
           </label>
-          <button className={btn} onClick={exportCsv}>
-            Export CSV
+          <button className={btn} onClick={exportXlsx}>
+            Export Excel
           </button>
         </div>
       </div>

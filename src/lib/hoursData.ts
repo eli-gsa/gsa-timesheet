@@ -12,13 +12,14 @@ export type AssignData = {
   rates: LeadRate[];
   leadCounts: LeadCount[];
   currencies: Record<string, string>; // project_id -> currency code
+  restrictions: { project_id: string; agent_id: string }[]; // blocked from logging over schedule
   assigned: { project_id: string; agent_id: string }[];
 };
 
 // Everything the admin Assign Hours page shows (admin session: RLS lets them
 // read it all). Paged, so it never hits the API's 1,000-row cap.
 export async function loadAssignData(sb: Sb): Promise<AssignData> {
-  const [weeks, cells, colours, assigned, logged, rates, leadCounts, currencies] = await Promise.all([
+  const [weeks, cells, colours, assigned, logged, rates, leadCounts, currencies, restrictions] = await Promise.all([
     fetchAll<HourWeek>(
       (f, t) =>
         sb.from("hour_weeks").select("id, project_id, start_date, end_date").order("start_date").order("id").range(f, t) as never
@@ -39,6 +40,7 @@ export async function loadAssignData(sb: Sb): Promise<AssignData> {
     leadRatesAll(sb),
     leadCountsPerWeek(sb, null),
     leadCurrencies(sb),
+    restrictionsAll(sb),
   ]);
   return {
     weeks,
@@ -48,6 +50,7 @@ export async function loadAssignData(sb: Sb): Promise<AssignData> {
     rates,
     leadCounts,
     currencies,
+    restrictions,
     assigned,
   };
 }
@@ -98,6 +101,18 @@ export async function leadCountsPerWeek(sb: Sb, agentId: string | null): Promise
           .range(f, t) as never
     );
     return rows.map((r) => ({ ...r, leads: Number(r.leads) }));
+  } catch {
+    return [];
+  }
+}
+
+// Agents blocked from logging beyond their scheduled hours (migration 0016).
+export async function restrictionsAll(sb: Sb): Promise<{ project_id: string; agent_id: string }[]> {
+  try {
+    return await fetchAll<{ project_id: string; agent_id: string }>(
+      (f, t) =>
+        sb.from("hour_restrictions").select("project_id, agent_id").order("project_id").order("agent_id").range(f, t) as never
+    );
   } catch {
     return [];
   }

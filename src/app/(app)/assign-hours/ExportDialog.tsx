@@ -11,12 +11,14 @@ type A = { id: string; name: string };
 // PDF export of lead bonuses: per campaign, or per agent per campaign; choose the
 // campaigns, the agents and the weeks. Several files download as one zip.
 export default function ExportDialog({
+  kind,
   projects,
   agents,
   weeks,
   participants,
   onClose,
 }: {
+  kind: "hours" | "leads";
   projects: P[];
   agents: A[];
   weeks: HourWeek[];
@@ -70,18 +72,18 @@ export default function ExportDialog({
     setError(null);
     try {
       const sp = new URLSearchParams({
-        mode,
         campaigns: campaignIds.join(","),
         agents: agentSel.join(","),
         weeks: weekSel.join(","),
       });
-      const res = await fetch(`/assign-hours/export?${sp.toString()}`);
+      if (kind === "leads") sp.set("mode", mode);
+      const res = await fetch(`/assign-hours/${kind === "hours" ? "export-hours" : "export"}?${sp.toString()}`);
       if (!res.ok) {
         setError((await res.text()) || "Export failed");
         return;
       }
       const blob = await res.blob();
-      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "lead-bonuses.pdf";
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? (kind === "hours" ? "hours-schedule.xlsx" : "lead-bonuses.pdf");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = name;
@@ -99,8 +101,9 @@ export default function ExportDialog({
   return (
     <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/30 flex items-start justify-center p-4 pt-16" onClick={onClose}>
       <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h4 className="font-semibold mb-3">Export lead bonuses (PDF)</h4>
+        <h4 className="font-semibold mb-3">{kind === "hours" ? "Export hours schedule (Excel)" : "Export lead bonuses (PDF)"}</h4>
 
+        {kind === "leads" && (
         <div className="flex gap-4 mb-3 text-[13px]">
           <label className="flex items-center gap-1.5">
             <input type="radio" checked={mode === "agent"} onChange={() => setMode("agent")} />
@@ -111,6 +114,7 @@ export default function ExportDialog({
             Per campaign
           </label>
         </div>
+        )}
 
         <div className="flex flex-col gap-3 text-[12px] text-[#52514e]">
           <div>
@@ -127,7 +131,7 @@ export default function ExportDialog({
             </div>
           </div>
           <div>
-            Agents {mode === "campaign" && <span className="text-[#898781]">(included in each campaign PDF)</span>}
+            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#898781]">({kind === "hours" ? "included in each campaign sheet" : "included in each campaign PDF"})</span>}
             <div className="mt-1">
               <SearchMultiSelect
                 width={440}
@@ -187,7 +191,7 @@ export default function ExportDialog({
         {error && <p className="mt-3 text-[12.5px] text-[#8a1f17]">{error}</p>}
         <div className="mt-4 flex items-center gap-2">
           <span className="text-[12px] text-[#898781] mr-auto">
-            {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · several files download as one zip` : "Choose campaigns, agents and weeks"}
+            {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · ${kind === "hours" ? "one workbook, a sheet per campaign" : "several files download as one zip"}` : "Choose campaigns, agents and weeks"}
           </span>
           <button onClick={onClose} className="rounded-md border border-[#c3c2b7] px-3 py-1.5 text-[12.5px]">
             Close

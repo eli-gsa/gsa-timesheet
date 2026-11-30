@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Agent, AuditLogRow, Project } from "@/lib/types";
+import { downloadBytes } from "@/lib/download";
+import { XLSX_MIME } from "@/lib/xlsx";
 
 export default function AuditClient({
   rows,
@@ -27,6 +29,33 @@ export default function AuditClient({
   const agentById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const [expFrom, setExpFrom] = useState("");
+  const [expTo, setExpTo] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [expError, setExpError] = useState<string | null>(null);
+
+  // Exports every row matching the agent/project filters on screen, optionally
+  // limited to a UK date range (not just the page being shown).
+  async function exportXlsx() {
+    setExporting(true);
+    setExpError(null);
+    try {
+      const sp = new URLSearchParams({ agent: agentFilter, project: projectFilter });
+      if (expFrom) sp.set("from", expFrom);
+      if (expTo) sp.set("to", expTo);
+      const res = await fetch(`/audit/export?${sp.toString()}`);
+      if (!res.ok) {
+        setExpError((await res.text()) || "Export failed");
+        return;
+      }
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "audit-log.xlsx";
+      downloadBytes(new Uint8Array(await res.arrayBuffer()), name, XLSX_MIME);
+    } catch {
+      setExpError("Export failed");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function setParam(key: string, value: string) {
     const sp = new URLSearchParams({ agent: agentFilter, project: projectFilter, page: "0" });
@@ -78,7 +107,23 @@ export default function AuditClient({
             ))}
           </select>
         </label>
+        <label className="flex flex-col gap-1 text-[12px] text-[#52514e] ml-auto">
+          Export from
+          <input type="date" value={expFrom} onChange={(e) => setExpFrom(e.target.value)} className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]" />
+        </label>
+        <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
+          to
+          <input type="date" value={expTo} onChange={(e) => setExpTo(e.target.value)} className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]" />
+        </label>
+        <button
+          onClick={exportXlsx}
+          disabled={exporting}
+          className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] font-semibold disabled:opacity-50"
+        >
+          {exporting ? "Preparing…" : "Export Excel"}
+        </button>
       </div>
+      {expError && <p className="-mt-2 mb-3 text-[12.5px] text-[#8a1f17]">{expError}</p>}
 
       <div className="border border-[#e1e0d9] rounded-lg overflow-auto max-h-[65vh]">
         <table className="w-full text-[12.5px] border-collapse">

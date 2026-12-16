@@ -83,6 +83,11 @@ Total hands-on time: roughly 30–45 minutes.
      Bonuses -> Restrictions). New table plus a database check on timesheet
      entries. Nothing changes for anyone until a restriction is switched on.
      Run **before** deploying.
+   - `supabase/migrations/0017_guide_contacts.sql` — the Help guide: two new
+     roles ("head admin", "head technical" — display/contact only), a function
+     that lets signed-in users read who holds them, and a table for the
+     "Was this helpful?" feedback (Audit log -> Feedback). Additive. Run
+     **before** deploying.
    - *(Optional, only if the read-only `reporting` schema exists)*
      `supabase/reporting_views_utc.sql` — adds `timezone`, `agent_timezone`
      and `starts_at_utc` to the reporting views.
@@ -178,6 +183,40 @@ matches the prototype's behaviour.
   until it resolves, so you can't fire off a second action while the first
   is still in flight. One shared mechanism (`src/components/BusyOverlay.tsx`)
   drives this everywhere rather than each page having its own.
+
+- **Export formats (no SQL).** Every export now has an Excel / PDF / Both
+  selector (Both downloads as one zip). Hours schedule, Reports and the
+  Invoicing grid gained PDF; Lead bonuses / Number of leads gained Excel
+  (with a choice of number of leads, rate and bonus, or all). The audit-log
+  export stays Excel only. The per-agent invoice PDF is unchanged.
+
+- **Help guide (SQL 0017 first).** New **Help** tab for everyone: the Agent
+  guide (task list, search, step-by-step tasks, troubleshooting, glossary, who
+  to contact, what's new), "?" buttons on My Timesheet / My Summary / Schedule
+  that jump to the matching task, a "Was this helpful?" question on every task
+  (answers land in **Audit log -> Feedback**), and **Download PDF**. Agents can
+  only download the Agent guide (enforced on the server); every download is
+  logged in the Audit log as `guide_download`. Set who the contacts are under
+  **Agents -> Guide contact** (Head admin / Head technical); the guide's
+  "Who to contact" updates by itself. The guide's text lives in
+  `src/lib/guide/agentGuide.ts`. **Rule: every app update also updates the
+  guide** (edit that file, add a line to `news`, bump `updated`/`version`).
+
+- **Admin guide (no SQL).** Admins also get the **Admin guide** on the Help
+  tab, in a **Simple** and a **Detailed** edition (drop-downs at the top; the
+  Detailed edition adds the developer handover: architecture, accounts,
+  environment variables, all migrations, Google sign-in, deploying, backups,
+  support). **Download PDF** lets an admin pick the edition. Agents never
+  receive any Admin-guide content, and the server refuses their PDF request.
+  The text lives in `src/lib/guide/adminGuide.ts` (tasks, troubleshooting,
+  glossary) and `src/lib/guide/adminDeveloper.ts` (handover). Each task has full
+  `steps` for the Detailed edition and short `simple` steps for the Simple
+  edition (which also keeps only warnings and drops the handover). **Same
+  rule:** a change to an admin page updates `adminGuide.ts` (and a new SQL file
+  or hosting change updates `adminDeveloper.ts`), with a `news` line.
+- **Delete warning (no SQL).** Deleting an agent or campaign that has logged
+  hours now says clearly that genuine, accurate hours mean **Archive**, not
+  Delete. Behaviour is otherwise unchanged (there is no hard block).
 
 ## What's still genuinely a decision, not a default
 

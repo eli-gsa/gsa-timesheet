@@ -7,6 +7,9 @@ import { loggedPerWeek, restrictionsAll } from "@/lib/hoursData";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
 import { buildHoursWorkbook, type HoursSheet } from "@/lib/hoursXlsx";
 import { XLSX_MIME } from "@/lib/xlsx";
+import { buildHoursPdf } from "@/lib/hoursPdf";
+import { buildZip } from "@/lib/zip";
+import { PDF_MIME, ZIP_MIME, parseFormat, wantsPdf, wantsXlsx } from "@/lib/exportFormat";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +18,9 @@ const bad = (status: number, message: string) =>
   new NextResponse(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 const list = (s: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
-// GET /assign-hours/export-hours?campaigns=id,id&agents=id,id&weeks=start_end,start_end
-// Admin only. Assigned vs logged hours per agent per week, one sheet per campaign.
+// GET /assign-hours/export-hours?campaigns=..&agents=..&weeks=start_end,..&format=xlsx|pdf|both
+// Admin only. Assigned vs logged hours per agent per week: one workbook with a sheet
+// per campaign, and/or one PDF per campaign. Several files download as a zip.
 export async function GET(request: NextRequest) {
   const me = await getCurrentAgent();
   if (!me) return bad(401, "Not signed in");
@@ -26,6 +30,7 @@ export async function GET(request: NextRequest) {
   const campaignIds = list(sp.get("campaigns"));
   const agentIds = list(sp.get("agents"));
   const weekKeys = list(sp.get("weeks"));
+  const format = parseFormat(sp.get("format"));
   if (!campaignIds.length || !agentIds.length || !weekKeys.length) return bad(400, "Pick campaigns, agents and weeks");
   if (campaignIds.length > 200 || agentIds.length > 500 || weekKeys.length > 200) return bad(400, "Too many selected");
   if (![...campaignIds, ...agentIds].every((i) => UUID.test(i))) return bad(400, "Invalid request");
@@ -85,12 +90,34 @@ export async function GET(request: NextRequest) {
   if (!sheets.length) return bad(409, "Nothing to export: none of those campaigns have the chosen weeks.");
 
   const generated = todayIn(UK_ZONE);
-  const bytes = buildHoursWorkbook(sheets, generated);
-  return new NextResponse(Buffer.from(bytes), {
+  const files: { name: string; data: Uint8Array }[] = [];
+  const safeName = (n: string) => n.normalize("NFKD").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "x";
+  if (wantsXlsx(format)) files.push({ name: `HoursSchedule-${generated}.xlsx`, data: buildHoursWorkbook(sheets, generated) });
+  if (wantsPdf(format)) {
+    const used = new Set<string>();
+    for (const sh of sheets) {
+      let n = `HoursSchedule-${safeName(sh.campaign)}.pdf`;
+      for (let i = 2; used.has(n.toLowerCase()); i++) n = `HoursSchedule-${safeName(sh.campaign)}-${i}.pdf`;
+      used.add(n.toLowerCase());
+      files.push({ name: n, data: await buildHoursPdf(sh, generated) });
+    }
+  }
+  if (files.length === 1) {
+    const f = files[0];
+    return new NextResponse(Buffer.from(f.data), {
+      status: 200,
+      headers: {
+        "Content-Type": f.name.endsWith(".xlsx") ? XLSX_MIME : PDF_MIME,
+        "Content-Disposition": `attachment; filename="${f.name}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+  return new NextResponse(Buffer.from(buildZip(files)), {
     status: 200,
     headers: {
-      "Content-Type": XLSX_MIME,
-      "Content-Disposition": `attachment; filename="HoursSchedule-${generated}.xlsx"`,
+      "Content-Type": ZIP_MIME,
+      "Content-Disposition": `attachment; filename="HoursSchedule-${generated}.zip"`,
       "Cache-Control": "no-store",
     },
   });

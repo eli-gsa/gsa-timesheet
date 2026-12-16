@@ -203,7 +203,7 @@ export default function AssignHoursClient({
             onClick={() => setExportOpen(true)}
             className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 text-[12.5px] hover:bg-[#f3f2ee]"
           >
-            {view === "hours" ? "Export Excel…" : "Export PDF…"}
+            Export…
           </button>
         )}
         <span className="text-[12px] text-[#898781]">
@@ -327,6 +327,7 @@ export default function AssignHoursClient({
       {exportOpen && (
         <ExportDialog
           kind={view === "hours" ? "hours" : "leads"}
+          defaultContent={view === "leads" ? "leads" : "all"}
           projects={projects}
           agents={agents}
           weeks={weeks}

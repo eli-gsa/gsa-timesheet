@@ -1,4 +1,5 @@
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { b64ToBytes, fit, safe } from "@/lib/pdfKit";
 import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/logoData";
 import { formatNumber, monthLabelLong } from "@/lib/invoicing";
 import { fmtHours } from "@/lib/types";
@@ -26,33 +27,13 @@ const INK = rgb(0.043, 0.043, 0.043);
 const MUTED = rgb(0.42, 0.42, 0.4);
 const RULE = rgb(0.82, 0.81, 0.78);
 
-// Standard PDF fonts only cover Latin-1; anything outside it (or a stray
-// control character) would make drawText throw. Fold accents to plain
-// letters first ("Zoë" -> "Zoe"), then replace whatever is left.
-export function safe(s: string): string {
-  const folded = s
-    .replace(/[\u2013\u2014\u2212]/g, "-") // en/em dash, minus
-    .replace(/[\u2018\u2019\u201B]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "");
-  return folded.replace(/[^\x20-\x7E¡-ÿ]/g, "?");
-}
-
-export function fit(font: PDFFont, text: string, size: number, maxW: number): string {
-  let t = safe(text);
-  if (font.widthOfTextAtSize(t, size) <= maxW) return t;
-  while (t.length > 1 && font.widthOfTextAtSize(t + "…", size) > maxW) t = t.slice(0, -1);
-  return t + "…";
-}
-
 export async function buildInvoicePdf(inv: InvoiceData): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Invoice ${safe(inv.number)}`);
   pdf.setProducer("GSA Timesheet");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const logo = await pdf.embedPng(Buffer.from(LOGO_PNG_BASE64, "base64"));
+  const logo = await pdf.embedPng(b64ToBytes(LOGO_PNG_BASE64));
 
   const right = (page: PDFPage, text: string, xRight: number, y: number, size: number, font: PDFFont, color = INK) => {
     const t = safe(text);

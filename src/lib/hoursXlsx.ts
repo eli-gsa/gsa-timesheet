@@ -76,7 +76,7 @@ export function buildHoursWorkbook(sheets: HoursSheet[], generated: string): Uin
         ...cells,
         { f: nW ? `SUM(${aCols})` : "0", v: aSum, s: H.dec1 },
         { f: nW ? `SUM(${lCols})` : "0", v: lSum, s: H.dec1 },
-        { f: `${tA}${r}-${tL}${r}`, v: Math.round((aSum - lSum) * 100) / 100, s: H.over },
+        { f: nW ? `IF(COUNT(${aCols})=0,"",${tA}${r}-${tL}${r})` : `${tA}${r}-${tL}${r}`, v: s.weeks.some((w) => s.assigned(w.id, a.id) !== null) || !nW ? Math.round((aSum - lSum) * 100) / 100 : "", s: H.over },
         { v: a.blocked ? "Blocked" : "Allowed", s: wb.style({ h: "center" }) },
       ]);
     });

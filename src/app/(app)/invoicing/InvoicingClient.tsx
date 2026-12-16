@@ -14,8 +14,10 @@ import {
   type RateCell,
 } from "@/lib/invoicing";
 import { buildInvoicingWorkbook } from "@/lib/invoicingXlsx";
-import { XLSX_MIME } from "@/lib/xlsx";
-import { downloadBytes } from "@/lib/download";
+import { buildInvoicingPdf } from "@/lib/invoicingPdf";
+import { deliverFiles } from "@/lib/clientExport";
+import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
+import FormatPicker from "@/components/FormatPicker";
 import { saveInvoiceRates, suggestInvoiceNumber, type RateChange } from "@/lib/actions/invoicing";
 
 type AgentRow = { id: string; name: string };
@@ -54,6 +56,8 @@ export default function InvoicingClient({
   const [isPending, startTransition] = useBusyTransition();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [hideZero, setHideZero] = useState(false);
+  const [format, setFormat] = useState<ExportFormat>("xlsx");
+  const [exporting, setExporting] = useState(false);
   const [exportFor, setExportFor] = useState<AgentRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const currencies = useMemo(() => currencyOptions(), []);
@@ -140,16 +144,25 @@ export default function InvoicingClient({
     });
   }
 
-  function exportXlsx() {
-    const bytes = buildInvoicingWorkbook({
-      month,
-      currency,
-      agents: shownAgents,
-      projects: shownProjects,
-      halfHours: hh,
-      rate: rateOf,
-    });
-    downloadBytes(bytes, `invoicing-${month}-${currency}.xlsx`, XLSX_MIME);
+  async function doExport() {
+    setExporting(true);
+    try {
+      const opts = {
+        month,
+        currency,
+        agents: shownAgents,
+        projects: shownProjects,
+        halfHours: hh,
+        rate: rateOf,
+      };
+      const base = `invoicing-${month}-${currency}`;
+      const files: { name: string; data: Uint8Array }[] = [];
+      if (wantsPdf(format)) files.push({ name: `${base}.pdf`, data: await buildInvoicingPdf(opts) });
+      if (wantsXlsx(format)) files.push({ name: `${base}.xlsx`, data: buildInvoicingWorkbook(opts) });
+      deliverFiles(files, `${base}.zip`);
+    } finally {
+      setExporting(false);
+    }
   }
 
   const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] font-medium whitespace-nowrap";
@@ -201,8 +214,9 @@ export default function InvoicingClient({
             <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />
             Hide all-zero rows/columns
           </label>
-          <button className={btn} onClick={exportXlsx}>
-            Export Excel
+          <FormatPicker value={format} onChange={setFormat} />
+          <button className={btn} onClick={doExport} disabled={exporting}>
+            {exporting ? "Preparing..." : "Export"}
           </button>
         </div>
       </div>

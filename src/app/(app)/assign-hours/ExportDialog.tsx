@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import SearchMultiSelect from "@/components/SearchMultiSelect";
+import FormatPicker from "@/components/FormatPicker";
+import type { ExportFormat } from "@/lib/exportFormat";
 import { fmtRange, type HourWeek } from "@/lib/hours";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
 
@@ -12,6 +14,7 @@ type A = { id: string; name: string };
 // campaigns, the agents and the weeks. Several files download as one zip.
 export default function ExportDialog({
   kind,
+  defaultContent = "all",
   projects,
   agents,
   weeks,
@@ -19,6 +22,7 @@ export default function ExportDialog({
   onClose,
 }: {
   kind: "hours" | "leads";
+  defaultContent?: "leads" | "bonus" | "all";
   projects: P[];
   agents: A[];
   weeks: HourWeek[];
@@ -26,6 +30,8 @@ export default function ExportDialog({
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<"agent" | "campaign">("agent");
+  const [format, setFormat] = useState<ExportFormat>(kind === "hours" ? "xlsx" : "pdf");
+  const [content, setContent] = useState<"leads" | "bonus" | "all">(defaultContent);
   const [campaignIds, setCampaignIds] = useState<string[]>([]);
   const [agentIds, setAgentIds] = useState<string[]>([]);
   const [weekKeys, setWeekKeys] = useState<string[]>([]);
@@ -76,14 +82,18 @@ export default function ExportDialog({
         agents: agentSel.join(","),
         weeks: weekSel.join(","),
       });
-      if (kind === "leads") sp.set("mode", mode);
+      sp.set("format", format);
+      if (kind === "leads") {
+        sp.set("mode", mode);
+        sp.set("content", content);
+      }
       const res = await fetch(`/assign-hours/${kind === "hours" ? "export-hours" : "export"}?${sp.toString()}`);
       if (!res.ok) {
         setError((await res.text()) || "Export failed");
         return;
       }
       const blob = await res.blob();
-      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? (kind === "hours" ? "hours-schedule.xlsx" : "lead-bonuses.pdf");
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? (format === "both" ? "export.zip" : format === "xlsx" ? "export.xlsx" : "export.pdf");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = name;
@@ -101,7 +111,28 @@ export default function ExportDialog({
   return (
     <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/30 flex items-start justify-center p-4 pt-16" onClick={onClose}>
       <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h4 className="font-semibold mb-3">{kind === "hours" ? "Export hours schedule (Excel)" : "Export lead bonuses (PDF)"}</h4>
+        <h4 className="font-semibold mb-3">{kind === "hours" ? "Export hours schedule" : "Export leads and lead bonuses"}</h4>
+
+        <div className="mb-3 flex flex-col gap-2">
+          <FormatPicker value={format} onChange={setFormat} />
+          {kind === "leads" && (
+            <div className="flex items-center gap-4 flex-wrap text-[12.5px] text-[#52514e]">
+              <span>Include</span>
+              {(
+                [
+                  ["leads", "Number of leads"],
+                  ["bonus", "Rate & bonus"],
+                  ["all", "Leads, rate & bonus"],
+                ] as const
+              ).map(([k, l]) => (
+                <label key={k} className="flex items-center gap-1.5 text-[#0b0b0b]">
+                  <input type="radio" checked={content === k} onChange={() => setContent(k)} />
+                  {l}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
 
         {kind === "leads" && (
         <div className="flex gap-4 mb-3 text-[13px]">
@@ -131,7 +162,7 @@ export default function ExportDialog({
             </div>
           </div>
           <div>
-            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#898781]">({kind === "hours" ? "included in each campaign sheet" : "included in each campaign PDF"})</span>}
+            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#898781]">({kind === "hours" ? "included in each campaign" : "included in each campaign file"})</span>}
             <div className="mt-1">
               <SearchMultiSelect
                 width={440}
@@ -191,7 +222,7 @@ export default function ExportDialog({
         {error && <p className="mt-3 text-[12.5px] text-[#8a1f17]">{error}</p>}
         <div className="mt-4 flex items-center gap-2">
           <span className="text-[12px] text-[#898781] mr-auto">
-            {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · ${kind === "hours" ? "one workbook, a sheet per campaign" : "several files download as one zip"}` : "Choose campaigns, agents and weeks"}
+            {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · several files download as one zip` : "Choose campaigns, agents and weeks"}
           </span>
           <button onClick={onClose} className="rounded-md border border-[#c3c2b7] px-3 py-1.5 text-[12.5px]">
             Close

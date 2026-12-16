@@ -7,8 +7,10 @@ import { fmtHours } from "@/lib/types";
 import { BarChartH, ChartLegend, LineChartMulti } from "@/components/charts";
 import SearchMultiSelect from "@/components/SearchMultiSelect";
 import { buildReportsWorkbook } from "@/lib/reportsXlsx";
-import { XLSX_MIME } from "@/lib/xlsx";
-import { downloadBytes } from "@/lib/download";
+import { buildReportsPdf } from "@/lib/reportsPdf";
+import { deliverFiles } from "@/lib/clientExport";
+import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
+import FormatPicker from "@/components/FormatPicker";
 import { resolveSelection, type GroupLite } from "@/lib/groups";
 
 const COMBINED = "combined";
@@ -169,6 +171,8 @@ export default function ReportsClient({
 }) {
   const router = useRouter();
   const [view, setView] = useState<"segmented" | "combined">("segmented");
+  const [format, setFormat] = useState<ExportFormat>("xlsx");
+  const [exporting, setExporting] = useState(false);
   const [pending, setPending] = useState<string[]>(selection);
   const agentById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
 
@@ -221,7 +225,9 @@ export default function ReportsClient({
     router.push(`/reports?${sp.toString()}`);
   }
 
-  function exportXlsx() {
+  async function doExport() {
+    setExporting(true);
+    try {
     const scopeLabel =
       selection.length === 0
         ? "All campaigns"
@@ -232,7 +238,7 @@ export default function ReportsClient({
                 : (projectById.get(t.slice(2))?.name ?? "Campaign")
             )
             .join(", ");
-    const bytes = buildReportsWorkbook({
+    const opts = {
       entries: entries.map((e) => ({
         entry_date: e.entry_date,
         slot: e.slot,
@@ -245,8 +251,15 @@ export default function ReportsClient({
       scopeLabel,
       view,
       combinedName,
-    });
-    downloadBytes(bytes, `hours-report-${from}-to-${to}.xlsx`, XLSX_MIME);
+    };
+    const base = `hours-report-${from}-to-${to}`;
+    const files: { name: string; data: Uint8Array }[] = [];
+    if (wantsPdf(format)) files.push({ name: `${base}.pdf`, data: await buildReportsPdf(opts) });
+    if (wantsXlsx(format)) files.push({ name: `${base}.xlsx`, data: buildReportsWorkbook(opts) });
+    deliverFiles(files, `${base}.zip`);
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -325,12 +338,16 @@ export default function ReportsClient({
             ))}
           </div>
         </div>
-        <button
-          className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] font-semibold ml-auto"
-          onClick={exportXlsx}
-        >
-          Export Excel
-        </button>
+        <div className="ml-auto flex items-center gap-2">
+          <FormatPicker value={format} onChange={setFormat} />
+          <button
+            className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] font-semibold disabled:opacity-60"
+            onClick={doExport}
+            disabled={exporting}
+          >
+            {exporting ? "Preparing..." : "Export"}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">

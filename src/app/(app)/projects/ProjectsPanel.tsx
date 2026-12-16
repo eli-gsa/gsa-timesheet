@@ -443,6 +443,11 @@ function DeleteProjectModal({
           Archiving hides it from active views but keeps every logged hour. Deleting removes the project and
           permanently erases all timesheet entries and leads logged against it — that can&rsquo;t be undone.
         </p>
+        <p className="mt-3 rounded-md border border-[#f0c9a0] bg-[#fdf3e7] px-3 py-2 text-[13px] text-[#7a4208]">
+          <strong>If the hours logged on this campaign are genuine, accurate and reflect actual hours worked, do not
+          delete it. Archive it instead.</strong> Only delete if the campaign was created by mistake or the hours are
+          not real.
+        </p>
       </Modal>
     );
   }
@@ -462,7 +467,7 @@ function DeleteProjectModal({
     >
       <p className="text-[13px] text-[#52514e]">
         {hasHours
-          ? "This permanently erases all timesheet entries and leads logged against it. This can't be undone."
+          ? "This permanently erases all timesheet entries and leads logged against it. This can't be undone. Genuine, accurate hours should be kept: archive the campaign instead."
           : "This can't be undone."}
       </p>
     </Modal>

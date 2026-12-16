@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Agent, Project, ProjectAgent, Role } from "@/lib/types";
+import type { Agent, ContactRole, Project, ProjectAgent, Role } from "@/lib/types";
 import { fmtHours } from "@/lib/types";
-import { deleteAgent, setAgentActive, updateAgentRole, updateAgentTimezone } from "@/lib/actions/agents";
+import { deleteAgent, setAgentActive, setContactRole, updateAgentRole, updateAgentTimezone } from "@/lib/actions/agents";
 import { allTimeZones } from "@/lib/timezones";
 import Modal, { ListRow, ModalButton } from "@/components/Modal";
 import { useRowHighlight } from "@/components/useRowHighlight";
@@ -92,6 +92,7 @@ export default function TeamTable({
             <tr className="border-b border-[#c3c2b7] bg-[#f3f2ee]">
               <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Name</th>
               <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Role</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]" title="Shown under Who to contact in the Help guide. Display only: gives no extra permissions.">Guide contact</th>
               <th
                 className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]"
                 title="The agent types and sees their own time in this zone. Hours are saved as UK time automatically. Blank = UK."
@@ -130,6 +131,27 @@ export default function TeamTable({
                       <option value="agent">agent</option>
                       <option value="admin">admin</option>
                     </select>
+                  </td>
+                  <td className="px-3 py-2">
+                    {a.role === "admin" ? (
+                      <select
+                        className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]"
+                        value={a.contact_role ?? ""}
+                        disabled={isPending}
+                        onChange={(e) =>
+                          startTransition(async () => {
+                            await setContactRole(a.id, (e.target.value || null) as ContactRole | null);
+                            refresh();
+                          })
+                        }
+                      >
+                        <option value="">none</option>
+                        <option value="head_admin">Head admin</option>
+                        <option value="head_technical">Head technical</option>
+                      </select>
+                    ) : (
+                      <span className="text-[#898781]">-</span>
+                    )}
                   </td>
                   <td className="px-3 py-2">
                     <TimezoneCell
@@ -352,6 +374,10 @@ function DeleteAgentModal({
           permanently erases every timesheet entry and lead they&rsquo;ve logged — that can&rsquo;t be
           undone.
         </p>
+        <p className="mt-3 rounded-md border border-[#f0c9a0] bg-[#fdf3e7] px-3 py-2 text-[13px] text-[#7a4208]">
+          <strong>If these hours are genuine, accurate and reflect actual hours worked, do not delete this agent. Archive
+          them instead.</strong> Only delete if the account was created by mistake or the hours are not real.
+        </p>
       </Modal>
     );
   }
@@ -371,7 +397,7 @@ function DeleteAgentModal({
     >
       <p className="text-[13px] text-[#52514e]">
         {hasHours
-          ? "This permanently erases every timesheet entry and lead they've logged. This can't be undone."
+          ? "This permanently erases every timesheet entry and lead they've logged. This can't be undone. Genuine, accurate hours should be kept: archive the agent instead."
           : "This can't be undone."}
       </p>
     </Modal>

@@ -1,3 +1,4 @@
+import HelpLink from "@/components/HelpLink";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgent } from "@/lib/data";
 import { fetchAll } from "@/lib/aggregates";
@@ -82,7 +83,9 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
   return (
     <div className="max-w-[1100px]">
       <MarkSeen changedAt={flag && !flag.seen_at ? (flag.changed_at as string) : null} />
-      <h2 className="text-lg font-semibold tracking-tight mb-1">Schedule and Lead Summary</h2>
+      <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold tracking-tight">
+        Schedule and Lead Summary <HelpLink to="schedule-view" />
+      </h2>
       <p className="text-[13px] text-[#898781] mb-1">Your hours for each campaign you&apos;re assigned to, week by week.</p>
       <p className="text-[12.5px] text-[#52514e] mb-4">These numbers are subject to change - please review daily to stay up to date</p>
 

@@ -4,6 +4,7 @@ import { requireAgent } from "@/lib/data";
 import { todayIn, zoneOf, zoneOffsetLabel } from "@/lib/timezones";
 import { addMonthsYm, isMonth, monthLabelLong } from "@/lib/invoicing";
 import { fmtHours } from "@/lib/types";
+import HelpLink from "@/components/HelpLink";
 
 type Day = { entry_date: string; project_id: string; half_hours: number };
 
@@ -89,7 +90,9 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
     <div className="max-w-[900px]">
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h2 className="text-[19px] font-semibold">My summary</h2>
+          <h2 className="flex items-center gap-2 text-[19px] font-semibold">
+            My summary <HelpLink to="my-summary-month" />
+          </h2>
           <p className="text-[12.5px] text-[#898781]">
             {monthLabelLong(month)} · <span className="tabular-nums">{fmtHours(monthTotalHH * 0.5)}h</span> worked ·{" "}
             {zone.replace(/_/g, " ")} time ({zoneOffsetLabel(zone)})

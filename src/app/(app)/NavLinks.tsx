@@ -13,6 +13,7 @@ const ADMIN_LINKS = [
   { href: "/invoicing", label: "Invoicing" },
   { href: "/audit", label: "Audit log" },
   { href: "/settings", label: "Settings" },
+  { href: "/help", label: "Help" },
 ];
 
 const SUMMARY_LINK = { href: "/summary", label: "My Summary" };
@@ -20,6 +21,7 @@ const AGENT_LINKS = [
   { href: "/timesheet", label: "My Timesheet" },
   SUMMARY_LINK,
   { href: "/assigned-hours", label: "Schedule and Lead Summary" },
+  { href: "/help", label: "Help" },
 ];
 
 export default function NavLinks({ role }: { role: Role }) {

@@ -8,6 +8,7 @@ import { assignSlots, clearSlots, getAgentRangeTotals } from "@/lib/actions/time
 import { addLead, deleteLead, updateLead } from "@/lib/actions/leads";
 import { updateAgentViewWindow, updateTimesheetView } from "@/lib/actions/agents";
 import Modal, { ModalButton } from "@/components/Modal";
+import HelpLink from "@/components/HelpLink";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import { UK_ZONE, todayIn, zoneOffsetLabel } from "@/lib/timezones";
 
@@ -381,8 +382,9 @@ export default function TimesheetGrid({
       )}
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h2 className="text-[19px] font-semibold">
+          <h2 className="flex items-center gap-2 text-[19px] font-semibold">
             {isAdminViewingOther ? `${viewing.name}’s timesheet` : "My timesheet"}
+            <HelpLink to="log-hours" />
           </h2>
           <p className="text-[12.5px] text-[#898781]">
             {view === "day" ? dayLong(day) : view === "week" ? weekLabel(weekStart) : monthLabel(month)} ·{" "}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireAgent } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
-import type { Role, TimesheetView } from "@/lib/types";
+import type { ContactRole, Role, TimesheetView } from "@/lib/types";
 import { isValidTimeZone } from "@/lib/timezones";
 
 export async function updateAgentRole(agentId: string, role: Role) {
@@ -12,7 +12,11 @@ export async function updateAgentRole(agentId: string, role: Role) {
   const supabase = await createClient();
 
   const { data: existing } = await supabase.from("agents").select("role, name").eq("id", agentId).maybeSingle();
-  const { error } = await supabase.from("agents").update({ role }).eq("id", agentId);
+  // Only admins can be guide contacts, so demoting someone clears it.
+  const { error } = await supabase
+    .from("agents")
+    .update(role === "admin" ? { role } : { role, contact_role: null })
+    .eq("id", agentId);
   if (error) throw new Error(error.message);
 
   await logAudit(supabase, {
@@ -24,6 +28,48 @@ export async function updateAgentRole(agentId: string, role: Role) {
   });
 
   revalidatePath("/team");
+}
+
+// Gives (or clears) the guide contact role on an account. Display only: it
+// decides whose name and email the Help guide shows, and changes no permissions.
+export async function setContactRole(agentId: string, contactRole: ContactRole | null) {
+  const me = await requireAdmin();
+  if (contactRole !== null && contactRole !== "head_admin" && contactRole !== "head_technical") {
+    throw new Error("Unknown contact role.");
+  }
+  const supabase = await createClient();
+
+  const { data: existing } = await supabase.from("agents").select("role, contact_role").eq("id", agentId).maybeSingle();
+  // Only admins can be contacts.
+  if (contactRole !== null && existing?.role !== "admin") throw new Error("Only an admin can be a guide contact.");
+
+  // One person per role: whoever held it before loses it.
+  if (contactRole !== null) {
+    const { data: others } = await supabase
+      .from("agents")
+      .select("id")
+      .eq("contact_role", contactRole)
+      .neq("id", agentId);
+    for (const o of (others ?? []) as { id: string }[]) {
+      const { error: clearErr } = await supabase.from("agents").update({ contact_role: null }).eq("id", o.id);
+      if (clearErr) throw new Error(clearErr.message);
+      await logAudit(supabase, { actorId: me.id, agentId: o.id, field: "contact_role", oldValue: contactRole, newValue: null });
+    }
+  }
+
+  const { error } = await supabase.from("agents").update({ contact_role: contactRole }).eq("id", agentId);
+  if (error) throw new Error(error.message);
+
+  await logAudit(supabase, {
+    actorId: me.id,
+    agentId,
+    field: "contact_role",
+    oldValue: (existing?.contact_role as string | null) ?? null,
+    newValue: contactRole,
+  });
+
+  revalidatePath("/team");
+  revalidatePath("/help");
 }
 
 export async function setAgentActive(agentId: string, active: boolean) {

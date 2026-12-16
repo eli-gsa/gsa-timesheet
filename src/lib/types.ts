@@ -1,6 +1,8 @@
 // Shared types mirroring the Supabase schema in supabase/migrations/0001_schema.sql
 
 export type Role = "admin" | "agent";
+// Display-only roles for the Help guide's "Who to contact" (migration 0017).
+export type ContactRole = "head_admin" | "head_technical";
 // What an agent can persist as their default (Month/Week); the grid also has
 // a transient single-day view that is only ever chosen via the URL.
 export type TimesheetView = "month" | "week";
@@ -18,6 +20,8 @@ export interface Agent {
   // IANA name (e.g. "Europe/London"); null = not set yet. Entries are stored
   // on this agent's local wall clock - see supabase/migrations/0006.
   timezone: string | null;
+  // Optional guide contact role (migration 0017); grants no permissions.
+  contact_role?: ContactRole | null;
   created_at: string;
 }
 

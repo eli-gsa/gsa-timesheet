@@ -59,13 +59,15 @@ export async function updateLead(leadId: string, name: string, type: string, lea
   if (error) throw new Error(error.message);
 
   if (leadDate && existing.lead_date && existing.lead_date !== leadDate) {
+    // An admin can set any date; the database then moves the lead to that date's month.
+    const moved = me.role === "admin" && leadDate.slice(0, 7) !== existing.period;
     await logAudit(supabase, {
       actorId: me.id,
       agentId: existing.agent_id,
       projectId: existing.project_id,
       field: "lead_date",
       oldValue: `${existing.name}: ${existing.lead_date}`,
-      newValue: `${name}: ${leadDate}`,
+      newValue: `${name}: ${leadDate}${moved ? ` (moved from ${existing.period} to ${leadDate.slice(0, 7)})` : ""}`,
     });
   }
 

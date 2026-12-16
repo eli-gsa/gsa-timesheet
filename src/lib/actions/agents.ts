@@ -6,6 +6,7 @@ import { requireAdmin, requireAgent } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
 import type { ContactRole, Role, TimesheetView } from "@/lib/types";
 import { isValidTimeZone } from "@/lib/timezones";
+import { isLang } from "@/lib/i18n/languages";
 
 export async function updateAgentRole(agentId: string, role: Role) {
   const me = await requireAdmin();
@@ -165,6 +166,36 @@ export async function updateAgentTimezone(agentId: string, timezone: string | nu
 
   revalidatePath("/team");
   revalidatePath("/timesheet");
+}
+
+// Display language. Anyone sets their own; an admin can set anyone's. It only
+// changes how that person's own screen reads (migration 0019).
+export async function setLanguage(agentId: string, lang: string) {
+  const me = await requireAgent();
+  if (me.id !== agentId && me.role !== "admin") {
+    throw new Error("Not authorized to change this agent's language.");
+  }
+  if (!isLang(lang)) throw new Error("Unknown language");
+  const supabase = await createClient();
+
+  const { data: existing } = await supabase.from("agents").select("language").eq("id", agentId).maybeSingle();
+  const { error } = await supabase.from("agents").update({ language: lang }).eq("id", agentId);
+  if (error) {
+    if (/language/i.test(error.message)) {
+      throw new Error("The language setting isn't available yet. Run the latest database update (0019) first.");
+    }
+    throw new Error(error.message);
+  }
+
+  await logAudit(supabase, {
+    actorId: me.id,
+    agentId,
+    field: "language",
+    oldValue: existing?.language ?? "en",
+    newValue: lang,
+  });
+
+  revalidatePath("/", "layout");
 }
 
 // Hard delete: permanently removes the agent and, via ON DELETE CASCADE,

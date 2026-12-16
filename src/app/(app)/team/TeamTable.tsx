@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Agent, ContactRole, Project, ProjectAgent, Role } from "@/lib/types";
 import { fmtHours } from "@/lib/types";
-import { deleteAgent, setAgentActive, setContactRole, updateAgentRole, updateAgentTimezone } from "@/lib/actions/agents";
+import { deleteAgent, setAgentActive, setContactRole, setLanguage, updateAgentRole, updateAgentTimezone } from "@/lib/actions/agents";
+import { LANGS, isLang } from "@/lib/i18n/languages";
 import { allTimeZones } from "@/lib/timezones";
 import Modal, { ListRow, ModalButton } from "@/components/Modal";
 import { useRowHighlight } from "@/components/useRowHighlight";
@@ -99,6 +100,12 @@ export default function TeamTable({
               >
                 Timezone
               </th>
+              <th
+                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]"
+                title="The language this person sees the app in. They can also change it themselves from the header."
+              >
+                Language
+              </th>
               <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">
                 Assigned projects
               </th>
@@ -166,6 +173,30 @@ export default function TeamTable({
                         })
                       }
                     />
+                  </td>
+                  <td className="px-3 py-2">
+                    <select
+                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]"
+                      value={isLang(a.language) ? a.language : "en"}
+                      disabled={isPending}
+                      translate="no"
+                      onChange={(e) =>
+                        startTransition(async () => {
+                          try {
+                            await setLanguage(a.id, e.target.value);
+                          } catch (x) {
+                            alert(x instanceof Error ? x.message : "Couldn't change language");
+                          }
+                          refresh();
+                        })
+                      }
+                    >
+                      {LANGS.map((l) => (
+                        <option key={l.code} value={l.code}>
+                          {l.name}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-3 py-2">
                     {assignedProjects.length ? (

@@ -4,6 +4,9 @@ import { getCurrentAgent } from "@/lib/data";
 import { signOut } from "@/lib/actions/auth";
 import NavLinks from "./NavLinks";
 import { BusyProvider } from "@/components/BusyOverlay";
+import LanguageProvider from "@/components/LanguageProvider";
+import LanguagePicker from "@/components/LanguagePicker";
+import { isLang } from "@/lib/i18n/languages";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const agent = await getCurrentAgent();
@@ -27,7 +30,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
 
+  const lang = isLang(agent.language) ? agent.language : "en";
+
   return (
+    <LanguageProvider lang={lang}>
     <BusyProvider>
       <div className="h-full flex flex-col">
         <header className="flex items-center gap-3 flex-wrap px-4 py-2.5 border-b border-[#e1e0d9] bg-[#fcfcfb]">
@@ -46,6 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 {agent.role}
               </span>
             </span>
+            <LanguagePicker agentId={agent.id} lang={lang} />
             <form action={signOut}>
               <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 text-[12.5px] hover:bg-[#f3f2ee]">
                 Sign out
@@ -61,5 +68,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </div>
     </BusyProvider>
+    </LanguageProvider>
   );
 }

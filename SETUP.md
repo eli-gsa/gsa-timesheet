@@ -88,6 +88,13 @@ Total hands-on time: roughly 30–45 minutes.
      that lets signed-in users read who holds them, and a table for the
      "Was this helpful?" feedback (Audit log -> Feedback). Additive. Run
      **before** deploying.
+   - `supabase/migrations/0018_admin_lead_dates.sql` — lets an admin move any
+     lead to any date (also in a past month); the lead then belongs to the
+     month of its new date. Agents stay limited to the lead's own month.
+     Replaces one database function; nothing else changes. Run **before**
+     deploying.
+   - `supabase/migrations/0019_language.sql` — adds the per-person display
+     language (`agents.language`, default `en`). Run **before** deploying.
    - *(Optional, only if the read-only `reporting` schema exists)*
      `supabase/reporting_views_utc.sql` — adds `timezone`, `agent_timezone`
      and `starts_at_utc` to the reporting views.
@@ -227,3 +234,20 @@ matches the prototype's behaviour.
   needs to change either way.
 - Supabase Free vs Pro — Free has zero backups, which is the main reason
   Pro ($25/mo) was recommended once this is real payroll-adjacent data.
+
+- **Language (SQL 0019 first).** A **Language** drop-down in the top bar lets
+  each person choose English, French, German, Spanish, Italian, Portuguese or
+  Dutch; an admin can also set anyone's under **Agents -> Language**. It only
+  changes that person's own screen. The text is translated in the browser from
+  the dictionaries in `src/lib/i18n/dictA.ts`, `dictB.ts`, `dictC.ts` (one row
+  per phrase: English, fr, de, es, it, pt, nl). A phrase with no row simply
+  stays English, so **when you add or change screen text, add a row there**.
+  Translations are first-draft quality. Help guides, PDFs and Excel exports are
+  not translated yet.
+
+- **Admin lead dates (SQL 0018 first).** In an agent's timesheet, **Leads**,
+  an admin can set any date on a lead; the lead moves to that date's month and
+  the audit entry shows the move. Agents are unchanged.
+
+- **PDF contents and bookmarks.** The guide PDFs now have a clickable
+  contents page and a bookmark panel.

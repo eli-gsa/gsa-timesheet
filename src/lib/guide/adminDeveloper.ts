@@ -209,7 +209,7 @@ export const developerItems: GuideItem[] = [
     "supabase/migrations",
     "All 17 SQL files, what each one does, and the rule for running them.",
     [
-      { t: "p", text: "A **migration** is a SQL file that changes the database. They are numbered and must be run **in order**, once each, in the Supabase **SQL Editor**. The live database already has 0001 to 0017 applied." },
+      { t: "p", text: "A **migration** is a SQL file that changes the database. They are numbered and must be run **in order**, once each, in the Supabase **SQL Editor**. The live database should have 0001 to 0019 applied (0018 and 0019 are the newest)." },
       {
         t: "table",
         head: ["File", "What it does"],
@@ -232,6 +232,8 @@ export const developerItems: GuideItem[] = [
           ["0015_lead_bonuses_and_groups", "Lead bonuses, lead dates and campaign groups."],
           ["0016_hour_budget_restrictions", "Optional 'stay within schedule' restriction."],
           ["0017_guide_contacts", "Head admin and Head technical roles, and the guide feedback table."],
+          ["0018_admin_lead_dates", "Admins may move a lead to any date; the lead follows its date into that month."],
+          ["0019_language", "Display language per person (agents.language)."],
         ],
       },
       { t: "h", text: "How to run a new migration" },

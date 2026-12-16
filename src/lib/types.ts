@@ -22,6 +22,8 @@ export interface Agent {
   timezone: string | null;
   // Optional guide contact role (migration 0017); grants no permissions.
   contact_role?: ContactRole | null;
+  // Display language (migration 0019): en, fr, de, es, it, pt or nl. Missing = en.
+  language?: string | null;
   created_at: string;
 }
 

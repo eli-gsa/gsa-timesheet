@@ -733,6 +733,7 @@ export default function TimesheetGrid({
           leads={leads}
           leadTypes={leadTypes}
           canEdit={canEdit}
+          isAdmin={me.role === "admin"}
           onProjectChange={setLeadsProject}
           onClose={() => setLeadsProject(null)}
         />
@@ -1087,6 +1088,7 @@ function LeadsModal({
   leads,
   leadTypes,
   canEdit,
+  isAdmin,
   onProjectChange,
   onClose,
 }: {
@@ -1097,6 +1099,7 @@ function LeadsModal({
   leads: Lead[];
   leadTypes: LeadType[];
   canEdit: boolean;
+  isAdmin: boolean;
   onProjectChange: (p: Project) => void;
   onClose: () => void;
 }) {
@@ -1178,10 +1181,14 @@ function LeadsModal({
                 type="date"
                 className="border-none bg-transparent text-[12px] text-[#898781] w-[112px]"
                 defaultValue={l.lead_date ?? ""}
-                min={first}
-                max={last}
+                min={isAdmin ? undefined : first}
+                max={isAdmin ? undefined : last}
                 disabled={!canEdit}
-                title="Date the lead was logged"
+                title={
+                  isAdmin
+                    ? "Date the lead was logged. As an admin you can pick any date; the lead moves to that date's month."
+                    : "Date the lead was logged"
+                }
                 onBlur={(e) =>
                   e.target.value && e.target.value !== l.lead_date && handleUpdate(l.id, l.name, l.type, e.target.value)
                 }

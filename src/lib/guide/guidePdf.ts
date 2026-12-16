@@ -1,4 +1,4 @@
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFFont, PDFHexString, PDFName, PDFNull, PDFObject, PDFPage, PDFRef, StandardFonts, rgb } from "pdf-lib";
 import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/logoData";
 import { b64ToBytes, safe } from "@/lib/pdfKit";
 import { CONTACT_LABEL, plain, type Block, type Callout, type Contact, type Guide, type GuideItem, type Section } from "./types";
@@ -333,9 +333,69 @@ function itemsOf(s: Section): GuideItem[] {
   return [...(s.items ?? []), ...(s.groups ?? []).flatMap((g) => g.items)];
 }
 
-async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, number>) {
+// ---- clickable contents + bookmarks -------------------------------------------------
+type Pos = { page: number; y: number }; // 1-based page, y of the heading's top edge
+
+function destFor(pdf: PDFDocument, t: Pos) {
+  return pdf.context.obj([pdf.getPage(t.page - 1).ref, PDFName.of("XYZ"), PDFNull, Math.min(H, t.y + 6), PDFNull]);
+}
+
+// A clickable rectangle on `from` that jumps to the target position.
+function addLink(pdf: PDFDocument, from: PDFPage, rect: [number, number, number, number], target: Pos) {
+  const ctx = pdf.context;
+  const ref = ctx.register(
+    ctx.obj({ Type: "Annot", Subtype: "Link", Rect: rect, Border: [0, 0, 0], Dest: destFor(pdf, target) })
+  );
+  from.node.addAnnot(ref);
+}
+
+// The PDF reader's bookmark pane: sections, each with its tasks (sections start collapsed).
+function addOutline(pdf: PDFDocument, entries: { title: string; level: 0 | 1; pos: Pos }[]) {
+  const ctx = pdf.context;
+  const nodes = entries.map((e) => ({ ...e, ref: ctx.nextRef(), kids: [] as number[], parent: -1 }));
+  let cur = -1;
+  nodes.forEach((n, i) => {
+    if (n.level === 0) cur = i;
+    else if (cur >= 0) {
+      nodes[cur].kids.push(i);
+      n.parent = cur;
+    }
+  });
+  const top = nodes.map((n, i) => (n.parent === -1 ? i : -1)).filter((i) => i >= 0);
+  const rootRef = ctx.nextRef();
+  const set = (list: number[], parentRef: PDFRef) => {
+    list.forEach((idx, k) => {
+      const n = nodes[idx];
+      const d: Record<string, PDFObject | string | number> = {
+        Title: PDFHexString.fromText(safe(n.title)),
+        Parent: parentRef,
+        Dest: destFor(pdf, n.pos),
+      };
+      if (k > 0) d.Prev = nodes[list[k - 1]].ref;
+      if (k < list.length - 1) d.Next = nodes[list[k + 1]].ref;
+      if (n.kids.length) {
+        d.First = nodes[n.kids[0]].ref;
+        d.Last = nodes[n.kids[n.kids.length - 1]].ref;
+        d.Count = -n.kids.length; // negative = collapsed
+      }
+      ctx.assign(n.ref, ctx.obj(d));
+      if (n.kids.length) set(n.kids, n.ref);
+    });
+  };
+  set(top, rootRef);
+  ctx.assign(
+    rootRef,
+    ctx.obj({ Type: "Outlines", First: nodes[top[0]].ref, Last: nodes[top[top.length - 1]].ref, Count: top.length })
+  );
+  pdf.catalog.set(PDFName.of("Outlines"), rootRef);
+  pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
+}
+
+async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Pos>) {
   const w = await Writer.create(guide.title);
-  const pagesOut = new Map<string, number>();
+  const pagesOut = new Map<string, Pos>();
+  const links: { page: PDFPage; rect: [number, number, number, number]; id: string }[] = [];
+  const mark = (id: string, y: number) => pagesOut.set(id, { page: w.pageNo, y });
 
   // ---- cover
   w.newPage();
@@ -360,7 +420,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
   w.y -= 26;
 
   const tocSections = guide.sections.filter((s) => s.kind === "task" || s.kind === "trouble" || s.kind === "rules" || s.kind === "developer");
-  const pageOf = (id: string) => (pagesIn.get(id) ? String(pagesIn.get(id)) : "");
+  const pageOf = (id: string) => (pagesIn.get(id) ? String(pagesIn.get(id)!.page) : "");
   const rowRight = (txt: string, y: number, size: number, font: PDFFont, color = BODY) =>
     w.page.drawText(txt, { x: W - M - font.widthOfTextAtSize(txt, size), y, size, font, color });
   const clip = (txt: string, font: PDFFont, size: number, maxW: number) => {
@@ -370,13 +430,19 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
     return s + "...";
   };
 
-  const tocLine = (heading: string | null, rows: { num: string; title: string; where: string; page: string }[], pageStr?: string) => {
+  const tocLine = (
+    heading: string | null,
+    rows: { id: string; num: string; title: string; where: string; page: string }[],
+    pageStr?: string,
+    headingId?: string
+  ) => {
     if (heading) {
       w.ensure(40);
       w.y -= 6;
       w.page.drawRectangle({ x: M, y: w.y - 17, width: CW, height: 17, color: BAND });
       w.page.drawText(clip(heading, w.bold, 9.5, CW - 60), { x: M + 6, y: w.y - 12, size: 9.5, font: w.bold, color: NAVY });
       if (pageStr) rowRight(pageStr, w.y - 12, 9.5, w.bold, NAVY);
+      if (headingId) links.push({ page: w.page, rect: [M, w.y - 17, W - M, w.y], id: headingId });
       w.y -= 22;
     }
     for (const r of rows) {
@@ -385,6 +451,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
       w.page.drawText(clip(r.title, w.reg, 9.5, 235), { x: M + 38, y: w.y - 10, size: 9.5, font: w.reg, color: INK });
       w.page.drawText(clip(r.where, w.reg, 8, 150), { x: M + 285, y: w.y - 10, size: 8, font: w.reg, color: MUTED });
       rowRight(r.page, w.y - 10, 9, w.reg);
+      links.push({ page: w.page, rect: [M, w.y - 13, W - M, w.y + 1], id: r.id });
       w.y -= 15;
     }
   };
@@ -392,8 +459,9 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
   for (const s of tocSections) {
     tocLine(
       s.title,
-      itemsOf(s).map((it) => ({ num: it.num, title: plain(it.title), where: plain(it.where), page: pageOf(it.id) })),
-      pageOf(s.id)
+      itemsOf(s).map((it) => ({ id: it.id, num: it.num, title: plain(it.title), where: plain(it.where), page: pageOf(it.id) })),
+      pageOf(s.id),
+      s.id
     );
   }
   const others = guide.sections.filter((s) => s.kind === "glossary" || s.kind === "contacts" || s.kind === "news");
@@ -403,12 +471,12 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
     w.ensure(18);
     w.page.drawText(clip(s.title, w.bold, 10, 300), { x: M + 6, y: w.y - 11, size: 10, font: w.bold, color: NAVY });
     rowRight(pageOf(s.id), w.y - 11, 9.5, w.bold, NAVY);
+    links.push({ page: w.page, rect: [M, w.y - 14, W - M, w.y + 2], id: s.id });
     w.y -= 18;
   }
 
   // ---- body
   w.newPage();
-  pagesOut.set("about", w.pageNo);
   w.page.drawText("About this guide", { x: M, y: w.y - 20, size: 20, font: w.bold, color: NAVY });
   w.y -= 38;
   for (const p of guide.intro) w.para(p, { size: 10.5, after: 7 });
@@ -416,7 +484,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
   for (const s of guide.sections) {
     w.ensure(120);
     if (w.y < H - M - 10) w.y -= 14;
-    pagesOut.set(s.id, w.pageNo);
+    mark(s.id, w.y);
     w.page.drawText(safe(s.title), { x: M, y: w.y - 20, size: 18, font: w.bold, color: NAVY });
     w.y -= 28;
     w.page.drawLine({ start: { x: M, y: w.y }, end: { x: W - M, y: w.y }, thickness: 1.2, color: NAVY });
@@ -425,7 +493,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
 
     const drawItem = (it: GuideItem) => {
       w.ensure(120);
-      pagesOut.set(it.id, w.pageNo);
+      mark(it.id, w.y);
       const top = w.y;
       w.page.drawRectangle({ x: M, y: top - 22, width: CW, height: 22, color: BAND });
       if (it.num) w.page.drawText(it.num, { x: M + 8, y: top - 15, size: 8.5, font: w.bold, color: BLUE });
@@ -495,6 +563,28 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, nu
   }
 
   w.footer(`${guide.title}${guide.edition ? `  |  ${guide.edition}` : ""}  |  ${guide.version}  |  Internal use only`, w.pdf.getPageCount());
+
+  // Second pass only: the target positions are known, so the contents become clickable
+  // and the bookmark pane is added.
+  if (pagesIn.size > 0) {
+    for (const l of links) {
+      const t = pagesIn.get(l.id);
+      if (t) addLink(w.pdf, l.page, l.rect, t);
+    }
+    const entries: { title: string; level: 0 | 1; pos: Pos }[] = [];
+    const about = pagesIn.get("about");
+    if (about) entries.push({ title: "About this guide", level: 0, pos: about });
+    for (const sec of guide.sections) {
+      const sp = pagesIn.get(sec.id);
+      if (!sp) continue;
+      entries.push({ title: sec.title, level: 0, pos: sp });
+      for (const it of itemsOf(sec)) {
+        const ip = pagesIn.get(it.id);
+        if (ip) entries.push({ title: `${it.num ? it.num + "  " : ""}${plain(it.title)}`, level: 1, pos: ip });
+      }
+    }
+    if (entries.length) addOutline(w.pdf, entries);
+  }
   return { pdf: w.pdf, pages: pagesOut };
 }
 

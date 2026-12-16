@@ -57,6 +57,22 @@ const gettingStarted: GuideItem[] = [
   },
   {
     ...blank,
+    id: "language",
+    title: "Change the language",
+    where: "Top bar, next to Sign out",
+    summary: "Show the app in English, French, German, Spanish, Italian, Portuguese or Dutch.",
+    keywords: ["language", "translate", "french", "german", "spanish", "italian", "portuguese", "dutch", "english"],
+    steps: [
+      "Click the **Language** drop-down in the top bar, next to **Sign out**.",
+      "Choose your language. The page reloads and the menus, buttons and messages change.",
+    ],
+    see: "Everything on screen is shown in the language you chose. Your choice is saved, so it is the same next time you sign in.",
+    callouts: [
+      { kind: "note", text: "The translations are a first draft, and anything not translated yet stays in English. This guide and the PDF download are in English for now." },
+    ],
+  },
+  {
+    ...blank,
     id: "daily-routine",
     title: "Your routine: what to check and when",
     where: "My Timesheet, Schedule and Lead Summary",
@@ -623,8 +639,8 @@ export function buildAgentGuide(): Guide {
     {
       id: "agent",
       title: "GSA Timesheet: Agent Guide",
-      version: "Version 1.1 · December 2026",
-      updated: "2026-12-15",
+      version: "Version 1.2 · December 2026",
+      updated: "2026-12-16",
       intro: [
         "This guide shows you how to use the GSA Timesheet as an agent: how to log your hours and leads, check your scheduled hours, and see what you have worked.",
         "It is written to be read in any order. Use the search box to jump straight to what you need, or browse the task list below. Everything has the same layout: what the task is, where to do it, the steps, what you should see, and the mistakes people commonly make.",
@@ -676,6 +692,7 @@ export function buildAgentGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-16", text: "You can now change the language of the app from the top bar.", itemId: "language" },
         { date: "2026-12-15", text: "Added a UK-time example, a note for new agents with an empty timesheet, and what admins can see about you.", itemId: "rule-admin-view" },
         { date: "2026-12-09", text: "The Help guide was added to the timesheet, with search and a PDF download.", itemId: "download-guide" },
       ],

@@ -238,6 +238,54 @@ const agents: GuideItem[] = [
       keywords: ["leaver", "deactivate", "remove agent", "left", "resign", "delete agent", "restore"],
     }
   ),
+  t(
+    "a-language",
+    "Set the language the app is shown in",
+    "Header drop-down, or Agents > Language",
+    "Change the language of the screens for yourself or for someone else.",
+    [
+      "To change your own, use the **Language** drop-down in the top bar (next to **Sign out**). The page reloads in the new language.",
+      "To change someone else's, open **Agents** and use the **Language** drop-down in their row.",
+      "The choices are English, Français, Deutsch, Español, Italiano, Português and Nederlands. English is the default.",
+      "Each person's language only changes their own screen. Nobody else sees the change.",
+    ],
+    {
+      simple: [
+        "Use the **Language** drop-down in the top bar to change your own.",
+        "To change someone else's, use the **Language** drop-down in their row on **Agents**.",
+      ],
+      see: "Menus, buttons, messages and dates change to the chosen language. Names, project names and anything typed by people stay as they were typed.",
+      callouts: [
+        { kind: "note", text: "The translations are a first draft. Anything not translated yet shows in English. The guides (Help page), PDF downloads and Excel exports are still in English for now." },
+      ],
+      mistakes: ["Expecting the Help guides or exported files to change language. They are English only for now."],
+      keywords: ["language", "translate", "french", "german", "spanish", "italian", "portuguese", "dutch", "english"],
+    }
+  ),
+  t(
+    "a-lead-date",
+    "Change the date of an agent's lead",
+    "Agents > View timesheet > Leads",
+    "Move a lead to another date, even in a different month.",
+    [
+      "Open **Agents** and click **View timesheet** on the agent.",
+      "Click **Leads** and choose the project.",
+      "Change the date on the lead's row. As an admin you can choose **any date**, including one in a past month.",
+      "Click away from the date box to save it.",
+    ],
+    {
+      simple: [
+        "Open **Agents**, click **View timesheet**, then **Leads**.",
+        "Change the date on the lead's row to any date you need. It saves when you click away.",
+      ],
+      see: "The lead moves to the month of its new date. It leaves the old month's list and counts in the new month's lead totals and bonuses.",
+      callouts: [
+        { kind: "warning", text: "Moving a lead into a different month changes that month's lead counts and bonuses. The change is recorded in the Audit log, including the month it moved from and to." },
+        { kind: "note", text: "Agents cannot do this. An agent can only set a lead's date inside the month the lead belongs to." },
+      ],
+      keywords: ["lead date", "move lead", "wrong month", "change date", "back date", "last month"],
+    }
+  ),
 ];
 
 const projects: GuideItem[] = [
@@ -835,7 +883,7 @@ export function buildAdminGuide(): Guide {
     {
       id: "admin",
       title: "GSA Timesheet: Admin Guide",
-      version: "Version 1.0 · December 2026",
+      version: "Version 1.1 · December 2026",
       edition: "Detailed",
       updated: "2026-12-16",
       intro: [
@@ -905,6 +953,8 @@ export function buildAdminGuide(): Guide {
       ],
       news: [
         { date: "2026-12-16", text: "The Admin guide was added, in Simple and Detailed editions, with a developer handover section.", itemId: "a-map" },
+        { date: "2026-12-16", text: "Admins can now change the date of an agent's lead to any date, including a past month. The lead moves to that month.", itemId: "a-lead-date" },
+        { date: "2026-12-16", text: "A language setting was added: English, French, German, Spanish, Italian, Portuguese and Dutch.", itemId: "a-language" },
         { date: "2026-12-16", text: "Deleting an agent or campaign that has hours now warns you to archive instead if the hours are genuine and accurate.", itemId: "a-rule-archive" },
       ],
     },

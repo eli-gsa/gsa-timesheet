@@ -160,10 +160,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
                     <th className={`${thLeft} sticky left-0 bg-[#f6f5f1]`}>Week</th>
                     {cols.map((c) => (
                       <th key={c.id} className={th}>
-                        <span className="inline-flex items-center gap-1.5 justify-end">
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: c.color }} />
-                          {c.name}
-                        </span>
+                        {c.name}
                       </th>
                     ))}
                     <th className={`${th} border-l border-[#e7e6df]`}>Total</th>

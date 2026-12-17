@@ -203,7 +203,7 @@ export default function TimesheetGrid({
   // column at exactly 92px regardless of how many are visible - a wide
   // view window scrolls horizontally (the wrapper below already supports
   // that) instead of squeezing every column to fit.
-  const dayColWidth = 98;
+  const dayColWidth = 128;
   const slotColWidth = 92;
   const tableWidth = dayColWidth + slots.length * slotColWidth;
 
@@ -458,20 +458,6 @@ export default function TimesheetGrid({
               }}
             />
           )}
-          {canEdit && (
-            <button
-              type="button"
-              className="btn btn-ghost ctl"
-              title="View window"
-              onClick={() => setWindowEditorOpen(true)}
-            >
-              <ClockIcon />
-              <span>View window</span>
-              <span className="tabular-nums text-[#77756f]">
-                {slotTime(startSlot)}–{slotTime(endSlot)}
-              </span>
-            </button>
-          )}
         </div>
       </div>
 
@@ -547,12 +533,28 @@ export default function TimesheetGrid({
           <div className="card overflow-auto max-h-[70vh]">
             <table
               className="border-separate border-spacing-0 text-[12px] select-none"
-              style={{ tableLayout: "fixed", width: 78 + 300 }}
+              style={{ tableLayout: "fixed", width: 128 + 300 }}
             >
               <thead>
                 <tr>
-                  <th className="sticky top-0 z-10 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-r border-[#d8d6ce]" style={{ width: 78 }}>
+                  <th className="sticky top-0 z-10 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-r border-[#d8d6ce]" style={{ width: 128 }}>
                     Time
+                    {canEdit && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm !flex w-fit !h-auto !items-start !justify-start !px-1.5 !py-1 mt-1 -ml-1.5 text-left !text-[11.5px] normal-case tracking-normal !font-normal"
+                      title="View window"
+                      onClick={() => setWindowEditorOpen(true)}
+                    >
+                      <ClockIcon />
+                      <span className="flex flex-col leading-tight">
+                        <span>View window</span>
+                        <span className="tabular-nums text-[#77756f]">
+                          {slotTime(startSlot)}–{slotTime(endSlot)}
+                        </span>
+                      </span>
+                    </button>
+                    )}
                   </th>
                   <th className="sticky top-0 z-10 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-[#d8d6ce]" style={{ width: 300 }}>
                     {days[0].dayLabel}
@@ -628,6 +630,22 @@ export default function TimesheetGrid({
                 style={{ width: dayColWidth }}
               >
                 Day
+                {canEdit && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm !flex w-fit !h-auto !items-start !justify-start !px-1.5 !py-1 mt-1 -ml-1.5 text-left !text-[11.5px] normal-case tracking-normal !font-normal"
+                  title="View window"
+                  onClick={() => setWindowEditorOpen(true)}
+                >
+                  <ClockIcon />
+                  <span className="flex flex-col leading-tight">
+                    <span>View window</span>
+                    <span className="tabular-nums text-[#77756f]">
+                      {slotTime(startSlot)}–{slotTime(endSlot)}
+                    </span>
+                  </span>
+                </button>
+              )}
               </th>
               {slots.map((s) => (
                 <th

@@ -188,7 +188,7 @@ const timesheet: GuideItem[] = [
     summary: "Show only the hours you work instead of all 24.",
     keywords: ["view window", "hours shown", "hide", "columns", "earlier", "later", "24 hours", "working hours", "show"],
     steps: [
-      "Open **My Timesheet** and click the **View window** button at the top right (it shows your current window, for example **09:00-17:00**).",
+      "Open **My Timesheet** and click the **View window** button in the top-left corner of the grid, under **Day** (it shows your current window, for example **09:00-17:00**).",
       "In **Edit hours shown**, choose **Show from** and **Show until**.",
       "Click **Save**. Or click **Show full 24 hours** to see the whole day.",
     ],
@@ -692,6 +692,7 @@ export function buildAgentGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "The View window button moved to the top-left corner of the timesheet grid.", itemId: "view-window" },
         { date: "2026-12-17", text: "The time zone line above the timesheet grid was removed. If your times look out, ask an admin.", itemId: "time-zone" },
         { date: "2026-12-16", text: "You can now change the language of the app from the top bar.", itemId: "language" },
         { date: "2026-12-15", text: "Added a UK-time example, a note for new agents with an empty timesheet, and what admins can see about you.", itemId: "rule-admin-view" },

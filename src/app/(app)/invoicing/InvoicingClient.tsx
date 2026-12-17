@@ -56,6 +56,7 @@ export default function InvoicingClient({
   const [hideZero, setHideZero] = useState(false);
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const [exporting, setExporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [exportFor, setExportFor] = useState<AgentRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const currencies = useMemo(() => currencyOptions(), []);
@@ -160,6 +161,7 @@ export default function InvoicingClient({
       deliverFiles(files, `${base}.zip`);
     } finally {
       setExporting(false);
+      setExportOpen(false);
     }
   }
 
@@ -218,9 +220,8 @@ export default function InvoicingClient({
             Hide all-zero rows/columns
           </label>
           <div className="ml-auto flex items-center gap-2.5 flex-wrap">
-            <FormatPicker value={format} onChange={setFormat} />
-            <button className="btn ctl" onClick={doExport} disabled={exporting}>
-              {exporting ? "Preparing..." : "Export"}
+            <button className="btn btn-ghost ctl" onClick={() => setExportOpen(true)}>
+              Export…
             </button>
           </div>
         </div>
@@ -449,6 +450,28 @@ export default function InvoicingClient({
             </div>
           </section>
         </div>
+      )}
+
+      {exportOpen && (
+        <Modal
+          title="Export invoicing"
+          subtitle={`${monthLabelLong(month)} · ${currency}`}
+          onClose={() => !exporting && setExportOpen(false)}
+          maxWidth={440}
+          footer={
+            <>
+              <ModalButton onClick={() => setExportOpen(false)} disabled={exporting}>
+                Close
+              </ModalButton>
+              <ModalButton variant="primary" onClick={doExport} disabled={exporting}>
+                {exporting ? "Preparing…" : "Download"}
+              </ModalButton>
+            </>
+          }
+        >
+          <FormatPicker value={format} onChange={setFormat} />
+          <p className="mt-3 text-[12px] text-[#77756f]">Several files download as one zip</p>
+        </Modal>
       )}
 
       {exportFor && (

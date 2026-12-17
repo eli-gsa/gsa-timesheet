@@ -577,11 +577,11 @@ const invoicing: GuideItem[] = [
     "One file with everyone's hours and amounts.",
     [
       "Open **Invoicing** and pick the month and currency.",
-      "Choose Excel, PDF or both.",
-      "Click **Export**.",
+      "Click **Export…** and choose Excel, PDF or both.",
+      "Click **Download**.",
     ],
     {
-      simple: ["Open **Invoicing** and pick the month.", "Choose Excel, PDF or both, then click **Export**."],
+      simple: ["Open **Invoicing** and pick the month.", "Click **Export…**, choose Excel, PDF or both, then **Download**."],
       keywords: ["export", "monthly grid", "payroll", "excel"],
     }
   ),
@@ -1008,6 +1008,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Invoicing: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-invoice-grid" },
         { date: "2026-12-17", text: "Reports: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-report" },
         { date: "2026-12-17", text: "Reports: the \"Hours by project over time\" chart now has a campaign picker, and the Automatic monthly breakdown section was removed from the page (exports still include it).", itemId: "a-report" },
         { date: "2026-12-17", text: "Reports: the four figures at the top are now clickable and open a breakdown.", itemId: "a-report" },

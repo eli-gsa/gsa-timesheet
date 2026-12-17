@@ -24,6 +24,7 @@ export const DICT_C: Row[] = [
   ["Export report", "Exporter le rapport", "Bericht exportieren", "Exportar informe", "Esporta rapporto", "Exportar relatório", "Rapport exporteren"],
   ["Several files download as one zip", "Plusieurs fichiers sont téléchargés dans un seul zip", "Mehrere Dateien werden als ein ZIP heruntergeladen", "Varios archivos se descargan en un solo zip", "Più file vengono scaricati in un unico zip", "Vários ficheiros são transferidos num só zip", "Meerdere bestanden worden als één zip gedownload"],
   ["Preparing…", "Préparation…", "Wird vorbereitet…", "Preparando…", "Preparazione…", "A preparar…", "Voorbereiden…"],
+  ["Export invoicing", "Exporter la facturation", "Abrechnung exportieren", "Exportar facturación", "Esporta fatturazione", "Exportar faturação", "Facturatie exporteren"],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],

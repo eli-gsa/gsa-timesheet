@@ -183,6 +183,7 @@ export const developerItems: GuideItem[] = [
           ["audit_log", "Every change, with who made it, when, and the old and new value."],
           ["settings, allowed_domains, admin_emails", "Standard work day, which domains may sign in, and which emails become admins on first sign-in."],
           ["guide_feedback", "'Was this helpful?' answers from the Help guide (Audit log > Feedback)."],
+          ["guide_edits, guide_images", "Admins' in-app edits to guide wording (every version kept) and the screenshots attached to guide tasks (stored as base64 text, up to 2 MB each)."],
           ["allocations, allocation_entries", "The retired 'hours remaining' feature. Kept for history, no longer used by the app."],
         ],
       },
@@ -209,7 +210,7 @@ export const developerItems: GuideItem[] = [
     "supabase/migrations",
     "All 17 SQL files, what each one does, and the rule for running them.",
     [
-      { t: "p", text: "A **migration** is a SQL file that changes the database. They are numbered and must be run **in order**, once each, in the Supabase **SQL Editor**. The live database should have 0001 to 0019 applied (0018 and 0019 are the newest)." },
+      { t: "p", text: "A **migration** is a SQL file that changes the database. They are numbered and must be run **in order**, once each, in the Supabase **SQL Editor**. The live database should have 0001 to 0020 applied (0018 to 0020 are the newest)." },
       {
         t: "table",
         head: ["File", "What it does"],
@@ -234,6 +235,7 @@ export const developerItems: GuideItem[] = [
           ["0017_guide_contacts", "Head admin and Head technical roles, and the guide feedback table."],
           ["0018_admin_lead_dates", "Admins may move a lead to any date; the lead follows its date into that month."],
           ["0019_language", "Display language per person (agents.language)."],
+          ["0020_guide_editor", "The in-app guide editor: edit history (guide_edits) and screenshots (guide_images)."],
         ],
       },
       { t: "h", text: "How to run a new migration" },
@@ -329,7 +331,7 @@ export const developerItems: GuideItem[] = [
     ],
     {
       keywords: ["deploy", "github", "vercel", "upload", "rollback", "release", "update"],
-      callouts: [{ kind: "warning", text: "Every app update must also update the guides: edit the guide files in `src/lib/guide`, add a line to the What's new list and change the version and date." }],
+      callouts: [{ kind: "warning", text: "Every app update must also update the guides: edit the guide files in `src/lib/guide`, add a line to the What's new list and change the version and date. Admins can also edit wording inside the app (Help > Edit this task); those edits are stored in the database and sit on top of the text in the code, so a task an admin has edited shows their version until someone uses Reset to original text." }],
     }
   ),
 

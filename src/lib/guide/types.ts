@@ -35,7 +35,12 @@ export type GuideItem = {
   mistakes?: string[]; // "Common mistakes"
   callouts?: Callout[];
   addedOn?: string; // ISO date: shows a "New" badge and a What's new entry
+  images?: GuideImage[]; // screenshots admins attached in the app (shown after the steps)
+  edited?: boolean; // true when an admin has changed the built-in text in the app
 };
+
+// A screenshot attached to a task. The picture itself is fetched from /help/image/<id>.
+export type GuideImage = { id: string; caption: string; w: number; h: number; mime: string };
 
 export type SectionKind = "task" | "trouble" | "rules" | "developer" | "glossary" | "contacts" | "news";
 

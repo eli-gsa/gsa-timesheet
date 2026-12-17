@@ -1,7 +1,33 @@
-import { PDFDocument, PDFFont, PDFHexString, PDFName, PDFNull, PDFObject, PDFPage, PDFRef, StandardFonts, rgb } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFFont,
+  PDFHexString,
+  PDFName,
+  PDFNull,
+  PDFObject,
+  PDFPage,
+  PDFRef,
+  StandardFonts,
+  appendBezierCurve,
+  clip,
+  closePath,
+  endPath,
+  fill,
+  lineTo,
+  moveTo,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setFillingColor,
+  setLineWidth,
+  setStrokingColor,
+  stroke,
+} from "pdf-lib";
 import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/logoData";
 import { b64ToBytes, safe } from "@/lib/pdfKit";
-import { CONTACT_LABEL, plain, type Block, type Callout, type Contact, type Guide, type GuideItem, type Section } from "./types";
+import { CONTACT_LABEL, plain, type Block, type Callout, type Contact, type Guide, type GuideImage, type GuideItem, type Section } from "./types";
+
+export type ImageBytes = Map<string, { mime: string; bytes: Uint8Array }>;
 
 // Renders a guide as an A4 portrait PDF: cover, contents (task list with menu
 // path and page numbers), then everything expanded. Two passes: the first
@@ -194,6 +220,65 @@ class Writer {
     this.page.drawText(label, { x: M + 12, y: top - 6 - size + 0.5, size: 7.5, font: this.bold, color: st.bar });
     body.forEach((l, i) => this.drawLine(l, M + 12 + (i === 0 ? labW : 0), top - 6 - size - i * lh, size));
     this.y -= h + 6;
+  }
+
+  // ---- screenshots: half width, rounded frame, soft shadow, caption below
+  private embedded = new Map<string, Awaited<ReturnType<PDFDocument["embedPng"]>>>();
+  private rounded(x: number, y: number, w: number, h: number, r: number) {
+    const c = r * 0.5523;
+    return [
+      moveTo(x + r, y),
+      lineTo(x + w - r, y),
+      appendBezierCurve(x + w - r + c, y, x + w, y + r - c, x + w, y + r),
+      lineTo(x + w, y + h - r),
+      appendBezierCurve(x + w, y + h - r + c, x + w - r + c, y + h, x + w - r, y + h),
+      lineTo(x + r, y + h),
+      appendBezierCurve(x + r - c, y + h, x, y + h - r + c, x, y + h - r),
+      lineTo(x, y + r),
+      appendBezierCurve(x, y + r - c, x + r - c, y, x + r, y),
+      closePath(),
+    ];
+  }
+  async image(im: GuideImage, data: ImageBytes) {
+    const src = data.get(im.id);
+    if (!src) return;
+    let img = this.embedded.get(im.id);
+    if (!img) {
+      try {
+        img = src.mime === "image/jpeg" ? await this.pdf.embedJpg(src.bytes) : await this.pdf.embedPng(src.bytes);
+      } catch {
+        return; // a damaged picture must never stop the whole guide from printing
+      }
+      this.embedded.set(im.id, img);
+    }
+    const width = Math.min(CW / 2, 300);
+    const height = (width * im.h) / im.w;
+    const cap = im.caption ? this.wrap(im.caption, 8.5, width) : [];
+    const capH = cap.length ? cap.length * 11.5 + 6 : 0;
+    this.ensure(height + capH + 18);
+    const x = M;
+    const y = this.y - 6 - height;
+    const r = 6;
+    const pg = this.page;
+    // shadow: two soft offset layers behind the picture
+    pg.pushOperators(
+      pushGraphicsState(), setFillingColor(rgb(0.9, 0.9, 0.88)), ...this.rounded(x + 1.5, y - 2.5, width, height, r), fill(), popGraphicsState(),
+      pushGraphicsState(), setFillingColor(rgb(0.94, 0.94, 0.92)), ...this.rounded(x + 0.5, y - 1.2, width + 1, height + 1, r), fill(), popGraphicsState()
+    );
+    // the picture, clipped to the rounded frame
+    pg.pushOperators(pushGraphicsState(), ...this.rounded(x, y, width, height, r), clip(), endPath());
+    pg.drawImage(img, { x, y, width, height });
+    pg.pushOperators(popGraphicsState());
+    // thin frame line
+    pg.pushOperators(
+      pushGraphicsState(), setStrokingColor(rgb(0.8, 0.79, 0.75)), setLineWidth(0.6), ...this.rounded(x, y, width, height, r), stroke(), popGraphicsState()
+    );
+    this.y = y - 6;
+    if (cap.length) {
+      cap.forEach((l, i) => this.drawLine(l, x, this.y - 8.5 - i * 11.5, 8.5, MUTED));
+      this.y -= capH;
+    }
+    this.y -= 6;
   }
 
   // ---- developer-handover blocks
@@ -391,7 +476,7 @@ function addOutline(pdf: PDFDocument, entries: { title: string; level: 0 | 1; po
   pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
 }
 
-async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Pos>) {
+async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Pos>, images: ImageBytes) {
   const w = await Writer.create(guide.title);
   const pagesOut = new Map<string, Pos>();
   const links: { page: PDFPage; rect: [number, number, number, number]; id: string }[] = [];
@@ -491,7 +576,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
     w.y -= 12;
     if (s.intro) w.para(s.intro, { color: MUTED, after: 8 });
 
-    const drawItem = (it: GuideItem) => {
+    const drawItem = async (it: GuideItem) => {
       w.ensure(120);
       mark(it.id, w.y);
       const top = w.y;
@@ -506,6 +591,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
         w.label("Steps");
         w.numbered(it.steps);
       }
+      for (const im of it.images ?? []) await w.image(im, images);
       for (const b of it.blocks ?? []) w.block(b);
       if (it.see) {
         w.label("What you should see");
@@ -519,14 +605,14 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
       w.y -= 12;
     };
 
-    if (s.kind === "task" || s.kind === "rules" || s.kind === "developer") for (const it of s.items ?? []) drawItem(it);
+    if (s.kind === "task" || s.kind === "rules" || s.kind === "developer") for (const it of s.items ?? []) await drawItem(it);
 
     if (s.kind === "trouble") {
       for (const g of s.groups ?? []) {
         w.ensure(140);
         w.page.drawText(safe(g.title), { x: M, y: w.y - 11, size: 11, font: w.bold, color: MUTED });
         w.y -= 22;
-        for (const it of g.items) drawItem(it);
+        for (const it of g.items) await drawItem(it);
       }
     }
 
@@ -588,8 +674,8 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
   return { pdf: w.pdf, pages: pagesOut };
 }
 
-export async function buildGuidePdf(guide: Guide, contacts: Contact[]): Promise<Uint8Array> {
-  const first = await render(guide, contacts, new Map());
-  const second = await render(guide, contacts, first.pages);
+export async function buildGuidePdf(guide: Guide, contacts: Contact[], images: ImageBytes = new Map()): Promise<Uint8Array> {
+  const first = await render(guide, contacts, new Map(), images);
+  const second = await render(guide, contacts, first.pages, images);
   return second.pdf.save();
 }

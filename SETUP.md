@@ -95,6 +95,10 @@ Total hands-on time: roughly 30–45 minutes.
      deploying.
    - `supabase/migrations/0019_language.sql` — adds the per-person display
      language (`agents.language`, default `en`). Run **before** deploying.
+   - `supabase/migrations/0020_guide_editor.sql` — the in-app guide editor: a
+     table that keeps every edit admins make to guide wording (nothing is ever
+     overwritten) and a table for screenshots attached to guide tasks. Additive.
+     Run **before** deploying.
    - *(Optional, only if the read-only `reporting` schema exists)*
      `supabase/reporting_views_utc.sql` — adds `timezone`, `agent_timezone`
      and `starts_at_utc` to the reporting views.
@@ -251,3 +255,15 @@ matches the prototype's behaviour.
 
 - **PDF contents and bookmarks.** The guide PDFs now have a clickable
   contents page and a bookmark panel.
+
+- **Guide editor and screenshots (SQL 0020 first).** On **Help**, every task
+  has **Edit this task** for admins: a form for the wording (title, where,
+  summary, steps, short steps, what you should see, mistakes, callouts), a bold
+  button, an optional "Mark as new" line for What's new, a **History** tab with
+  Restore, and **Reset to original text**. The **Screenshots** tab takes a
+  pasted or chosen picture, lets the admin mark it up (arrow, box, blur, numbered
+  marker), compresses it under 2 MB and shows it half width under the steps, in
+  the app and in the PDF. Admin-guide edits and pictures are visible to admins
+  only (database rules). Edited wording lives in the database and overrides the
+  text in `src/lib/guide/*.ts` until it is reset. Not included yet: adding,
+  deleting or reordering whole tasks; translated guides.

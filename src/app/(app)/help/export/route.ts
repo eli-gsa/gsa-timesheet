@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentAgent } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
-import { buildAgentGuide } from "@/lib/guide/agentGuide";
-import { buildAdminGuides } from "@/lib/guide/adminGuide";
+import { loadGuides } from "@/lib/guide/load";
 import { buildGuidePdf } from "@/lib/guide/guidePdf";
 import { guidePdfName } from "@/lib/guide/format";
-import type { Contact } from "@/lib/guide/types";
+import { allItems, type Contact } from "@/lib/guide/types";
 
 export const dynamic = "force-dynamic";
 
@@ -23,23 +22,28 @@ export async function GET(request: NextRequest) {
   const which = request.nextUrl.searchParams.get("guide") ?? "agent";
   const edition = request.nextUrl.searchParams.get("edition") === "detailed" ? "detailed" : "simple";
 
-  let guide;
-  if (which === "agent") {
-    guide = buildAgentGuide();
-  } else if (which === "admin") {
-    // The Admin guide is admin-only: refused here on the server, not just hidden in the UI.
-    if (me.role !== "admin") return bad(403, "Not allowed");
-    const g = buildAdminGuides();
-    guide = edition === "detailed" ? g.detailed : g.simple;
-  } else {
-    return bad(404, "Unknown guide");
-  }
+  if (which !== "agent" && which !== "admin") return bad(404, "Unknown guide");
+  // The Admin guide is admin-only: refused here on the server, not just hidden in the UI.
+  if (which === "admin" && me.role !== "admin") return bad(403, "Not allowed");
 
   const supabase = await createClient();
+  const loaded = await loadGuides(supabase, me.role === "admin");
+  const guide = which === "agent" ? loaded.agent : edition === "detailed" ? loaded.adminDetailed! : loaded.adminSimple!;
+
   const { data } = await supabase.rpc("guide_contacts");
   const contacts = ((data as Contact[] | null) ?? []).filter((c) => c.contact_role);
 
-  const bytes = await buildGuidePdf(guide, contacts);
+  // Screenshots go into the PDF too: fetch their bytes (the Help page never needs them).
+  const imageIds = allItems(guide).flatMap((x) => (x.item.images ?? []).map((i) => i.id));
+  const images = new Map<string, { mime: string; bytes: Uint8Array }>();
+  if (imageIds.length) {
+    const { data: rows } = await supabase.from("guide_images").select("id,mime,data").in("id", imageIds);
+    for (const r of (rows as { id: string; mime: string; data: string }[] | null) ?? []) {
+      images.set(r.id, { mime: r.mime, bytes: new Uint8Array(Buffer.from(r.data, "base64")) });
+    }
+  }
+
+  const bytes = await buildGuidePdf(guide, contacts, images);
   const name = guidePdfName(guide);
 
   await logAudit(supabase, {

@@ -704,6 +704,63 @@ const settings: GuideItem[] = [
   ),
 ];
 
+const helpTab: GuideItem[] = [
+  t(
+    "a-edit-guide",
+    "Edit the text of a guide task",
+    "Help > Edit this task",
+    "Change the wording of any task in the Agent or Admin guide without a developer.",
+    [
+      "Open **Help**. Use the **Guide** drop-down to choose the Admin guide or the Agent guide.",
+      "Open the task you want to change and click **Edit this task**.",
+      "On the **Text** tab, change the title, the summary, the steps and the rest. Use **+ Add a step**, the arrows to reorder and the **✕** to remove a line.",
+      "To make a button or menu name bold (as it appears on screen), select it in a box and click **B**.",
+      "Tick **Mark as new** and write one line if you want the change to appear under **What's new**.",
+      "Click **Save changes**. The change is live straight away for everyone who can see that guide.",
+    ],
+    {
+      simple: [
+        "Open **Help**, open the task and click **Edit this task**.",
+        "Change the text and click **Save changes**. It is live straight away.",
+      ],
+      see: "The task shows your new wording. The date at the top of the guide ('Last updated') moves to today, and the change is recorded in the Audit log with your name.",
+      callouts: [
+        { kind: "note", text: "You can only change the words of tasks that already exist. Adding, deleting and reordering whole tasks is a developer change for now." },
+        { kind: "tip", text: "Made a mistake? Open **Edit this task**, go to the **History** tab and click **Restore this version** beside an earlier one. Nothing is ever lost." },
+      ],
+      mistakes: ["Typing a button name without bold. Names of buttons and menus are bold, exactly as they appear on screen."],
+      keywords: ["edit guide", "change wording", "update help", "typo", "rewrite", "history", "restore", "what's new"],
+    }
+  ),
+  t(
+    "a-guide-screenshot",
+    "Add a screenshot to a guide task",
+    "Help > Edit this task > Screenshots",
+    "Paste or upload a picture, mark it up, and place it under the steps.",
+    [
+      "Take a screenshot of the screen (for example Windows key + Shift + S, or Cmd + Shift + 4 on a Mac, which copies it to the clipboard).",
+      "In **Help**, open the task, click **Edit this task** and choose the **Screenshots** tab.",
+      "Press **Ctrl + V** (Cmd + V on a Mac) to paste it, or drop a file on the box, or click **Choose a file…**.",
+      "Mark it up: choose **Arrow**, **Box**, **Blur** or **Number** and drag on the picture. **Blur** hides names, emails and amounts. **Number** drops markers 1, 2, 3 that you explain in the caption. **Undo** removes the last mark.",
+      "Type a **Caption** and click **Save screenshot**.",
+      "To reorder, change a caption or remove a screenshot, use the **Screenshots** tab again.",
+    ],
+    {
+      simple: [
+        "Open the task, click **Edit this task**, choose **Screenshots** and paste (Ctrl + V) or choose a file.",
+        "Mark it up, add a caption and click **Save screenshot**.",
+      ],
+      see: "The screenshot appears under the steps at half the page width with a rounded frame and its caption, in the app and in the PDF.",
+      callouts: [
+        { kind: "warning", text: "Hide anything private before saving: agent names, email addresses, pay rates and amounts. Use **Blur**. Once saved, anyone who can read that guide can see the picture. Admin guide screenshots are only visible to admins." },
+        { kind: "note", text: "Each task holds up to 6 screenshots. Large pictures are shrunk automatically to fit 2 MB. Screenshots stay in English in every language." },
+      ],
+      mistakes: ["Leaving real agent names or rates visible in a screenshot."],
+      keywords: ["screenshot", "picture", "image", "paste", "annotate", "arrow", "blur", "caption"],
+    }
+  ),
+];
+
 const monthEnd: GuideItem[] = [
   t(
     "a-month-end",
@@ -883,7 +940,7 @@ export function buildAdminGuide(): Guide {
     {
       id: "admin",
       title: "GSA Timesheet: Admin Guide",
-      version: "Version 1.1 · December 2026",
+      version: "Version 1.2 · December 2026",
       edition: "Detailed",
       updated: "2026-12-16",
       intro: [
@@ -901,6 +958,7 @@ export function buildAdminGuide(): Guide {
         { id: "invoicing", title: "Invoicing", kind: "task", defaultOpen: false, items: invoicing },
         { id: "audit-log", title: "Audit log", kind: "task", defaultOpen: false, items: audit },
         { id: "settings", title: "Settings", kind: "task", defaultOpen: false, items: settings },
+        { id: "help-tab", title: "Help and the guides", kind: "task", defaultOpen: false, items: helpTab },
         { id: "month-end", title: "Month-end routine", kind: "task", defaultOpen: true, items: monthEnd },
         {
           id: "troubleshooting",
@@ -952,6 +1010,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-16", text: "Admins can now edit guide wording and add annotated screenshots inside the app, with history and restore.", itemId: "a-edit-guide" },
         { date: "2026-12-16", text: "The Admin guide was added, in Simple and Detailed editions, with a developer handover section.", itemId: "a-map" },
         { date: "2026-12-16", text: "Admins can now change the date of an agent's lead to any date, including a past month. The lead moves to that month.", itemId: "a-lead-date" },
         { date: "2026-12-16", text: "A language setting was added: English, French, German, Spanish, Italian, Portuguese and Dutch.", itemId: "a-language" },

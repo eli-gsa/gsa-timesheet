@@ -56,7 +56,6 @@ export const DICT_B: Row[] = [
   ["Fill all weeks for this agent", "Remplir toutes les semaines pour cet agent", "Alle Wochen für diesen Agent ausfüllen", "Rellenar todas las semanas para este agente", "Compila tutte le settimane per questo agente", "Preencher todas as semanas para este agente", "Alle weken voor deze agent invullen"],
   ["Callers", "Appelants", "Anrufer", "Operadores", "Operatori", "Operadores", "Bellers"],
   ["+ Add week", "+ Ajouter une semaine", "+ Woche hinzufügen", "+ Añadir semana", "+ Aggiungi settimana", "+ Adicionar semana", "+ Week toevoegen"],
-  ["Next default:", "Prochaine par défaut :", "Nächster Standard:", "Siguiente por defecto:", "Prossima predefinita:", "Próxima predefinida:", "Volgende standaard:"],
   ["Block all", "Tout bloquer", "Alle sperren", "Bloquear todo", "Blocca tutti", "Bloquear todos", "Alles blokkeren"],
   ["Allow all", "Tout autoriser", "Alle erlauben", "Permitir todo", "Consenti tutti", "Permitir todos", "Alles toestaan"],
   ["Applies to assigned, active agents.", "S'applique aux agents actifs et attribués.", "Gilt für zugewiesene, aktive Agents.", "Se aplica a los agentes activos asignados.", "Si applica agli agenti attivi assegnati.", "Aplica-se aos agentes ativos atribuídos.", "Geldt voor toegewezen, actieve agents."],

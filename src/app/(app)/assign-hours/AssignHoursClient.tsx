@@ -2,12 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  addDaysStr,
   cellKey,
   fmtHrs,
   fmtRange,
   halfToHours,
-  nextMonday,
   type HourWeek,
 } from "@/lib/hours";
 import type { AssignData } from "@/lib/hoursData";
@@ -334,7 +332,7 @@ function CampaignTable({
   onCurrency: (c: string) => void;
   onWeeks: React.Dispatch<React.SetStateAction<HourWeek[]>>;
 }) {
-  const [open, setOpen] = useState(weeks.length > 0);
+  const [open, setOpen] = useState(false);
   const [count, setCount] = useState(4);
   const [editWeek, setEditWeek] = useState<HourWeek | null>(null);
   const [fill, setFill] = useState<FillSpec | null>(null);
@@ -638,9 +636,6 @@ function CampaignTable({
                 <button onClick={() => add(1)} className="btn btn-sm">
                   + Add week
                 </button>
-                <span className="text-[#77756f]">
-                  Next default: {fmtRange(nextMonday(weeks[weeks.length - 1].end_date), addDaysStr(nextMonday(weeks[weeks.length - 1].end_date), 4))}
-                </span>
               </div>
             </>
           )}

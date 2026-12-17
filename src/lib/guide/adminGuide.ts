@@ -400,7 +400,7 @@ const hours: GuideItem[] = [
       "Open **Assign Hours and Lead Bonuses** and find the project. Click its heading to open it.",
       "Next to **Set up**, type how many weeks you need (1 to 26) and click **Create**. Weeks run Monday to Friday, starting from the next Monday.",
       "To change a week's dates, click the dates at the top of its column, edit **Starts** and **Ends**, and click **Save**.",
-      "To add more weeks later, click **+ Add week**. It shows the next default dates.",
+      "To add more weeks later, click **+ Add week**. Campaign tables start collapsed; click the arrow beside a campaign to expand it.",
       "To remove a week, open it and choose **Delete week**, then confirm.",
     ],
     {
@@ -1008,6 +1008,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Assign Hours: campaign tables now start collapsed, and the \"Next default\" note beside + Add week was removed.", itemId: "a-assign-hours" },
         { date: "2026-12-17", text: "The colour brush was removed from Assign Hours and Lead Bonuses.", itemId: "a-assign-hours" },
         { date: "2026-12-17", text: "Overview now has a month selector, so you can look at earlier months.", itemId: "a-overview" },
         { date: "2026-12-16", text: "Admins can now edit guide wording and add annotated screenshots inside the app, with history and restore.", itemId: "a-edit-guide" },

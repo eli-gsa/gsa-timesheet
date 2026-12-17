@@ -101,8 +101,8 @@ function compute(
     const d = new Date(`${bk}T00:00:00`);
     return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
   });
-  const topProjects = byProjData.slice(0, 7);
-  const trendSeries = topProjects.map((tp) => ({
+  const trendSeries = byProjData.map((tp) => ({
+    id: tp.id,
     name: tp.label,
     color: tp.color,
     values: buckets.map((bk) => {
@@ -113,27 +113,6 @@ function compute(
       return sum;
     }),
   }));
-
-  // monthly breakdown - always by calendar month regardless of the trend bucket
-  const byMonth = new Map<string, Map<string, number>>();
-  entries.forEach((e) => {
-    const mk = e.entry_date.slice(0, 7);
-    if (!byMonth.has(mk)) byMonth.set(mk, new Map());
-    const m = byMonth.get(mk)!;
-    m.set(e.project_id, (m.get(e.project_id) ?? 0) + 0.5);
-  });
-  const monthKeys = Array.from(byMonth.keys()).sort();
-  const monthly = monthKeys.map((mk) => {
-    const m = byMonth.get(mk)!;
-    const monthEntries = Array.from(m.entries())
-      .map(([pid, hours]) => {
-        const p = projectById.get(pid);
-        return { name: p?.name ?? pid, hours, color: p?.color ?? "#2a78d6" };
-      })
-      .sort((a, b) => b.hours - a.hours);
-    const total = monthEntries.reduce((a, b) => a + b.hours, 0);
-    return { month: mk, entries: monthEntries, total };
-  });
 
   return {
     totalHours,
@@ -148,7 +127,6 @@ function compute(
     bucket,
     bucketLabels,
     trendSeries,
-    monthly,
   };
 }
 
@@ -176,6 +154,7 @@ export default function ReportsClient({
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const [exporting, setExporting] = useState(false);
   const [pending, setPending] = useState<string[]>(selection);
+  const [chartSel, setChartSel] = useState<string[] | null>(null); // null = top 7 by hours
   const [modal, setModal] = useState<null | "total" | "days" | "avg" | "projects">(null);
   const agentById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
 
@@ -243,6 +222,12 @@ export default function ReportsClient({
     );
     return { byAgent, byProject, byDay };
   }, [entries, agentById, rawProjectById]);
+
+  const chartOptions = computed.trendSeries.map((t) => ({ id: t.id, label: t.name }));
+  const chartIds = chartSel
+    ? chartSel.filter((id) => computed.trendSeries.some((t) => t.id === id))
+    : computed.trendSeries.slice(0, 7).map((t) => t.id);
+  const chartSeries = computed.trendSeries.filter((t) => chartIds.includes(t.id));
 
   function setParam(key: string, value: string) {
     const sp = new URLSearchParams({ from, to, agent: agentFilter });
@@ -507,33 +492,32 @@ export default function ReportsClient({
       </div>
 
       <div className="card p-4 mb-5">
-        <h3 className="text-[13.5px] font-semibold mb-3">
-          Hours by project over time <span className="font-normal text-[#77756f]">(by {computed.bucket})</span>
-        </h3>
-        {computed.trendSeries.length ? (
+        <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
+          <h3 className="text-[13.5px] font-semibold">
+            Hours by project over time <span className="font-normal text-[#77756f]">(by {computed.bucket})</span>
+          </h3>
+          {computed.trendSeries.length > 0 && (
+            <SearchMultiSelect
+              options={chartOptions}
+              selected={chartIds}
+              onChange={setChartSel}
+              placeholder="No campaigns selected."
+              allLabel="campaigns"
+              width={260}
+            />
+          )}
+        </div>
+        {computed.trendSeries.length === 0 ? (
+          <p className="text-[12.5px] text-[#77756f]">No data.</p>
+        ) : chartSeries.length ? (
           <>
-            <LineChartMulti series={computed.trendSeries} labels={computed.bucketLabels} />
-            <ChartLegend items={computed.trendSeries.map((s) => ({ name: s.name, color: s.color }))} />
+            <LineChartMulti series={chartSeries} labels={computed.bucketLabels} />
+            <ChartLegend items={chartSeries.map((s) => ({ name: s.name, color: s.color }))} />
           </>
         ) : (
-          <p className="text-[12.5px] text-[#77756f]">No data.</p>
+          <p className="text-[12.5px] text-[#77756f]">No campaigns selected.</p>
         )}
       </div>
-
-      <h3 className="eyebrow mb-2 mt-6">Automatic monthly breakdown</h3>
-      {computed.monthly.length ? (
-        computed.monthly.map((m) => (
-          <div key={m.month} className="card p-4 mb-2.5">
-            <div className="flex justify-between items-baseline">
-              <h4 className="text-[13.5px] font-semibold">{monthLabel(m.month)}</h4>
-              <span className="tabular-nums font-semibold text-[13px]">{fmtHours(m.total)} h</span>
-            </div>
-            <ChartLegend items={m.entries.map((e) => ({ name: `${e.name} · ${fmtHours(e.hours)}h`, color: e.color }))} />
-          </div>
-        ))
-      ) : (
-        <p className="text-[12.5px] text-[#77756f]">No entries in range.</p>
-      )}
     </div>
   );
 }

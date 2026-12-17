@@ -20,6 +20,7 @@ export const DICT_C: Row[] = [
   ["Click to see each day", "Cliquez pour voir chaque jour", "Klicken, um jeden Tag zu sehen", "Haga clic para ver cada día", "Clicca per vedere ogni giorno", "Clique para ver cada dia", "Klik om elke dag te zien"],
   ["Click to see how this is calculated", "Cliquez pour voir le calcul", "Klicken, um die Berechnung zu sehen", "Haga clic para ver el cálculo", "Clicca per vedere il calcolo", "Clique para ver o cálculo", "Klik om de berekening te zien"],
   ["Click to see the projects", "Cliquez pour voir les projets", "Klicken, um die Projekte zu sehen", "Haga clic para ver los proyectos", "Clicca per vedere i progetti", "Clique para ver os projetos", "Klik om de projecten te zien"],
+  ["No campaigns selected.", "Aucune campagne sélectionnée.", "Keine Kampagnen ausgewählt.", "Ninguna campaña seleccionada.", "Nessuna campagna selezionata.", "Nenhuma campanha selecionada.", "Geen campagnes geselecteerd."],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],
@@ -189,7 +190,6 @@ export const DICT_C: Row[] = [
   ["No entries in this range.", "Aucune entrée dans cette période.", "Keine Einträge in diesem Zeitraum.", "Sin entradas en este rango.", "Nessuna voce in questo intervallo.", "Sem entradas neste intervalo.", "Geen registraties in deze periode."],
   ["Hours by project over time", "Heures par projet dans le temps", "Stunden nach Projekt im Zeitverlauf", "Horas por proyecto a lo largo del tiempo", "Ore per progetto nel tempo", "Horas por projeto ao longo do tempo", "Uren per project in de tijd"],
   ["(by", "(par", "(nach", "(por", "(per", "(por", "(per"],
-  ["Automatic monthly breakdown", "Répartition mensuelle automatique", "Automatische Monatsaufschlüsselung", "Desglose mensual automático", "Dettaglio mensile automatico", "Detalhe mensal automático", "Automatische maandelijkse uitsplitsing"],
   ["No entries in range.", "Aucune entrée dans la période.", "Keine Einträge im Zeitraum.", "Sin entradas en el rango.", "Nessuna voce nell'intervallo.", "Sem entradas no intervalo.", "Geen registraties in de periode."],
 
   // Settings

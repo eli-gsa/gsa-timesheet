@@ -6,8 +6,8 @@ import { fmtHrs, fmtRange, halfToHours, type HourWeek } from "@/lib/hours";
 import { loggedPerWeek } from "@/lib/hoursData";
 import { todayIn, UK_ZONE } from "@/lib/timezones";
 import { addMonthsYm, formatNumber, isMonth, monthLabelLong } from "@/lib/invoicing";
-import Link from "next/link";
 import MarkSeen from "./MarkSeen";
+import MonthNav from "../summary/MonthNav";
 
 type BonusRow = {
   lead_id: string;
@@ -76,6 +76,11 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
   const weeksBy = new Map<string, HourWeek[]>();
   for (const w of weeks) (weeksBy.get(w.project_id) ?? weeksBy.set(w.project_id, []).get(w.project_id)!).push(w);
 
+  // The chosen month: only weeks that overlap it are listed.
+  const [my, mm] = month.split("-").map(Number);
+  const monthStart = `${month}-01`;
+  const monthEnd = `${month}-${String(new Date(Date.UTC(my, mm, 0)).getUTCDate()).padStart(2, "0")}`;
+
   const campaigns = ((projects ?? []) as { id: string; name: string; color: string; active: boolean }[]).filter(
     (p) => (assignedIds.has(p.id) && p.active) || (weeksBy.get(p.id) ?? []).some((w) => hoursOf.has(w.id))
   );
@@ -87,12 +92,22 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
         Schedule and Lead Summary <HelpLink to="schedule-view" />
       </h2>
       <p className="page-sub">Your hours for each campaign you&apos;re assigned to, week by week.</p>
-      <p className="page-sub mb-5">These numbers are subject to change - please review daily to stay up to date</p>
+      <p className="page-sub mb-4">These numbers are subject to change - please review daily to stay up to date</p>
+      <div className="mb-5">
+        <MonthNav
+          month={month}
+          label={monthLabelLong(month)}
+          prev={addMonthsYm(month, -1)}
+          next={addMonthsYm(month, 1)}
+          current={nowMonth}
+          basePath="/assigned-hours"
+        />
+      </div>
 
       {campaigns.length === 0 && <div className="card p-8 text-center text-[13px] text-[#77756f]">You have no assigned campaigns yet.</div>}
       <div className="flex flex-col gap-4">
         {campaigns.map((p) => {
-          const ws = weeksBy.get(p.id) ?? [];
+          const ws = (weeksBy.get(p.id) ?? []).filter((w) => w.start_date <= monthEnd && w.end_date >= monthStart);
           const total = ws.reduce((s, w) => s + (hoursOf.get(w.id) ?? 0), 0);
           const totalLogged = ws.reduce((s, w) => s + (loggedOf.get(w.id) ?? 0), 0);
           return (
@@ -102,7 +117,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
               </header>
               <div className="p-3 overflow-x-auto">
                 {ws.length === 0 ? (
-                  <p className="text-[13px] text-[#77756f]">No weeks have been set up for this campaign yet.</p>
+                  <p className="text-[13px] text-[#77756f]">{`No weeks scheduled for this campaign in ${monthLabelLong(month)}.`}</p>
                 ) : (
                   <table className="text-[13px] border-separate border-spacing-0 min-w-full">
                     <thead>
@@ -148,19 +163,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
         <section className="mt-6 card overflow-hidden">
           <header className="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#e7e6df] bg-[#f6f5f1]">
             <h3 className="text-[14px] font-semibold mr-auto">Lead bonuses</h3>
-            <div className="joined" role="group" aria-label="Month">
-              <Link href={`/assigned-hours?month=${addMonthsYm(month, -1)}`} className="icon" aria-label="Previous month">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M10 3.5 5.5 8l4.5 4.5" />
-                </svg>
-              </Link>
-              <span className="min-w-[9.5rem] tabular-nums">{monthLabelLong(month)}</span>
-              <Link href={`/assigned-hours?month=${addMonthsYm(month, 1)}`} className="icon" aria-label="Next month">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M6 3.5 10.5 8 6 12.5" />
-                </svg>
-              </Link>
-            </div>
+            <span className="text-[12px] text-[#77756f]">{monthLabelLong(month)}</span>
           </header>
           <div className="p-3 overflow-x-auto">
             <table className="text-[13px] border-separate border-spacing-0 min-w-full">

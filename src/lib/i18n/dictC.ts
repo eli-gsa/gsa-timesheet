@@ -12,6 +12,7 @@ export const DICT_C: Row[] = [
   ["Week total", "Total de la semaine", "Wochensumme", "Total de la semana", "Totale settimana", "Total da semana", "Weektotaal"],
   ["Month total", "Total du mois", "Monatssumme", "Total del mes", "Totale mese", "Total do mês", "Maandtotaal"],
   ["Pick a month", "Choisir un mois", "Monat wählen", "Elegir un mes", "Scegli un mese", "Escolher um mês", "Kies een maand"],
+  ["No weeks scheduled for this campaign in {0}.", "Aucune semaine planifiée pour cette campagne en {0}.", "Für diese Kampagne sind im {0} keine Wochen geplant.", "No hay semanas programadas para esta campaña en {0}.", "Nessuna settimana programmata per questa campagna a {0}.", "Não há semanas agendadas para esta campanha em {0}.", "Geen weken gepland voor deze campagne in {0}."],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],

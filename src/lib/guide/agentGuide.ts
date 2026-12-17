@@ -401,9 +401,10 @@ const schedule: GuideItem[] = [
     keywords: ["schedule", "assigned hours", "scheduled", "hours assigned", "weeks", "allocation", "how many hours", "logged", "campaign total"],
     steps: [
       "Click **Schedule and Lead Summary** in the sidebar.",
-      "Find your campaign. Each one has its own box with a column for every scheduled week.",
+      "Use the month selector under the heading to pick a month (arrows to move, or click the month name). The page opens on the current month.",
+      "Find your campaign. Each one has its own box with a column for every scheduled week that touches that month.",
       "Under each week you will see your assigned hours, with **logged** (what you have actually logged that week) just below.",
-      "The **Total** column adds the whole campaign up.",
+      "The **Total** column adds up the weeks shown for that month.",
     ],
     see: "The current week highlighted in blue. A dash means no hours are assigned for that week.",
     callouts: [
@@ -420,7 +421,7 @@ const schedule: GuideItem[] = [
     keywords: ["bonus", "lead bonus", "lead bonuses", "earnings", "payout", "money", "commission", "rate", "total bonus"],
     steps: [
       "Open **Schedule and Lead Summary** and scroll to **Lead bonuses**.",
-      "Use the arrows beside the month to move between months.",
+      "Use the month selector under the heading to move between months.",
       "Read the table: **Campaign**, **Lead type**, **Name** and **Bonus**, with a **Total bonus** line at the bottom.",
     ],
     see: "One row for every lead that earned a bonus in that month.",
@@ -570,7 +571,7 @@ const trouble = {
       summary: "The section only shows when you have a bonus that month.",
       keywords: ["no bonus", "bonus missing", "where is my bonus", "lead bonus not showing"],
       steps: [
-        "Use the arrows beside the month to check other months.",
+        "Use the month selector under the heading to check other months.",
         "If you expected a bonus, check that your leads are logged on **My Timesheet > Leads** with dates inside the month.",
         "If they are, ask an admin whether a bonus rate has been set for that week.",
       ],
@@ -691,6 +692,7 @@ export function buildAgentGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Schedule and Lead Summary now has a month selector, so you can look at previous months.", itemId: "schedule-view" },
         { date: "2026-12-17", text: "The View window button moved to the top-left corner of the timesheet grid.", itemId: "view-window" },
         { date: "2026-12-17", text: "The time zone line above the timesheet grid was removed. If your times look out, ask an admin.", itemId: "time-zone" },
         { date: "2026-12-16", text: "You can now change the language of the app from the top bar.", itemId: "language" },

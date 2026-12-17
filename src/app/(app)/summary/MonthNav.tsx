@@ -18,16 +18,18 @@ export default function MonthNav({
   prev,
   next,
   current,
+  basePath = "/summary",
 }: {
   month: string; // YYYY-MM
   label: string;
   prev: string;
   next: string;
   current: string; // this month, YYYY-MM
+  basePath?: string;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const go = (m: string) => router.push(m === current ? "/summary" : `/summary?month=${m}`);
+  const go = (m: string) => router.push(m === current ? basePath : `${basePath}?month=${m}`);
 
   return (
     <div className="flex items-center gap-2.5 flex-wrap">

@@ -400,7 +400,7 @@ export default function ReportsClient({
         <Stat
           label="Avg hours / day worked"
           value={fmtHours(computed.avgPerDay)}
-          title="Click to see how this is calculated"
+          title="Click to see each day"
           onClick={() => setModal("avg")}
         />
         <Stat
@@ -417,7 +417,6 @@ export default function ReportsClient({
           from={from}
           to={to}
           total={computed.totalHours}
-          avg={computed.avgPerDay}
           detail={detail}
           onClose={() => setModal(null)}
         />
@@ -615,7 +614,6 @@ function StatModal({
   from,
   to,
   total,
-  avg,
   detail,
   onClose,
 }: {
@@ -623,7 +621,6 @@ function StatModal({
   from: string;
   to: string;
   total: number;
-  avg: number;
   detail: {
     byAgent: Row[];
     byProject: Row[];
@@ -631,7 +628,6 @@ function StatModal({
   };
   onClose: () => void;
 }) {
-  const days = detail.byDay.length;
   const title =
     kind === "total"
       ? "Total hours"
@@ -669,11 +665,6 @@ function StatModal({
       )}
       {(kind === "days" || kind === "avg") && (
         <>
-          {kind === "avg" && (
-            <p className="mb-3 text-[13px] tabular-nums">
-              {`Σ hours / days = ${fmtHours(total)} / ${days} = ${fmtHours(avg)}`}
-            </p>
-          )}
           <div className="card overflow-hidden mb-4">
             <table className="w-full text-[12.5px] border-collapse">
               <thead className="bg-[#f6f5f1]">

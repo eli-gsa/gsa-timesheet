@@ -153,6 +153,7 @@ export default function ReportsClient({
   const [view, setView] = useState<"segmented" | "combined">("segmented");
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const [exporting, setExporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [pending, setPending] = useState<string[]>(selection);
   const [chartSel, setChartSel] = useState<string[] | null>(null); // null = top 7 by hours
   const [modal, setModal] = useState<null | "total" | "days" | "avg" | "projects">(null);
@@ -242,19 +243,20 @@ export default function ReportsClient({
     router.push(`/reports?${sp.toString()}`);
   }
 
+  const scopeLabel =
+    selection.length === 0
+      ? "All campaigns"
+      : selection
+          .map((t) =>
+            t.startsWith("g:")
+              ? `${groups.find((g) => g.id === t.slice(2))?.name ?? "Group"} (group)`
+              : (projectById.get(t.slice(2))?.name ?? "Campaign")
+          )
+          .join(", ");
+
   async function doExport() {
     setExporting(true);
     try {
-    const scopeLabel =
-      selection.length === 0
-        ? "All campaigns"
-        : selection
-            .map((t) =>
-              t.startsWith("g:")
-                ? `${groups.find((g) => g.id === t.slice(2))?.name ?? "Group"} (group)`
-                : (projectById.get(t.slice(2))?.name ?? "Campaign")
-            )
-            .join(", ");
     const opts = {
       entries: entries.map((e) => ({
         entry_date: e.entry_date,
@@ -276,6 +278,7 @@ export default function ReportsClient({
     deliverFiles(files, `${base}.zip`);
     } finally {
       setExporting(false);
+      setExportOpen(false);
     }
   }
 
@@ -358,13 +361,8 @@ export default function ReportsClient({
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <FormatPicker value={format} onChange={setFormat} />
-          <button
-            className="btn ctl"
-            onClick={doExport}
-            disabled={exporting}
-          >
-            {exporting ? "Preparing..." : "Export"}
+          <button className="btn btn-ghost ctl" onClick={() => setExportOpen(true)}>
+            Export…
           </button>
         </div>
       </div>
@@ -395,6 +393,28 @@ export default function ReportsClient({
           onClick={() => setModal("projects")}
         />
       </div>
+
+      {exportOpen && (
+        <Modal
+          title="Export report"
+          subtitle={`${from} – ${to} · ${agentFilter === "all" ? "All agents" : (agentById.get(agentFilter)?.name ?? "Agent")} · ${scopeLabel}`}
+          onClose={() => !exporting && setExportOpen(false)}
+          maxWidth={440}
+          footer={
+            <>
+              <ModalButton onClick={() => setExportOpen(false)} disabled={exporting}>
+                Close
+              </ModalButton>
+              <ModalButton variant="primary" onClick={doExport} disabled={exporting}>
+                {exporting ? "Preparing…" : "Download"}
+              </ModalButton>
+            </>
+          }
+        >
+          <FormatPicker value={format} onChange={setFormat} />
+          <p className="mt-3 text-[12px] text-[#77756f]">Several files download as one zip</p>
+        </Modal>
+      )}
 
       {modal && (
         <StatModal

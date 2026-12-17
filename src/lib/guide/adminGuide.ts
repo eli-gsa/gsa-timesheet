@@ -506,14 +506,14 @@ const reports: GuideItem[] = [
       "Choose a **Person**, or leave it on everyone.",
       "In **Campaigns / groups**, pick campaigns or groups. A group reports its campaigns together.",
       "Click **Apply** and read the totals and charts.",
-      "Choose the format (Excel, PDF or both) and click **Export**. Both downloads as one zip.",
+      "Click **Export…**, choose the format (Excel, PDF or both) and click **Download**. Both downloads as one zip.",
     ],
     {
       simple: [
         "Open **Reports**.",
         "Pick **From** and **To** dates, a **Person**, and the **Campaigns / groups**.",
         "Click **Apply** and read the totals and charts.",
-        "Click **Export** to download it as Excel, PDF or both.",
+        "Click **Export…**, pick Excel, PDF or both, then **Download**.",
       ],
       see: "Totals count on UK dates, so a period always starts and ends at UK midnight. Click any of the four figures at the top (Total hours, Distinct days worked, Avg hours / day worked, Projects touched) to see what is behind it. On the \"Hours by project over time\" chart, use the campaign picker above it to choose which lines are shown (the top 7 by hours are shown to start with).",
       mistakes: ["Forgetting to click **Apply** after changing a filter, then exporting the old figures."],
@@ -1008,6 +1008,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Reports: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-report" },
         { date: "2026-12-17", text: "Reports: the \"Hours by project over time\" chart now has a campaign picker, and the Automatic monthly breakdown section was removed from the page (exports still include it).", itemId: "a-report" },
         { date: "2026-12-17", text: "Reports: the four figures at the top are now clickable and open a breakdown.", itemId: "a-report" },
         { date: "2026-12-17", text: "Assign Hours: campaign tables now start collapsed, and the \"Next default\" note beside + Add week was removed.", itemId: "a-assign-hours" },

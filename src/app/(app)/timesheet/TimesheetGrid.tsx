@@ -433,9 +433,6 @@ export default function TimesheetGrid({
             {isAdminViewingOther ? `${viewing.name}’s timesheet` : "My Timesheet"}
             <HelpLink to="log-hours" />
           </h2>
-          <p className="page-sub">
-            <span className="tabular-nums">{fmtHours(totalHours)}h</span> logged
-          </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="seg ctl" role="group" aria-label="View">
@@ -505,6 +502,15 @@ export default function TimesheetGrid({
                 }}
               />
             )}
+          </div>
+          <div className="ml-auto text-right leading-none" aria-live="polite">
+            <div className="eyebrow">
+              {view === "day" ? "Day total" : view === "week" ? "Week total" : "Month total"}
+            </div>
+            <div className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-[#1c1b19]">
+              {fmtHours(totalHours)}
+              <span className="ml-0.5 text-[13px] font-medium text-[#77756f]">h</span>
+            </div>
           </div>
         </div>
       </div>

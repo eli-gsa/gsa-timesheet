@@ -151,7 +151,7 @@ const timesheet: GuideItem[] = [
       "Click the middle button to jump back to now: it shows the month and year in Month view (for example **December 2026**), the week's dates in Week view (for example **14 Dec – 20 Dec 2026**) and the date in Day view (click it to pick another date).",
       "In Day view the middle button shows the date. Click it to pick any date from the calendar.",
     ],
-    see: "The grid redraws for the days you chose, and the title shows the period and your total hours logged for it.",
+    see: "The grid redraws for the days you chose, and the button shows the period, and your total hours logged for it appear at the top right (**Day total**, **Week total** or **Month total**).",
     callouts: [
       { kind: "tip", text: "The app remembers whether you last used Month or Week and opens that next time. Day view is never remembered." },
       { kind: "note", text: "Day view also shows a small table of hours per campaign for that day, with a **Day total**." },

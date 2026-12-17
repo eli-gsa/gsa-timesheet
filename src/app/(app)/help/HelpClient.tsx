@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { submitGuideFeedback } from "@/lib/actions/guide";
 import { searchGuide, highlightRuns } from "@/lib/guide/search";
 import { guidePdfName } from "@/lib/guide/format";
@@ -387,6 +387,7 @@ function GuideView({
   downloadUrl,
   headerExtra,
   editGuide,
+  openId,
 }: {
   guide: Guide;
   contacts: Contact[];
@@ -395,6 +396,8 @@ function GuideView({
   headerExtra?: React.ReactNode;
   // Admins only: the full-text version of this guide, so tasks can be edited from any edition.
   editGuide?: Guide;
+  // From a "?" button (?open=<id>): the task or section to expand on arrival.
+  openId?: string | null;
 }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -452,13 +455,13 @@ function GuideView({
   // Open whatever a shared link or a "?" button points to.
   useEffect(() => {
     const run = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = openId || decodeURIComponent(window.location.hash.replace(/^#/, ""));
       if (id) goTo(id);
     };
     run();
     window.addEventListener("hashchange", run);
     return () => window.removeEventListener("hashchange", run);
-  }, [goTo]);
+  }, [goTo, openId]);
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -822,6 +825,7 @@ export default function HelpClient({
   contacts: Contact[];
   isAdmin: boolean;
 }) {
+  const openId = useSearchParams().get("open");
   const [view, setView] = useState<View>(isAdmin && guides.adminSimple ? "admin-simple" : "agent");
   const [pdfEdition, setPdfEdition] = useState<"Simple" | "Detailed" | null>(null);
 
@@ -850,14 +854,14 @@ export default function HelpClient({
 
   useEffect(() => {
     const run = () => {
-      const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      const id = openId || decodeURIComponent(window.location.hash.replace(/^#/, ""));
       const where = id ? owners.get(id) : undefined;
       if (where && !where.includes(view)) setView(where[0]);
     };
     run();
     window.addEventListener("hashchange", run);
     return () => window.removeEventListener("hashchange", run);
-  }, [owners, view]);
+  }, [owners, view, openId]);
 
   const family = view === "agent" ? "agent" : "admin";
   const edition = view === "admin-detailed" ? "Detailed" : "Simple";
@@ -920,6 +924,7 @@ export default function HelpClient({
       pdfName={guidePdfName(pdfGuide)}
       downloadUrl={downloadUrl}
       headerExtra={extra}
+      openId={openId}
       editGuide={isAdmin ? (family === "admin" ? guides.adminDetailed : guides.agent) : undefined}
     />
   );

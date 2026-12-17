@@ -148,7 +148,7 @@ const timesheet: GuideItem[] = [
       "Open **My Timesheet**.",
       "Top right, click **Month** (every day of the month), **Week** (seven days, Monday to Sunday) or **Day** (a single day).",
       "Use the arrows to move back or forward by a month, week or day.",
-      "Click the middle button to jump back to now: it shows the month and year in Month view (for example **December 2026**), **This week** in Week view and **Today** in Day view.",
+      "Click the middle button to jump back to now: it shows the month and year in Month view (for example **December 2026**), the week's dates in Week view (for example **14 Dec – 20 Dec 2026**) and **Today** in Day view.",
       "In Day view you can also pick any date from the date box.",
     ],
     see: "The grid redraws for the days you chose, and the title shows the period and your total hours logged for it.",

@@ -656,7 +656,7 @@ function GuideView({
           className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
         >
           <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">
-            What do you want to do? <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
+            Navigation Guide <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
           </h3>
           <span className="text-[#77756f]" aria-hidden>
             {tasksOpen ? "−" : "+"}

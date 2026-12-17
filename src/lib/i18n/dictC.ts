@@ -81,7 +81,7 @@ export const DICT_C: Row[] = [
   ["Glossary", "Glossaire", "Glossar", "Glosario", "Glossario", "Glossário", "Woordenlijst"],
   ["Troubleshooting", "Dépannage", "Fehlerbehebung", "Solución de problemas", "Risoluzione dei problemi", "Resolução de problemas", "Problemen oplossen"],
   ["About this guide", "À propos de ce guide", "Über diese Anleitung", "Acerca de esta guía", "Informazioni su questa guida", "Sobre este guia", "Over deze gids"],
-  ["What do you want to do?", "Que souhaitez-vous faire ?", "Was möchten Sie tun?", "¿Qué desea hacer?", "Cosa vuoi fare?", "O que quer fazer?", "Wat wil je doen?"],
+  ["Navigation Guide", "Guide de navigation", "Navigationsanleitung", "Guía de navegación", "Guida alla navigazione", "Guia de navegação", "Navigatiegids"],
   ["tasks", "tâches", "Aufgaben", "tareas", "attività", "tarefas", "taken"],
   ["Expand all", "Tout développer", "Alle aufklappen", "Expandir todo", "Espandi tutto", "Expandir tudo", "Alles uitklappen"],
   ["Collapse all", "Tout réduire", "Alle zuklappen", "Contraer todo", "Comprimi tutto", "Recolher tudo", "Alles inklappen"],

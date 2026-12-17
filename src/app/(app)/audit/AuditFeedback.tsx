@@ -95,7 +95,6 @@ export default function AuditFeedback({ rows, showAll, error }: { rows: Feedback
                     <td className="px-3 py-1.5 capitalize">{r.guide}</td>
                     <td className="px-3 py-1.5">
                       <a href={`/help#${r.itemId}`} className="text-[#2a78d6] hover:underline">
-                        {r.num && <span className="mr-1 font-semibold text-[#77756f]">{r.num}</span>}
                         {r.title}
                       </a>
                     </td>

@@ -293,9 +293,6 @@ function ItemCard({
         aria-expanded={open}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#faf9f6]"
       >
-        {item.num && (
-          <span className="w-9 shrink-0 text-[11.5px] font-semibold tabular-nums text-[#77756f]">{item.num}</span>
-        )}
         <span className="flex-1 text-[14.5px] font-semibold text-[#0b0b0b]">{item.title}</span>
         {isNew && (
           <span className="rounded bg-[#2a78d6] px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">
@@ -626,7 +623,6 @@ function GuideView({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {h.item.num && <span className="text-[11px] font-semibold text-[#77756f]">{h.item.num}</span>}
                     <span className="text-[13.5px] font-semibold text-[#0b0b0b]">{h.item.title}</span>
                     <span className="ml-auto text-[11.5px] text-[#77756f]">{h.group ?? h.section.title}</span>
                   </div>
@@ -705,7 +701,6 @@ function GuideView({
                       className="group flex flex-col gap-0.5 card px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
                     >
                       <span className="flex items-baseline gap-2">
-                        {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#77756f]">{it.num}</span>}
                         <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2a78d6]">{it.title}</span>
                       </span>
                       <span className="text-[12px] text-[#77756f]">{it.where}</span>

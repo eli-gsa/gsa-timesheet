@@ -515,7 +515,7 @@ const reports: GuideItem[] = [
         "Click **Apply** and read the totals and charts.",
         "Click **Export** to download it as Excel, PDF or both.",
       ],
-      see: "Totals count on UK dates, so a period always starts and ends at UK midnight.",
+      see: "Totals count on UK dates, so a period always starts and ends at UK midnight. Click any of the four figures at the top (Total hours, Distinct days worked, Avg hours / day worked, Projects touched) to see what is behind it.",
       mistakes: ["Forgetting to click **Apply** after changing a filter, then exporting the old figures."],
       keywords: ["report", "export", "hours by campaign", "excel", "pdf", "totals"],
     }
@@ -1008,6 +1008,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Reports: the four figures at the top are now clickable and open a breakdown.", itemId: "a-report" },
         { date: "2026-12-17", text: "Assign Hours: campaign tables now start collapsed, and the \"Next default\" note beside + Add week was removed.", itemId: "a-assign-hours" },
         { date: "2026-12-17", text: "The colour brush was removed from Assign Hours and Lead Bonuses.", itemId: "a-assign-hours" },
         { date: "2026-12-17", text: "Overview now has a month selector, so you can look at earlier months.", itemId: "a-overview" },

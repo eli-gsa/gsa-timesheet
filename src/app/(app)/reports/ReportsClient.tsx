@@ -13,6 +13,7 @@ import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
 import FormatPicker from "@/components/FormatPicker";
 import { resolveSelection, type GroupLite } from "@/lib/groups";
 import HelpLink from "@/components/HelpLink";
+import Modal, { ModalButton } from "@/components/Modal";
 
 const COMBINED = "combined";
 
@@ -175,6 +176,7 @@ export default function ReportsClient({
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const [exporting, setExporting] = useState(false);
   const [pending, setPending] = useState<string[]>(selection);
+  const [modal, setModal] = useState<null | "total" | "days" | "avg" | "projects">(null);
   const agentById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
 
   // Combined view folds every selected campaign into one series, named after the
@@ -186,6 +188,7 @@ export default function ReportsClient({
     }
     return `Combined (${resolveSelection(selection, groups).length} campaigns)`;
   }, [selection, groups]);
+  const rawProjectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const projectById = useMemo(() => {
     const m = new Map(projects.map((p) => [p.id, p]));
     if (view === "combined") m.set(COMBINED, { id: COMBINED, name: combinedName, color: "#2a78d6" } as Project);
@@ -212,6 +215,34 @@ export default function ReportsClient({
     const effective = view === "combined" ? rawEntries.map((e) => ({ ...e, project_id: COMBINED })) : rawEntries;
     return compute(effective, projectsTouchedCount, agentById, projectById, from, to);
   }, [entries, view, agentById, projectById, from, to]);
+
+  // Breakdowns behind the stat tiles. Always built from the raw entries (never
+  // the "combined" view) so campaigns and agents are listed individually.
+  const detail = useMemo(() => {
+    const ag = new Map<string, number>();
+    const pr = new Map<string, number>();
+    const dy = new Map<string, { value: number; agents: Set<string> }>();
+    for (const e of entries) {
+      ag.set(e.agent_id, (ag.get(e.agent_id) ?? 0) + 0.5);
+      pr.set(e.project_id, (pr.get(e.project_id) ?? 0) + 0.5);
+      const d = dy.get(e.entry_date) ?? { value: 0, agents: new Set<string>() };
+      d.value += 0.5;
+      d.agents.add(e.agent_id);
+      dy.set(e.entry_date, d);
+    }
+    const byAgent = Array.from(ag, ([id, value]) => ({ id, label: agentById.get(id)?.name ?? id, value })).sort(
+      (a, b) => b.value - a.value
+    );
+    const byProject = Array.from(pr, ([id, value]) => ({
+      id,
+      label: rawProjectById.get(id)?.name ?? id,
+      value,
+    })).sort((a, b) => b.value - a.value);
+    const byDay = Array.from(dy, ([date, d]) => ({ date, value: d.value, agents: d.agents.size })).sort((a, b) =>
+      a.date < b.date ? -1 : 1
+    );
+    return { byAgent, byProject, byDay };
+  }, [entries, agentById, rawProjectById]);
 
   function setParam(key: string, value: string) {
     const sp = new URLSearchParams({ from, to, agent: agentFilter });
@@ -354,11 +385,43 @@ export default function ReportsClient({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
-        <Stat label="Total hours" value={fmtHours(computed.totalHours)} />
-        <Stat label="Distinct days worked" value={String(computed.daysWorked)} />
-        <Stat label="Avg hours / day worked" value={fmtHours(computed.avgPerDay)} />
-        <Stat label="Projects touched" value={String(computed.projectsTouched)} />
+        <Stat
+          label="Total hours"
+          value={fmtHours(computed.totalHours)}
+          title="Click for a breakdown by agent and project"
+          onClick={() => setModal("total")}
+        />
+        <Stat
+          label="Distinct days worked"
+          value={String(computed.daysWorked)}
+          title="Click to see each day"
+          onClick={() => setModal("days")}
+        />
+        <Stat
+          label="Avg hours / day worked"
+          value={fmtHours(computed.avgPerDay)}
+          title="Click to see how this is calculated"
+          onClick={() => setModal("avg")}
+        />
+        <Stat
+          label="Projects touched"
+          value={String(computed.projectsTouched)}
+          title="Click to see the projects"
+          onClick={() => setModal("projects")}
+        />
       </div>
+
+      {modal && (
+        <StatModal
+          kind={modal}
+          from={from}
+          to={to}
+          total={computed.totalHours}
+          avg={computed.avgPerDay}
+          detail={detail}
+          onClose={() => setModal(null)}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
         <div className="card p-4">
@@ -476,11 +539,178 @@ export default function ReportsClient({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  title,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  title?: string;
+  onClick?: () => void;
+}) {
   return (
-    <div className="card px-3.5 py-3">
+    <div
+      className={`card px-3.5 py-3 ${onClick ? "cursor-pointer hover:border-[#d8d6ce]" : ""}`}
+      title={title}
+      onClick={onClick}
+    >
       <div className="eyebrow">{label}</div>
       <div className="text-[22px] font-semibold mt-1 tabular-nums tracking-tight">{value}</div>
     </div>
+  );
+}
+
+type Row = { id: string; label: string; value: number };
+
+function BreakdownTable({ heading, first, rows, total }: { heading: string; first: string; rows: Row[]; total: number }) {
+  const th = "px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold";
+  return (
+    <>
+      <h4 className="eyebrow mb-2">{heading}</h4>
+      <div className="card overflow-hidden mb-4">
+        <table className="w-full text-[12.5px] border-collapse">
+          <thead className="bg-[#f6f5f1]">
+            <tr>
+              <th className={`text-left ${th}`}>{first}</th>
+              <th className={`text-right ${th}`}>Hours</th>
+              <th className={`text-right ${th}`}>%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length ? (
+              rows.map((r) => (
+                <tr key={r.id} className="border-t border-[#e7e6df]">
+                  <td className="px-3 py-1.5">{r.label}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(r.value)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums text-[#77756f]">
+                    {total ? `${((r.value / total) * 100).toFixed(1)}%` : "0%"}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={3} className="px-3 py-2 text-[#77756f]">
+                  No data.
+                </td>
+              </tr>
+            )}
+            {rows.length > 0 && (
+              <tr className="border-t border-[#e7e6df] bg-[#f6f5f1]">
+                <td className="px-3 py-1.5 font-semibold">Total</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{fmtHours(total)}</td>
+                <td />
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function StatModal({
+  kind,
+  from,
+  to,
+  total,
+  avg,
+  detail,
+  onClose,
+}: {
+  kind: "total" | "days" | "avg" | "projects";
+  from: string;
+  to: string;
+  total: number;
+  avg: number;
+  detail: {
+    byAgent: Row[];
+    byProject: Row[];
+    byDay: { date: string; value: number; agents: number }[];
+  };
+  onClose: () => void;
+}) {
+  const days = detail.byDay.length;
+  const title =
+    kind === "total"
+      ? "Total hours"
+      : kind === "days"
+        ? "Distinct days worked"
+        : kind === "avg"
+          ? "Avg hours / day worked"
+          : "Projects touched";
+  const dayLabel = (d: string) => {
+    const [y, m, dd] = d.split("-").map(Number);
+    return new Date(y, m - 1, dd).toLocaleDateString(undefined, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+  const th = "px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold";
+  return (
+    <Modal
+      title={title}
+      subtitle={`${from} – ${to}`}
+      onClose={onClose}
+      maxWidth={520}
+      footer={<ModalButton onClick={onClose}>Close</ModalButton>}
+    >
+      {kind === "total" && (
+        <>
+          <BreakdownTable heading="Hours per caller" first="Agent" rows={detail.byAgent} total={total} />
+          <BreakdownTable heading="Hours per project" first="Project" rows={detail.byProject} total={total} />
+        </>
+      )}
+      {kind === "projects" && (
+        <BreakdownTable heading="Hours per project" first="Project" rows={detail.byProject} total={total} />
+      )}
+      {(kind === "days" || kind === "avg") && (
+        <>
+          {kind === "avg" && (
+            <p className="mb-3 text-[13px] tabular-nums">
+              {`Σ hours / days = ${fmtHours(total)} / ${days} = ${fmtHours(avg)}`}
+            </p>
+          )}
+          <div className="card overflow-hidden mb-4">
+            <table className="w-full text-[12.5px] border-collapse">
+              <thead className="bg-[#f6f5f1]">
+                <tr>
+                  <th className={`text-left ${th}`}>Date</th>
+                  <th className={`text-right ${th}`}>Agents</th>
+                  <th className={`text-right ${th}`}>Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.byDay.length ? (
+                  detail.byDay.map((d) => (
+                    <tr key={d.date} className="border-t border-[#e7e6df]">
+                      <td className="px-3 py-1.5">{dayLabel(d.date)}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums text-[#77756f]">{d.agents}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(d.value)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} className="px-3 py-2 text-[#77756f]">
+                      No data.
+                    </td>
+                  </tr>
+                )}
+                {detail.byDay.length > 0 && (
+                  <tr className="border-t border-[#e7e6df] bg-[#f6f5f1]">
+                    <td className="px-3 py-1.5 font-semibold">Total</td>
+                    <td />
+                    <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{fmtHours(total)}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }

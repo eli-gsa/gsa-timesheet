@@ -17,6 +17,8 @@ function defaultTo() {
   return todayIn(UK_ZONE);
 }
 
+export const metadata = { title: "Reports" };
+
 export default async function ReportsPage({
   searchParams,
 }: {

@@ -10,6 +10,8 @@ import HelpLink from "@/components/HelpLink";
 
 const PAGE_SIZE = 50;
 
+export const metadata = { title: "Audit log" };
+
 export default async function AuditPage({
   searchParams,
 }: {

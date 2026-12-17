@@ -1,9 +1,11 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { Role } from "@/lib/types";
 import Spinner from "@/components/Spinner";
+import { useConfirm } from "@/components/Toast";
+import { hasUnsaved } from "@/components/unsaved";
 
 type IconName =
   | "clock"
@@ -113,7 +115,7 @@ function Icon({ name }: { name: IconName }) {
 function NavIcon({ name }: { name: IconName }) {
   const { pending } = useLinkStatus();
   return pending ? (
-    <span className="mt-px flex h-[17px] w-[17px] shrink-0 items-center justify-center text-[#2a78d6]" role="status" aria-label="Loading">
+    <span className="mt-px flex h-[17px] w-[17px] shrink-0 items-center justify-center text-[#2570c8]" role="status" aria-label="Loading">
       <Spinner size={16} />
     </span>
   ) : (
@@ -142,8 +144,42 @@ const ADMIN: NavItem[] = [
 
 const HELP: NavItem = { href: "/help", label: "Help", icon: "help" };
 
-export default function NavLinks({ role }: { role: Role }) {
+export default function NavLinks({
+  role,
+  version,
+  onNavigate,
+}: {
+  role: Role;
+  version?: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+  const confirm = useConfirm();
+
+  // Leaving a page with unsaved edits asks first.
+  async function guard(e: React.MouseEvent, href: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (href === pathname) {
+      onNavigate?.();
+      return;
+    }
+    if (hasUnsaved()) {
+      e.preventDefault();
+      const ok = await confirm({
+        title: "Leave without saving?",
+        message: "You have changes that have not been saved. They will be lost if you leave this page.",
+        confirmLabel: "Leave page",
+        cancelLabel: "Stay",
+        danger: true,
+      });
+      if (!ok) return;
+      onNavigate?.();
+      router.push(href);
+      return;
+    }
+    onNavigate?.();
+  }
 
   const link = (l: NavItem) => {
     const on = pathname === l.href;
@@ -151,13 +187,14 @@ export default function NavLinks({ role }: { role: Role }) {
       <Link
         key={l.href}
         href={l.href}
+        onClick={(e) => void guard(e, l.href)}
         aria-current={on ? "page" : undefined}
         className={`group relative flex items-start gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] leading-snug transition-colors ${
           on ? "bg-[#e8f0fb] font-semibold text-[#1f5ea3]" : "text-[#52514e] hover:bg-[#f1f0ec] hover:text-[#0b0b0b]"
         }`}
       >
         {on && <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#2a78d6]" />}
-        <span className={on ? "text-[#2a78d6]" : "text-[#77756f] group-hover:text-[#2c2b28]"}>
+        <span className={on ? "text-[#2570c8]" : "text-[#6b6963] group-hover:text-[#2c2b28]"}>
           <NavIcon name={l.icon} />
         </span>
         <span>{l.label}</span>
@@ -176,6 +213,7 @@ export default function NavLinks({ role }: { role: Role }) {
         </>
       )}
       <div className="mt-auto pt-4">{link(HELP)}</div>
+      {version && <p className="px-2.5 pt-3 text-[11px] text-[#6b6963] tabular-nums">{version}</p>}
     </div>
   );
 }

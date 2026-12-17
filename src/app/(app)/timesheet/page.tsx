@@ -37,6 +37,8 @@ function addDaysStr(dateStr: string, n: number): string {
   return dkey(d);
 }
 
+export const metadata = { title: "My Timesheet" };
+
 export default async function TimesheetPage({
   searchParams,
 }: {

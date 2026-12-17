@@ -6,6 +6,8 @@ import { loadGroups } from "@/lib/hoursData";
 import ProjectsPanel from "./ProjectsPanel";
 import GroupsPanel from "./GroupsPanel";
 
+export const metadata = { title: "Projects" };
+
 export default async function ProjectsPage() {
   await requireAdmin();
   const supabase = await createClient();

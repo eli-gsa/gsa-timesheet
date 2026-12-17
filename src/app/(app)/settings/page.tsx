@@ -4,6 +4,8 @@ import type { LeadType } from "@/lib/types";
 import { parseWorkSettings, WORK_SETTING_KEYS } from "@/lib/workSettings";
 import SettingsClient from "./SettingsClient";
 
+export const metadata = { title: "Settings" };
+
 export default async function SettingsPage() {
   await requireAdmin();
   const supabase = await createClient();

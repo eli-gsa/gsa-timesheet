@@ -162,7 +162,7 @@ export default function ExportDialog({
             </div>
           </div>
           <div>
-            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#77756f]">({kind === "hours" ? "included in each campaign" : "included in each campaign file"})</span>}
+            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#6b6963]">({kind === "hours" ? "included in each campaign" : "included in each campaign file"})</span>}
             <div className="mt-1">
               <SearchMultiSelect
                 width={440}
@@ -193,7 +193,7 @@ export default function ExportDialog({
               <button
                 type="button"
                 onClick={() => setWeekKeys(weekOptions.map((w) => w.key))}
-                className="text-[#2a78d6] hover:underline"
+                className="text-[#2570c8] hover:underline"
               >
                 All
               </button>
@@ -202,7 +202,7 @@ export default function ExportDialog({
               </button>
             </div>
             <div className="mt-2 max-h-[180px] overflow-y-auto rounded-md border border-[#e7e6df] p-1">
-              {weekOptions.length === 0 && <p className="px-2 py-1.5 text-[#77756f]">Pick campaigns to see their weeks.</p>}
+              {weekOptions.length === 0 && <p className="px-2 py-1.5 text-[#6b6963]">Pick campaigns to see their weeks.</p>}
               {weekOptions.map((w) => (
                 <label key={w.key} className="flex items-center gap-2 px-2 py-1 text-[13px] text-[#0b0b0b] hover:bg-[#f3f2ee] cursor-pointer">
                   <input
@@ -221,7 +221,7 @@ export default function ExportDialog({
 
         {error && <p className="mt-3 text-[12.5px] text-[#8a1f17]">{error}</p>}
         <div className="mt-4 flex items-center gap-2">
-          <span className="text-[12px] text-[#77756f] mr-auto">
+          <span className="text-[12px] text-[#6b6963] mr-auto">
             {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · several files download as one zip` : "Choose campaigns, agents and weeks"}
           </span>
           <button onClick={onClose} className="btn">

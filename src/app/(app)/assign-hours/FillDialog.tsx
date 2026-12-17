@@ -52,7 +52,7 @@ export default function FillDialog({
             className="input mt-1 w-full"
           />
         </label>
-        <p className="text-[11.5px] text-[#77756f] mb-2">
+        <p className="text-[11.5px] text-[#6b6963] mb-2">
           {kind === "hours" ? "Leave blank to clear the cells." : "Leave blank or 0 to clear (no bonus). Positive amounts only."}
         </p>
         <label className={`flex items-center gap-1.5 text-[12.5px] mb-3 ${clearing ? "opacity-40" : ""}`}>

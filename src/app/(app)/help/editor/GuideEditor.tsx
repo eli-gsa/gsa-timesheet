@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Modal from "@/components/Modal";
+import { useConfirm } from "@/components/Toast";
 import {
   deleteGuideImage,
   getGuideHistory,
@@ -25,7 +26,7 @@ import Annotator from "./Annotator";
 type Tab = "text" | "shots" | "history";
 
 const FIELD = "w-full rounded-md border border-[#d8d6ce] bg-white px-2.5 py-1.5 text-[13px] leading-snug focus:border-[#2a78d6] focus:outline-none";
-const LABEL = "mb-1 block text-[11.5px] font-bold uppercase tracking-wide text-[#77756f]";
+const LABEL = "mb-1 block text-[11.5px] font-bold uppercase tracking-wide text-[#6b6963]";
 const SMALLBTN = "rounded-md border border-[#d8d6ce] bg-white px-2 py-0.5 text-[12px] hover:bg-[#f3f2ee] disabled:opacity-40";
 
 // Wraps the selected text of the focused box in **bold** (button and menu names).
@@ -91,11 +92,11 @@ function Lines({
   return (
     <div>
       <span className={LABEL}>{label}</span>
-      {hint && <p className="mb-1.5 text-[12px] text-[#77756f]">{hint}</p>}
+      {hint && <p className="mb-1.5 text-[12px] text-[#6b6963]">{hint}</p>}
       <div className="flex flex-col gap-2">
         {items.map((t, i) => (
           <div key={i} className="flex items-start gap-2">
-            {numbered && <span className="mt-2 w-5 shrink-0 text-right text-[12px] font-semibold text-[#2a78d6]">{i + 1}.</span>}
+            {numbered && <span className="mt-2 w-5 shrink-0 text-right text-[12px] font-semibold text-[#2570c8]">{i + 1}.</span>}
             <textarea data-rich="1" value={t} rows={rows} onChange={(e) => set(i, e.target.value)} className={`${FIELD} flex-1`} />
             <div className="flex flex-col gap-1">
               <button type="button" className={SMALLBTN} disabled={i === 0} onClick={() => swap(i, i - 1)} aria-label="Move up">
@@ -115,7 +116,7 @@ function Lines({
         type="button"
         disabled={items.length >= max}
         onClick={() => onChange([...items, ""])}
-        className="btn btn-sm mt-2 border-dashed text-[#2a78d6] hover:bg-[#f3f8fe]"
+        className="btn btn-sm mt-2 border-dashed text-[#2570c8] hover:bg-[#f3f8fe]"
       >
         + {addLabel}
       </button>
@@ -140,6 +141,7 @@ export default function GuideEditor({
   const [markNew, setMarkNew] = useState(false);
   const [note, setNote] = useState("");
   const [pending, start] = useTransition();
+  const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
 
@@ -157,8 +159,15 @@ export default function GuideEditor({
       }
     });
   }
-  function reset() {
-    if (!window.confirm("Go back to the original text that ships with the app? Your edits stay in History, so you can restore them.")) return;
+  async function reset() {
+    if (
+      !(await confirm({
+        title: "Go back to the original text?",
+        message: "This returns to the original text that ships with the app. Your edits stay in History, so you can restore them.",
+        confirmLabel: "Go back to original",
+      }))
+    )
+      return;
     setError(null);
     start(async () => {
       try {
@@ -170,8 +179,19 @@ export default function GuideEditor({
       }
     });
   }
-  function close() {
-    if (tab === "text" && dirty && !window.confirm("Close without saving your changes?")) return;
+  async function close() {
+    if (
+      tab === "text" &&
+      dirty &&
+      !(await confirm({
+        title: "Close without saving?",
+        message: "Your changes to this task have not been saved.",
+        confirmLabel: "Close without saving",
+        cancelLabel: "Keep editing",
+        danger: true,
+      }))
+    )
+      return;
     onClose();
   }
 
@@ -272,7 +292,7 @@ export default function GuideEditor({
                 type="button"
                 disabled={form.callouts.length >= EDIT_LIMITS.callouts}
                 onClick={() => patch({ callouts: [...form.callouts, { kind: "tip", text: "" }] })}
-                className="btn btn-sm mt-2 border-dashed text-[#2a78d6] hover:bg-[#f3f8fe]"
+                className="btn btn-sm mt-2 border-dashed text-[#2570c8] hover:bg-[#f3f8fe]"
               >
                 + Add a callout
               </button>
@@ -293,7 +313,7 @@ export default function GuideEditor({
                 />
               )}
             </div>
-            <p className="text-[12px] text-[#77756f]">
+            <p className="text-[12px] text-[#6b6963]">
               The guides are English only for now. When translations are added, a task you edit here will be flagged as needing a translation update.
             </p>
           </div>
@@ -427,12 +447,12 @@ function Shots({ guide, item, onChanged }: { guide: GuideId; item: GuideItem; on
           Choose a file…
         </button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => take(e.target.files?.[0])} />
-        <p className="text-[11.5px] text-[#77756f]">Up to 6 per task. Big pictures are shrunk automatically to fit 2 MB. Hide real names, emails and amounts with the Blur tool.</p>
+        <p className="text-[11.5px] text-[#6b6963]">Up to 6 per task. Big pictures are shrunk automatically to fit 2 MB. Hide real names, emails and amounts with the Blur tool.</p>
       </div>
       {error && <p className="text-[12.5px] text-[#b3261e]">{error}</p>}
 
       {images.length === 0 ? (
-        <p className="text-[12.5px] text-[#77756f]">No screenshots on this task yet.</p>
+        <p className="text-[12.5px] text-[#6b6963]">No screenshots on this task yet.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {images.map((im, i) => (
@@ -513,6 +533,7 @@ function History({ guide, itemId, onChanged, onClose }: { guide: GuideId; itemId
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const confirm = useConfirm();
 
   useEffect(() => {
     let live = true;
@@ -525,9 +546,9 @@ function History({ guide, itemId, onChanged, onClose }: { guide: GuideId; itemId
   }, [guide, itemId]);
 
   if (error) return <p className="text-[12.5px] text-[#b3261e]">{error}</p>;
-  if (!rows) return <p className="text-[12.5px] text-[#77756f]">Loading…</p>;
+  if (!rows) return <p className="text-[12.5px] text-[#6b6963]">Loading…</p>;
   if (rows.length === 0)
-    return <p className="text-[12.5px] text-[#77756f]">No edits yet. This task still shows the original text that ships with the app.</p>;
+    return <p className="text-[12.5px] text-[#6b6963]">No edits yet. This task still shows the original text that ships with the app.</p>;
 
   return (
     <ul className="flex flex-col gap-2">
@@ -536,7 +557,7 @@ function History({ guide, itemId, onChanged, onClose }: { guide: GuideId; itemId
           <div className="flex-1">
             <div className="font-semibold text-[#0b0b0b]">
               {ACTION_LABEL[r.action]}
-              {r.current && <span className="ml-2 rounded bg-[#e8f0fb] px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#2a78d6]">Current</span>}
+              {r.current && <span className="ml-2 rounded bg-[#e8f0fb] px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#2570c8]">Current</span>}
             </div>
             <div className="text-[#52514e]">
               {r.by} · {new Date(r.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
@@ -548,8 +569,15 @@ function History({ guide, itemId, onChanged, onClose }: { guide: GuideId; itemId
             <button
               className={SMALLBTN}
               disabled={pending}
-              onClick={() => {
-                if (!window.confirm("Restore this version? It becomes the live text (the current text stays in History).")) return;
+              onClick={async () => {
+                if (
+                  !(await confirm({
+                    title: "Restore this version?",
+                    message: "It becomes the live text. The current text stays in History.",
+                    confirmLabel: "Restore",
+                  }))
+                )
+                  return;
                 start(async () => {
                   try {
                     await restoreGuideEdit(r.id);

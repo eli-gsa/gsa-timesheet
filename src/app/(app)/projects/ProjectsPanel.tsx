@@ -167,7 +167,7 @@ export default function ProjectsPanel({
                       <span className="inline-flex items-center gap-2">
                         {p.name}
                         {!p.active && (
-                          <span className="rounded-full bg-[#ececE6] text-[#77756f] text-[11px] px-2 py-0.5">
+                          <span className="rounded-full bg-[#ececE6] text-[#6b6963] text-[11px] px-2 py-0.5">
                             archived
                           </span>
                         )}
@@ -182,7 +182,7 @@ export default function ProjectsPanel({
                           View assigned agents
                         </button>
                       ) : (
-                        <span className="text-[#77756f]">none</span>
+                        <span className="text-[#6b6963]">none</span>
                       )}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
@@ -223,7 +223,7 @@ export default function ProjectsPanel({
             })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-6 text-center text-[#77756f]">
+                <td colSpan={3} className="px-3 py-6 text-center text-[#6b6963]">
                   No {statusFilter} projects{search ? " match your search" : ""}.
                 </td>
               </tr>
@@ -372,7 +372,7 @@ function AssignedAgentsModal({
             <ListRow key={a.id}>
               <span className="flex items-center gap-2">
                 <RoleBadge role={a.role} />
-                <button className="text-[#2a78d6] hover:underline" onClick={() => gotoAgent(a.id)}>
+                <button className="text-[#2570c8] hover:underline" onClick={() => gotoAgent(a.id)}>
                   {a.name}
                 </button>
               </span>
@@ -391,7 +391,7 @@ function AssignedAgentsModal({
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No agents assigned yet.</p>
+          <p className="text-[12.5px] text-[#6b6963] px-2 py-2">No agents assigned yet.</p>
         )}
       </div>
     </Modal>

@@ -214,7 +214,7 @@ export default function Annotator({
         >
           Clear marks
         </button>
-        <span className="text-[12px] text-[#77756f]">{hint}</span>
+        <span className="text-[12px] text-[#6b6963]">{hint}</span>
       </div>
       <div className="overflow-auto rounded-lg border border-[#e7e6df] bg-[#f3f2ee] p-2">
         <canvas

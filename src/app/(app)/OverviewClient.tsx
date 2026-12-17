@@ -115,7 +115,7 @@ export default function OverviewClient({
               <BarChartV data={byProject} fmt={fmtHours} xLabel="Project" yLabel="Hours" />
             )
           ) : (
-            <p className="text-[12.5px] text-[#77756f]">{isCurrentMonth ? "No hours logged yet this month." : "No hours logged this month."}</p>
+            <p className="text-[12.5px] text-[#6b6963]">{isCurrentMonth ? "No hours logged yet this month." : "No hours logged this month."}</p>
           )}
         </div>
 
@@ -275,7 +275,7 @@ function HoursBreakdownModal({
               byAgent.map((a) => (
                 <tr key={a.id} className="border-t border-[#e7e6df]">
                   <td className="px-3 py-1.5">
-                    <button className="text-[#2a78d6] hover:underline" onClick={() => gotoAgent(a.id)}>
+                    <button className="text-[#2570c8] hover:underline" onClick={() => gotoAgent(a.id)}>
                       {a.label}
                     </button>
                   </td>
@@ -284,7 +284,7 @@ function HoursBreakdownModal({
               ))
             ) : (
               <tr>
-                <td colSpan={2} className="px-2.5 py-2 text-[#77756f]">
+                <td colSpan={2} className="px-2.5 py-2 text-[#6b6963]">
                   No hours logged yet.
                 </td>
               </tr>
@@ -313,7 +313,7 @@ function HoursBreakdownModal({
               byProject.map((p) => (
                 <tr key={p.id} className="border-t border-[#e7e6df]">
                   <td className="px-3 py-1.5">
-                    <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
+                    <button className="text-[#2570c8] hover:underline" onClick={() => gotoProject(p.id)}>
                       {p.label}
                     </button>
                   </td>
@@ -322,7 +322,7 @@ function HoursBreakdownModal({
               ))
             ) : (
               <tr>
-                <td colSpan={2} className="px-2.5 py-2 text-[#77756f]">
+                <td colSpan={2} className="px-2.5 py-2 text-[#6b6963]">
                   No hours logged yet.
                 </td>
               </tr>
@@ -366,15 +366,15 @@ function AgentListModal({
             <ListRow key={a.id}>
               <span className="flex items-center gap-2">
                 <RoleBadge role={a.role === "admin" ? "admin" : "agent"} />
-                <button className="text-[#2a78d6] hover:underline" onClick={() => gotoAgent(a.id)}>
+                <button className="text-[#2570c8] hover:underline" onClick={() => gotoAgent(a.id)}>
                   {a.name}
                 </button>
               </span>
-              {showHours && <span className="text-[#77756f] tabular-nums">{fmtHours(a.hours ?? 0)} h</span>}
+              {showHours && <span className="text-[#6b6963] tabular-nums">{fmtHours(a.hours ?? 0)} h</span>}
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No agents to show.</p>
+          <p className="text-[12.5px] text-[#6b6963] px-2 py-2">No agents to show.</p>
         )}
       </div>
     </Modal>
@@ -403,13 +403,13 @@ function ProjectListModal({
         {projects.length ? (
           projects.map((p) => (
             <ListRow key={p.id}>
-              <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
+              <button className="text-[#2570c8] hover:underline" onClick={() => gotoProject(p.id)}>
                 {p.name}
               </button>
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No active projects.</p>
+          <p className="text-[12.5px] text-[#6b6963] px-2 py-2">No active projects.</p>
         )}
       </div>
     </Modal>

@@ -14,6 +14,8 @@ function dkey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+export const metadata = { title: "Overview" };
+
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await getCurrentAgent();
   if (!me) redirect("/login");

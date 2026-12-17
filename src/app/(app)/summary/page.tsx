@@ -34,6 +34,8 @@ function dayLabel(s: string) {
 // week by week (Mon-Sun, clipped to the month so the weeks add up to the
 // month total exactly). Own data only: the agent id comes from the session,
 // never from the URL.
+export const metadata = { title: "My Summary" };
+
 export default async function SummaryPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await requireAgent();
   const params = await searchParams;
@@ -96,7 +98,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
           </h2>
         </div>
         {me.role === "admin" && (
-          <p className="mb-3 text-[12.5px] text-[#77756f]">
+          <p className="mb-3 text-[12.5px] text-[#6b6963]">
             {zone.replace(/_/g, " ")} time ({zoneOffsetLabel(zone)})
           </p>
         )}
@@ -112,14 +114,14 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
             <div className="eyebrow">Month total</div>
             <div className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-[#1c1b19]">
               {fmtHours(monthTotalHH * 0.5)}
-              <span className="ml-0.5 text-[13px] font-medium text-[#77756f]">h</span>
+              <span className="ml-0.5 text-[13px] font-medium text-[#6b6963]">h</span>
             </div>
           </div>
         </div>
       </div>
 
       {cols.length === 0 ? (
-        <div className="card p-8 text-center text-[13px] text-[#77756f]">No hours logged in {monthLabelLong(month)}.</div>
+        <div className="card p-8 text-center text-[13px] text-[#6b6963]">No hours logged in {monthLabelLong(month)}.</div>
       ) : (
         <div className="flex flex-col gap-6">
           <section>

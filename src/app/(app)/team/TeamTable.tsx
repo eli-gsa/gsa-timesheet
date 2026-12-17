@@ -11,6 +11,7 @@ import Modal, { ListRow, ModalButton } from "@/components/Modal";
 import { useRowHighlight } from "@/components/useRowHighlight";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import HelpLink from "@/components/HelpLink";
+import { useToast } from "@/components/Toast";
 
 export default function TeamTable({
   agents,
@@ -28,6 +29,7 @@ export default function TeamTable({
   const router = useRouter();
   useRowHighlight("data-team-row");
   const [isPending, startTransition] = useBusyTransition();
+  const toast = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"active" | "archived">("active");
   const [assignedProjectsFor, setAssignedProjectsFor] = useState<Agent | null>(null);
@@ -83,13 +85,13 @@ export default function TeamTable({
               <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Role</th>
               <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold" title="Shown under Who to contact in the Help guide. Display only: gives no extra permissions.">Guide contact</th>
               <th
-                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]"
+                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#6b6963]"
                 title="The agent types and sees their own time in this zone. Hours are saved as UK time automatically. Blank = UK."
               >
                 Timezone
               </th>
               <th
-                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]"
+                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#6b6963]"
                 title="The language this person sees the app in. They can also change it themselves from the header."
               >
                 Language
@@ -145,7 +147,7 @@ export default function TeamTable({
                         <option value="head_technical">Head technical</option>
                       </select>
                     ) : (
-                      <span className="text-[#77756f]">-</span>
+                      <span className="text-[#6b6963]">-</span>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -173,7 +175,7 @@ export default function TeamTable({
                           try {
                             await setLanguage(a.id, e.target.value);
                           } catch (x) {
-                            alert(x instanceof Error ? x.message : "Couldn't change language");
+                            toast(x instanceof Error ? x.message : "Couldn't change language", "error");
                           }
                           refresh();
                         })
@@ -195,7 +197,7 @@ export default function TeamTable({
                         View assigned projects
                       </button>
                     ) : (
-                      <span className="text-[#77756f]">none</span>
+                      <span className="text-[#6b6963]">none</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{fmtHours(hoursByAgent[a.id] ?? 0)}</td>
@@ -230,7 +232,7 @@ export default function TeamTable({
             })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-[#77756f]">
+                <td colSpan={6} className="px-3 py-6 text-center text-[#6b6963]">
                   No {statusFilter} agents{search ? " match your search" : ""}.
                 </td>
               </tr>
@@ -339,13 +341,13 @@ function AssignedProjectsModal({
         {projects.length ? (
           projects.map((p) => (
             <ListRow key={p.id}>
-              <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
+              <button className="text-[#2570c8] hover:underline" onClick={() => gotoProject(p.id)}>
                 {p.name}
               </button>
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No projects assigned yet.</p>
+          <p className="text-[12.5px] text-[#6b6963] px-2 py-2">No projects assigned yet.</p>
         )}
       </div>
     </Modal>

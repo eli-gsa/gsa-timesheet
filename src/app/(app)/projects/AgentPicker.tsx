@@ -62,7 +62,7 @@ export default function AgentPicker({
             ? "No agents assigned"
             : `${assignedIds.size} of ${agents.length} agent${agents.length === 1 ? "" : "s"} assigned`}
         </span>
-        <span className="text-[#77756f]">▾</span>
+        <span className="text-[#6b6963]">▾</span>
       </button>
 
       {open && (
@@ -83,7 +83,7 @@ export default function AgentPicker({
               <span className="flex gap-3">
                 <button
                   type="button"
-                  className="text-[#2a78d6] hover:underline disabled:opacity-50"
+                  className="text-[#2570c8] hover:underline disabled:opacity-50"
                   disabled={disabled || shown.length === 0 || shownAssigned === shown.length}
                   onClick={() => onSetMany(shown.filter((a) => !assignedIds.has(a.id)).map((a) => a.id), true)}
                 >
@@ -91,7 +91,7 @@ export default function AgentPicker({
                 </button>
                 <button
                   type="button"
-                  className="text-[#2a78d6] hover:underline disabled:opacity-50"
+                  className="text-[#2570c8] hover:underline disabled:opacity-50"
                   disabled={disabled || shownAssigned === 0}
                   onClick={() => onSetMany(shown.filter((a) => assignedIds.has(a.id)).map((a) => a.id), false)}
                 >
@@ -102,7 +102,7 @@ export default function AgentPicker({
           </div>
           <div className="max-h-[260px] overflow-y-auto py-1" role="listbox" aria-multiselectable="true">
             {shown.length === 0 ? (
-              <p className="px-3 py-3 text-[12.5px] text-[#77756f]">No agents match “{q}”.</p>
+              <p className="px-3 py-3 text-[12.5px] text-[#6b6963]">No agents match “{q}”.</p>
             ) : (
               shown.map((a) => (
                 <label
@@ -116,12 +116,12 @@ export default function AgentPicker({
                     onChange={(e) => onToggle(a.id, e.target.checked)}
                   />
                   <span className="flex-1 truncate">{a.name}</span>
-                  {!a.active && <span className="text-[10.5px] text-[#77756f]">archived</span>}
+                  {!a.active && <span className="text-[10.5px] text-[#6b6963]">archived</span>}
                 </label>
               ))
             )}
           </div>
-          <p className="px-3 py-2 border-t border-[#e7e6df] text-[11px] text-[#77756f]">
+          <p className="px-3 py-2 border-t border-[#e7e6df] text-[11px] text-[#6b6963]">
             Unticking only removes the project from the agent&apos;s paint list. Their logged hours stay on record, and
             they can still see (not edit) those hours.
           </p>

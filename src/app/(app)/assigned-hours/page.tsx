@@ -1,3 +1,4 @@
+import EmptyState from "@/components/EmptyState";
 import HelpLink from "@/components/HelpLink";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgent } from "@/lib/data";
@@ -23,6 +24,8 @@ type BonusRow = {
 // filters on the signed-in agent's id (taken from the session, never the URL),
 // and the database's row-level security only ever returns an agent their own
 // hour_assignments rows anyway.
+export const metadata = { title: "Schedule and Lead Summary" };
+
 export default async function AssignedHoursPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await requireAgent();
   const sp = await searchParams;
@@ -104,7 +107,9 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
         />
       </div>
 
-      {campaigns.length === 0 && <div className="card p-8 text-center text-[13px] text-[#77756f]">You have no assigned campaigns yet.</div>}
+      {campaigns.length === 0 && (
+        <EmptyState title="You have no assigned campaigns yet." hint="Your admin will assign you to a campaign." />
+      )}
       <div className="flex flex-col gap-4">
         {campaigns.map((p) => {
           const ws = (weeksBy.get(p.id) ?? []).filter((w) => w.start_date <= monthEnd && w.end_date >= monthStart);
@@ -117,7 +122,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
               </header>
               <div className="p-3 overflow-x-auto">
                 {ws.length === 0 ? (
-                  <p className="text-[13px] text-[#77756f]">{`No weeks scheduled for this campaign in ${monthLabelLong(month)}.`}</p>
+                  <p className="text-[13px] text-[#6b6963]">{`No weeks scheduled for this campaign in ${monthLabelLong(month)}.`}</p>
                 ) : (
                   <table className="text-[13px] border-separate border-spacing-0 min-w-full">
                     <thead>
@@ -127,7 +132,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
                           <th
                             key={w.id}
                             className={`px-2 py-2 border-b border-[#e7e6df] text-[11px] uppercase tracking-wide font-semibold text-[#52514e] min-w-[120px] ${
-                              w.start_date <= today && today <= w.end_date ? "bg-[#e8f0fb] text-[#2a78d6]" : ""
+                              w.start_date <= today && today <= w.end_date ? "bg-[#e8f0fb] text-[#2570c8]" : ""
                             }`}
                           >
                             {fmtRange(w.start_date, w.end_date)}
@@ -142,12 +147,12 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
                         {ws.map((w) => (
                           <td key={w.id} className="px-2 py-1.5 text-center tabular-nums">
                             {hoursOf.has(w.id) ? fmtHrs(hoursOf.get(w.id)!) : "–"}
-                            <div className="text-[11px] text-[#77756f]">logged {fmtHrs(loggedOf.get(w.id) ?? 0)}</div>
+                            <div className="text-[11px] text-[#6b6963]">logged {fmtHrs(loggedOf.get(w.id) ?? 0)}</div>
                           </td>
                         ))}
                         <td className="px-2 py-1.5 text-right font-semibold tabular-nums">
                           {fmtHrs(total)}
-                          <div className="text-[11px] font-normal text-[#77756f]">logged {fmtHrs(totalLogged)}</div>
+                          <div className="text-[11px] font-normal text-[#6b6963]">logged {fmtHrs(totalLogged)}</div>
                         </td>
                       </tr>
                     </tbody>
@@ -163,7 +168,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
         <section className="mt-6 card overflow-hidden">
           <header className="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#e7e6df] bg-[#f6f5f1]">
             <h3 className="text-[14px] font-semibold mr-auto">Lead bonuses</h3>
-            <span className="text-[12px] text-[#77756f]">{monthLabelLong(month)}</span>
+            <span className="text-[12px] text-[#6b6963]">{monthLabelLong(month)}</span>
           </header>
           <div className="p-3 overflow-x-auto">
             <table className="text-[13px] border-separate border-spacing-0 min-w-full">

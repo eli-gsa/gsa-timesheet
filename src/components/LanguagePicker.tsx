@@ -16,7 +16,7 @@ export default function LanguagePicker({ agentId, lang }: { agentId: string; lan
     <label className="relative flex items-center gap-1 text-[12.5px]" translate="no">
       <span className="sr-only">Language</span>
       <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#52514e]">
-        {busy ? <Spinner size={14} className="text-[#2a78d6]" /> : <Globe />}
+        {busy ? <Spinner size={14} className="text-[#2570c8]" /> : <Globe />}
       </span>
       <select
         aria-label="Language"

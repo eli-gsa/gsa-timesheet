@@ -9,6 +9,7 @@ import { addLead, deleteLead, updateLead } from "@/lib/actions/leads";
 import { updateAgentViewWindow, updateTimesheetView } from "@/lib/actions/agents";
 import Modal, { ModalButton } from "@/components/Modal";
 import HelpLink from "@/components/HelpLink";
+import { useConfirm } from "@/components/Toast";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import { UK_ZONE, todayIn, zoneOffsetLabel } from "@/lib/timezones";
 
@@ -394,7 +395,7 @@ export default function TimesheetGrid({
           <div className="flex items-center gap-2.5 flex-wrap text-[12.5px] text-[#52514e] sm:border-l sm:border-[#e7e6df] sm:pl-4">
             <span>
               Times shown in <strong>{zone.replace(/_/g, " ")}</strong> ({zoneOffsetLabel(zone)})
-              {zone !== UK_ZONE && <span className="text-[#77756f]"> · saved as UK time</span>}
+              {zone !== UK_ZONE && <span className="text-[#6b6963]"> · saved as UK time</span>}
             </span>
             {me.role === "admin" && agentZone !== UK_ZONE && (
               <span className="seg seg-sm">
@@ -501,7 +502,7 @@ export default function TimesheetGrid({
             </div>
             <div className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-[#1c1b19]">
               {fmtHours(totalHours)}
-              <span className="ml-0.5 text-[13px] font-medium text-[#77756f]">h</span>
+              <span className="ml-0.5 text-[13px] font-medium text-[#6b6963]">h</span>
             </div>
           </div>
         </div>
@@ -532,7 +533,7 @@ export default function TimesheetGrid({
         </button>
         <div className="flex items-center gap-3.5 flex-wrap text-[12px] text-[#52514e] sm:ml-2">
           {historyInRange.map((p) => (
-            <span key={p.id} className="inline-flex items-center gap-1.5 text-[#77756f]">
+            <span key={p.id} className="inline-flex items-center gap-1.5 text-[#6b6963]">
               <span
                 className="w-2 h-2 rounded-sm"
                 style={{
@@ -567,7 +568,7 @@ export default function TimesheetGrid({
                       <ClockIcon />
                       <span className="flex flex-col leading-tight">
                         <span>View window</span>
-                        <span className="tabular-nums text-[#77756f]">
+                        <span className="tabular-nums text-[#6b6963]">
                           {slotTime(startSlot)}–{slotTime(endSlot)}
                         </span>
                       </span>
@@ -615,7 +616,7 @@ export default function TimesheetGrid({
                   <ClockIcon />
                   <span className="flex flex-col leading-tight">
                     <span>View window</span>
-                    <span className="tabular-nums text-[#77756f]">
+                    <span className="tabular-nums text-[#6b6963]">
                       {slotTime(startSlot)}–{slotTime(endSlot)}
                     </span>
                   </span>
@@ -625,7 +626,7 @@ export default function TimesheetGrid({
               {slots.map((s) => (
                 <th
                   key={s}
-                  className="sticky top-0 z-10 bg-[#f6f5f1] text-[9.5px] font-normal text-[#77756f] text-center px-0 py-1.5 border-b border-r border-[#e7e6df] tabular-nums"
+                  className="sticky top-0 z-10 bg-[#f6f5f1] text-[9.5px] font-normal text-[#6b6963] text-center px-0 py-1.5 border-b border-r border-[#e7e6df] tabular-nums"
                   style={{ width: slotColWidth }}
                 >
                   {slotRangeLabel(s)}
@@ -638,7 +639,7 @@ export default function TimesheetGrid({
               <tr key={date} className={isWeekend ? "bg-[#f3f2ee]" : ""}>
                 <td
                   className={`sticky left-0 z-10 px-3 whitespace-nowrap border-r border-[#d8d6ce] h-[22px] text-[12px] ${
-                    isWeekend ? "bg-[#f3f2ee] text-[#77756f]" : "bg-[#fcfcfb] text-[#52514e]"
+                    isWeekend ? "bg-[#f3f2ee] text-[#6b6963]" : "bg-[#fcfcfb] text-[#52514e]"
                   }`}
                   style={{ width: dayColWidth }}
                 >
@@ -671,7 +672,7 @@ export default function TimesheetGrid({
             {assignOpen && (
               <div className="absolute z-10 bottom-full mb-2 bg-white border border-[#e7e6df] rounded-xl p-1.5 min-w-[210px] shadow-[0_12px_32px_rgba(11,11,11,0.16)]">
                 {projects.length === 0 && (
-                  <p className="text-[12px] text-[#77756f] px-2 py-1.5">
+                  <p className="text-[12px] text-[#6b6963] px-2 py-1.5">
                     No projects assigned to this agent yet.
                   </p>
                 )}
@@ -783,7 +784,7 @@ function ProjectsModal({
             <div key={p.id} className="flex items-center gap-2 px-2 py-1.5 text-[12.5px]">
               {isAdmin ? (
                 <button
-                  className="text-[#2a78d6] hover:underline"
+                  className="text-[#2570c8] hover:underline"
                   onClick={() => {
                     onClose();
                     router.push(`/projects?highlight=${p.id}`);
@@ -797,7 +798,7 @@ function ProjectsModal({
             </div>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No projects assigned yet.</p>
+          <p className="text-[12.5px] text-[#6b6963] px-2 py-2">No projects assigned yet.</p>
         )}
       </div>
     </Modal>
@@ -907,14 +908,14 @@ function ProjectSummaryModal({
         <button className="btn btn-sm" onClick={() => nav(1)}>
           →
         </button>
-        <button className="btn btn-sm text-[#77756f]" onClick={() => nav(0)}>
+        <button className="btn btn-sm text-[#6b6963]" onClick={() => nav(0)}>
           {view === "week" ? "This week" : "Today"}
         </button>
       </div>
       {loadError ? (
         <p className="text-[12.5px] text-[#d03b3b]">{loadError}</p>
       ) : isPending && !totals ? (
-        <p className="text-[12.5px] text-[#77756f]">Loading…</p>
+        <p className="text-[12.5px] text-[#6b6963]">Loading…</p>
       ) : (
         <div className="card overflow-hidden">
           <table className="w-full text-[12.5px] border-collapse">
@@ -930,7 +931,7 @@ function ProjectSummaryModal({
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.project.id} className={`border-t border-[#e7e6df] ${r.reason ? "text-[#77756f]" : ""}`}>
+                <tr key={r.project.id} className={`border-t border-[#e7e6df] ${r.reason ? "text-[#6b6963]" : ""}`}>
                   <td className="px-3 py-1.5">
                     <span className="inline-flex items-center gap-1.5">
                       {r.project.name}
@@ -1108,7 +1109,9 @@ function LeadsModal({
       router.refresh();
     });
   }
-  function handleDelete(leadId: string) {
+  const confirm = useConfirm();
+  async function handleDelete(leadId: string) {
+    if (!(await confirm({ title: "Delete this lead?", message: "It will be removed from your leads for this project.", confirmLabel: "Delete", danger: true }))) return;
     startTransition(async () => {
       await deleteLead(leadId);
       router.refresh();
@@ -1121,7 +1124,7 @@ function LeadsModal({
         className="relative bg-[#fcfcfb] border border-[#d8d6ce] rounded-xl p-4.5 max-w-[560px] w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="absolute top-2.5 right-2.5 w-7 h-7 text-[#77756f]" onClick={onClose}>
+        <button className="absolute top-2.5 right-2.5 w-7 h-7 text-[#6b6963]" onClick={onClose}>
           ×
         </button>
         <div className="flex items-center gap-2 mb-3">
@@ -1139,12 +1142,12 @@ function LeadsModal({
               </option>
             ))}
           </select>
-          <span className="text-[12px] text-[#77756f]">leads</span>
+          <span className="text-[12px] text-[#6b6963]">leads</span>
         </div>
 
         <div className="flex flex-col gap-1 mb-3">
           {projectLeads.length === 0 && (
-            <p className="text-[12.5px] text-[#77756f]">No leads logged for this project this month yet.</p>
+            <p className="text-[12.5px] text-[#6b6963]">No leads logged for this project this month yet.</p>
           )}
           {projectLeads.map((l) => (
             <div key={l.id} className="flex items-center gap-1.5 border border-[#e7e6df] rounded-md px-2 py-1">
@@ -1156,7 +1159,7 @@ function LeadsModal({
               />
               <input
                 type="date"
-                className="border-none bg-transparent text-[12px] text-[#77756f] w-[112px]"
+                className="border-none bg-transparent text-[12px] text-[#6b6963] w-[112px]"
                 defaultValue={l.lead_date ?? ""}
                 min={isAdmin ? undefined : first}
                 max={isAdmin ? undefined : last}
@@ -1171,7 +1174,7 @@ function LeadsModal({
                 }
               />
               <select
-                className="border-none bg-transparent text-[12px] text-[#77756f]"
+                className="border-none bg-transparent text-[12px] text-[#6b6963]"
                 defaultValue={l.type}
                 disabled={!canEdit}
                 onChange={(e) => handleUpdate(l.id, l.name, e.target.value)}
@@ -1183,7 +1186,7 @@ function LeadsModal({
                 ))}
               </select>
               {canEdit && (
-                <button className="text-[#d03b3b] text-[12px] px-1" onClick={() => handleDelete(l.id)}>
+                <button className="text-[#d03b3b] text-[12px] px-1" onClick={() => void handleDelete(l.id)}>
                   Remove
                 </button>
               )}

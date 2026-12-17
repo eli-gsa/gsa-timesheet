@@ -114,7 +114,7 @@ export function BarChartV({
         return (
           <g key={g}>
             <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e7e6df" strokeWidth={1} />
-            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#77756f">
+            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#6b6963">
               {Math.round(gv)}
             </text>
           </g>
@@ -165,14 +165,14 @@ export function BarChartV({
           y={padT + plotH / 2}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#77756f"
+          fill="#6b6963"
           transform={`rotate(-90 12 ${padT + plotH / 2})`}
         >
           {yLabel}
         </text>
       )}
       {showXLabel && (
-        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#77756f">
+        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#6b6963">
           {xLabel}
         </text>
       )}
@@ -238,7 +238,7 @@ export function BarChartH({
         );
       })}
       {data.length === 0 && (
-        <text x={leftLabelW} y={16} fontSize={12} fill="#77756f">
+        <text x={leftLabelW} y={16} fontSize={12} fill="#6b6963">
           No data.
         </text>
       )}
@@ -324,7 +324,7 @@ export function PieChartWithLegend({
             >
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: d.color }} />
               {d.label} · <span className="tabular-nums">{d.value.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1")}h</span>{" "}
-              <span className="text-[#77756f]">({pct.toFixed(0)}%)</span>
+              <span className="text-[#6b6963]">({pct.toFixed(0)}%)</span>
             </span>
           );
         })}
@@ -395,7 +395,7 @@ export function LineChartMulti({
         return (
           <g key={g}>
             <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e7e6df" strokeWidth={1} />
-            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#77756f">
+            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#6b6963">
               {Math.round(gv)}
             </text>
           </g>
@@ -403,13 +403,13 @@ export function LineChartMulti({
       })}
       {labels.map((lbl, i) =>
         i % step === 0 ? (
-          <text key={i} x={X(i)} y={xTickY} textAnchor="middle" fontSize={10} fill="#77756f">
+          <text key={i} x={X(i)} y={xTickY} textAnchor="middle" fontSize={10} fill="#6b6963">
             {lbl}
           </text>
         ) : null
       )}
       {showXLabel && (
-        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#77756f">
+        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#6b6963">
           {xLabel}
         </text>
       )}
@@ -419,7 +419,7 @@ export function LineChartMulti({
           y={padT + plotH / 2}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#77756f"
+          fill="#6b6963"
           transform={`rotate(-90 12 ${padT + plotH / 2})`}
         >
           {yLabel}
@@ -439,7 +439,7 @@ export function LineChartMulti({
         );
       })}
       {hover !== null && (
-        <line x1={X(hover)} x2={X(hover)} y1={padT} y2={h - padB} stroke="#77756f" strokeWidth={1} strokeDasharray="3 3" />
+        <line x1={X(hover)} x2={X(hover)} y1={padT} y2={h - padB} stroke="#6b6963" strokeWidth={1} strokeDasharray="3 3" />
       )}
       <rect
         x={padL}

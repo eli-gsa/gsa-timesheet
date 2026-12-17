@@ -10,6 +10,8 @@ function currentYm() {
   return todayIn(UK_ZONE).slice(0, 7);
 }
 
+export const metadata = { title: "Agents" };
+
 export default async function TeamPage() {
   await requireAdmin();
   const supabase = await createClient();

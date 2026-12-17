@@ -4,6 +4,8 @@ import { UK_ZONE, todayIn } from "@/lib/timezones";
 import { DEFAULT_CURRENCY, isCurrency, isMonth, type RateCell } from "@/lib/invoicing";
 import InvoicingClient from "./InvoicingClient";
 
+export const metadata = { title: "Invoicing" };
+
 export default async function InvoicingPage({
   searchParams,
 }: {

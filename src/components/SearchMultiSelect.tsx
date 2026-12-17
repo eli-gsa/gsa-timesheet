@@ -72,8 +72,8 @@ export default function SearchMultiSelect({
         onClick={() => setOpen(!open)}
         className="input ctl w-full flex items-center justify-between gap-2 text-left"
       >
-        <span className={`truncate ${selected.length === 0 ? "text-[#77756f]" : ""}`}>{summary}</span>
-        <span className="text-[10px] text-[#77756f]">▾</span>
+        <span className={`truncate ${selected.length === 0 ? "text-[#6b6963]" : ""}`}>{summary}</span>
+        <span className="text-[10px] text-[#6b6963]">▾</span>
       </button>
       {open && (
         <div className="absolute z-[120] mt-1.5 w-full rounded-xl border border-[#e7e6df] bg-white shadow-[0_12px_32px_rgba(11,11,11,0.16)]">
@@ -86,30 +86,30 @@ export default function SearchMultiSelect({
               className="input input-sm w-full"
             />
             <div className="flex items-center gap-3 mt-2 text-[12px]">
-              <button type="button" className="text-[#2a78d6] hover:underline" onClick={allShownOn ? clearShown : selectShown}>
+              <button type="button" className="text-[#2570c8] hover:underline" onClick={allShownOn ? clearShown : selectShown}>
                 {allShownOn ? "Deselect all" : needle ? "Select all shown" : "Select all"}
               </button>
               <button type="button" className="text-[#52514e] hover:underline" onClick={() => onChange([])}>
                 Clear
               </button>
-              <span className="ml-auto text-[#77756f]">{selected.length} selected</span>
+              <span className="ml-auto text-[#6b6963]">{selected.length} selected</span>
             </div>
           </div>
           <div className="max-h-[260px] overflow-y-auto py-1">
-            {shown.length === 0 && <p className="px-3 py-2 text-[12.5px] text-[#77756f]">No matches.</p>}
+            {shown.length === 0 && <p className="px-3 py-2 text-[12.5px] text-[#6b6963]">No matches.</p>}
             {shown.map((o, i) => {
               const header = o.group && o.group !== shown[i - 1]?.group ? o.group : null;
               return (
                 <div key={o.id}>
                   {header && (
-                    <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#77756f]">
+                    <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#6b6963]">
                       {header}
                     </div>
                   )}
                   <label className="flex items-center gap-2 px-3 py-1 text-[13px] hover:bg-[#f3f2ee] cursor-pointer">
                     <input type="checkbox" checked={sel.has(o.id)} onChange={() => toggle(o.id)} />
                     <span className="truncate">{o.label}</span>
-                    {o.hint && <span className="ml-auto text-[11px] text-[#77756f]">{o.hint}</span>}
+                    {o.hint && <span className="ml-auto text-[11px] text-[#6b6963]">{o.hint}</span>}
                   </label>
                 </div>
               );

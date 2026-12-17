@@ -17,7 +17,10 @@ import { buildInvoicingWorkbook } from "@/lib/invoicingXlsx";
 import { buildInvoicingPdf } from "@/lib/invoicingPdf";
 import { deliverFiles } from "@/lib/clientExport";
 import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
+import EmptyState from "@/components/EmptyState";
 import FormatPicker from "@/components/FormatPicker";
+import { useConfirm, useToast } from "@/components/Toast";
+import { useUnsavedGuard } from "@/components/unsaved";
 import { saveInvoiceRates, suggestInvoiceNumber, type RateChange } from "@/lib/actions/invoicing";
 import HelpLink from "@/components/HelpLink";
 
@@ -114,9 +117,21 @@ export default function InvoicingClient({
     return { changes: out, invalidCount: bad };
   }, [draft, rates]);
   const dirty = changes.length > 0 || invalidCount > 0;
+  useUnsavedGuard(dirty);
+  const confirm = useConfirm();
+  const toast = useToast();
 
-  function go(next: { month?: string; currency?: string }) {
-    if (dirty && !window.confirm("Discard unsaved rate changes?")) return;
+  async function go(next: { month?: string; currency?: string }) {
+    if (
+      dirty &&
+      !(await confirm({
+        title: "Discard unsaved rate changes?",
+        message: "The rates you have typed have not been saved.",
+        confirmLabel: "Discard",
+        danger: true,
+      }))
+    )
+      return;
     const sp = new URLSearchParams({ month: next.month ?? month, currency: next.currency ?? currency });
     router.push(`/invoicing?${sp.toString()}`);
   }
@@ -137,8 +152,10 @@ export default function InvoicingClient({
         await saveInvoiceRates(month, currency, changes);
         setDraft({});
         router.refresh();
+        toast("Rates saved");
       } catch (e) {
         setError(e instanceof Error ? e.message : "Couldn't save rates.");
+        toast("Couldn't save rates", "error");
       }
     });
   }
@@ -183,7 +200,7 @@ export default function InvoicingClient({
         </p>
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="joined" role="group" aria-label="Month">
-            <button type="button" className="icon" aria-label="Previous month" onClick={() => go({ month: addMonthsYm(month, -1) })}>
+            <button type="button" className="icon" aria-label="Previous month" onClick={() => void go({ month: addMonthsYm(month, -1) })}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M10 3.5 5.5 8l4.5 4.5" />
               </svg>
@@ -193,10 +210,10 @@ export default function InvoicingClient({
                 type="month"
                 className="bg-transparent text-[13px] outline-none tabular-nums"
                 value={month}
-                onChange={(e) => e.target.value && go({ month: e.target.value })}
+                onChange={(e) => e.target.value && void go({ month: e.target.value })}
               />
             </span>
-            <button type="button" className="icon" aria-label="Next month" onClick={() => go({ month: addMonthsYm(month, 1) })}>
+            <button type="button" className="icon" aria-label="Next month" onClick={() => void go({ month: addMonthsYm(month, 1) })}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 3.5 10.5 8 6 12.5" />
               </svg>
@@ -205,7 +222,7 @@ export default function InvoicingClient({
           <select
             className="input ctl max-w-[200px]"
             value={currency}
-            onChange={(e) => go({ currency: e.target.value })}
+            onChange={(e) => void go({ currency: e.target.value })}
             aria-label="Currency"
           >
             {!currencies.some((c) => c.code === currency) && <option value={currency}>{currency}</option>}
@@ -248,11 +265,14 @@ export default function InvoicingClient({
       {error && <p className="text-[12.5px] text-[#d03b3b] mb-3">{error}</p>}
 
       {shownAgents.length === 0 || shownProjects.length === 0 ? (
-        <p className="card p-8 text-center text-[13px] text-[#77756f]">
-          {agents.length === 0 || projects.length === 0
-            ? "No agents or projects yet."
-            : "No hours logged in this month. Untick “Hide all-zero rows/columns” to see everyone."}
-        </p>
+        agents.length === 0 || projects.length === 0 ? (
+          <EmptyState title="No agents or projects yet." hint="Add agents and projects first, then come back here." />
+        ) : (
+          <EmptyState
+            title="No hours logged in this month."
+            hint="Untick “Hide all-zero rows/columns” to see everyone."
+          />
+        )
       ) : (
         <div className="flex flex-col gap-6">
           {/* 1. Monthly hours --------------------------------------------- */}
@@ -311,7 +331,7 @@ export default function InvoicingClient({
           <section>
             <div className="flex items-baseline justify-between gap-2 flex-wrap mb-1.5">
               <h3 className="eyebrow">Hourly rates ({currency})</h3>
-              <p className="text-[11.5px] text-[#77756f]">
+              <p className="text-[11.5px] text-[#6b6963]">
                 Only you can see these. A rate carries forward to later months until you change it;{" "}
                 <em>italic</em> = carried forward. Type a number in a project’s “fill” box and press Enter to
                 apply it to every agent in that column.
@@ -378,7 +398,7 @@ export default function InvoicingClient({
           {/* 3. Amount due ------------------------------------------------ */}
           <section>
             <h3 className="eyebrow mb-2">
-              Amount due ({currency}) <span className="font-normal text-[#77756f]">= hours × rate</span>
+              Amount due ({currency}) <span className="font-normal text-[#6b6963]">= hours × rate</span>
             </h3>
             <div className="card overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
@@ -421,7 +441,7 @@ export default function InvoicingClient({
                         {formatNumber(r2(rowAmt(a.id)))}
                       </td>
                       <td className="px-3 py-1.5 text-right whitespace-nowrap">
-                        {invoiced[a.id] && <span className="text-[11px] text-[#77756f] mr-1.5">{invoiced[a.id]}</span>}
+                        {invoiced[a.id] && <span className="text-[11px] text-[#6b6963] mr-1.5">{invoiced[a.id]}</span>}
                         <button
                           className="btn btn-sm"
                           disabled={rowHH[a.id] === 0 || dirty}
@@ -470,7 +490,7 @@ export default function InvoicingClient({
           }
         >
           <FormatPicker value={format} onChange={setFormat} />
-          <p className="mt-3 text-[12px] text-[#77756f]">Several files download as one zip</p>
+          <p className="mt-3 text-[12px] text-[#6b6963]">Several files download as one zip</p>
         </Modal>
       )}
 
@@ -575,7 +595,7 @@ function InvoiceModal({
           maxLength={40}
         />
       </label>
-      <p className="text-[11.5px] text-[#77756f] mt-1.5">
+      <p className="text-[11.5px] text-[#6b6963] mt-1.5">
         {existing
           ? "This agent already has an invoice for this month; exporting again re-uses (and can change) its number."
           : "Suggested as the next number in sequence. Edit it if you need a different one."}

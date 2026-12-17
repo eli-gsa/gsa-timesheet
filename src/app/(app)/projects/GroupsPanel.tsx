@@ -64,7 +64,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
           {open ? "▾" : "▸"}
         </button>
         <h3 className="text-[14px] font-semibold mr-auto">
-          Campaign groups <span className="text-[12px] font-normal text-[#77756f]">({groups.length}) · combine campaigns in Reports</span>
+          Campaign groups <span className="text-[12px] font-normal text-[#6b6963]">({groups.length}) · combine campaigns in Reports</span>
         </h3>
         {open && editing === null && (
           <button
@@ -120,7 +120,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
           )}
 
           {groups.length === 0 && editing === null && (
-            <p className="text-[13px] text-[#77756f]">No groups yet. A group lets you report on several campaigns together.</p>
+            <p className="text-[13px] text-[#6b6963]">No groups yet. A group lets you report on several campaigns together.</p>
           )}
           {groups.map((g) => (
             <div key={g.id} className="flex items-start gap-3 rounded-md border border-[#f0efe9] px-3 py-2">
@@ -135,7 +135,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
                         .join(", ")}
                 </div>
               </div>
-              <button onClick={() => begin(g)} className="text-[12.5px] text-[#2a78d6] hover:underline">
+              <button onClick={() => begin(g)} className="text-[12.5px] text-[#2570c8] hover:underline">
                 Edit
               </button>
               {confirmDel === g.id ? (

@@ -9,6 +9,8 @@ import HelpClient, { type HelpGuides } from "./HelpClient";
 // for agents. Contacts come from the head admin / head technical roles, so they
 // update by themselves when those roles are reassigned. Admins' in-app edits and
 // screenshots are laid over the built-in text (see lib/guide/load.ts).
+export const metadata = { title: "Help" };
+
 export default async function HelpPage() {
   const me = await requireAgent();
   const isAdmin = me.role === "admin";

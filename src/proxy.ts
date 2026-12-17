@@ -10,9 +10,9 @@ export const config = {
     /*
      * Match all request paths except:
      * - _next/static, _next/image (Next internals)
-     * - favicon.ico
+     * - favicon.ico, the generated app icons and the web manifest (must load signed out)
      * - public asset files
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon$|apple-icon$|manifest.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

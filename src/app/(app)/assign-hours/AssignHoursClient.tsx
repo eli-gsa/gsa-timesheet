@@ -25,7 +25,10 @@ import {
 import ExportDialog from "./ExportDialog";
 import FillDialog, { type FillTarget } from "./FillDialog";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
+import EmptyState from "@/components/EmptyState";
 import HelpLink from "@/components/HelpLink";
+import { useToast } from "@/components/Toast";
+import { useUnsavedGuard } from "@/components/unsaved";
 
 type P = { id: string; name: string; color: string; active: boolean };
 type A = { id: string; name: string; active: boolean };
@@ -74,6 +77,8 @@ export default function AssignHoursClient({
   const [showInactive, setShowInactive] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(0);
+  const toast = useToast();
+  useUnsavedGuard(saving > 0); // edits save as you go; only warn while one is still in flight
   const editing = useRef(0); // cells currently focused or mid-save: don't overwrite them with a refresh
 
   const apply = useCallback((d: AssignData) => {
@@ -124,11 +129,12 @@ export default function AssignHoursClient({
       await fn();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Save failed");
+      toast("Couldn't save that change", "error");
     } finally {
       editing.current--;
       setSaving((n) => n - 1);
     }
-  }, []);
+  }, [toast]);
 
   const weeksBy = useMemo(() => {
     const m = new Map<string, HourWeek[]>();
@@ -193,7 +199,7 @@ export default function AssignHoursClient({
             Export…
           </button>
         )}
-        <span className="ml-auto text-[12px] text-[#77756f] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
+        <span className="ml-auto text-[12px] text-[#6b6963] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
       </div>
       <p className="page-sub mb-4">
         {view === "hours" && "Hours assigned per agent per week."}
@@ -208,7 +214,7 @@ export default function AssignHoursClient({
         </div>
       )}
 
-      {visible.length === 0 && <div className="card p-8 text-center text-[13px] text-[#77756f]">No campaigns match.</div>}
+      {visible.length === 0 && <EmptyState title="No campaigns match." />}
       <div className="flex flex-col gap-4">
         {visible.map((p) => (
           <CampaignTable
@@ -415,7 +421,7 @@ function CampaignTable({
         </button>
         <h3 className="text-[14px] font-semibold mr-auto">
           {project.name}
-          {!project.active && <span className="ml-2 text-[11px] text-[#77756f] font-normal">inactive</span>}
+          {!project.active && <span className="ml-2 text-[11px] text-[#6b6963] font-normal">inactive</span>}
         </h3>
         {bonusView && (
           <label className="flex items-center gap-1.5 text-[12px] text-[#52514e]">
@@ -447,7 +453,7 @@ function CampaignTable({
             Autofill campaign
           </button>
         )}
-        <span className="text-[12px] text-[#77756f]">
+        <span className="text-[12px] text-[#6b6963]">
           {weeks.length} week{weeks.length === 1 ? "" : "s"} · {headline} {unit}
         </span>
       </header>
@@ -514,7 +520,7 @@ function CampaignTable({
                                   active
                                 )
                               }
-                              className="rounded px-1 text-[11px] text-[#2a78d6] hover:bg-[#e8f0fb]"
+                              className="rounded px-1 text-[11px] text-[#2570c8] hover:bg-[#e8f0fb]"
                               title="Fill this week for all agents"
                             >
                               Fill
@@ -529,7 +535,7 @@ function CampaignTable({
                 <tbody>
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={weeks.length + 2} className="px-2 py-3 text-[#77756f]">
+                      <td colSpan={weeks.length + 2} className="px-2 py-3 text-[#6b6963]">
                         No agents are assigned to this campaign.
                       </td>
                     </tr>
@@ -547,7 +553,7 @@ function CampaignTable({
                               onClick={() =>
                                 openFill(`${project.name}: ${r.name}, all weeks`, `${project.name} / ${r.name}`, weeks, [r])
                               }
-                              className="ml-auto rounded px-1 text-[11px] text-[#2a78d6] hover:bg-[#e8f0fb]"
+                              className="ml-auto rounded px-1 text-[11px] text-[#2570c8] hover:bg-[#e8f0fb]"
                               title="Fill all weeks for this agent"
                             >
                               Fill
@@ -732,7 +738,7 @@ function RestrictionsBody({
     });
   }
 
-  if (rows.length === 0) return <p className="text-[13px] text-[#77756f]">No agents are assigned to this campaign.</p>;
+  if (rows.length === 0) return <p className="text-[13px] text-[#6b6963]">No agents are assigned to this campaign.</p>;
   return (
     <>
       <div className="flex items-center gap-2 mb-2 text-[12.5px]">
@@ -748,7 +754,7 @@ function RestrictionsBody({
         >
           Allow all
         </button>
-        <span className="text-[#77756f]">Applies to assigned, active agents.</span>
+        <span className="text-[#6b6963]">Applies to assigned, active agents.</span>
       </div>
       <table className="text-[13px] border-separate border-spacing-0 min-w-full">
         <thead>
@@ -799,7 +805,7 @@ function RestrictionsBody({
                       {fmtHrs(l)} logged / {a === undefined ? "–" : `${fmtHrs(a)}h`} assigned
                     </>
                   ) : (
-                    <span className="text-[#77756f]">no current week</span>
+                    <span className="text-[#6b6963]">no current week</span>
                   )}
                 </td>
               </tr>
@@ -807,7 +813,7 @@ function RestrictionsBody({
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-[11.5px] text-[#77756f]">
+      <p className="mt-2 text-[11.5px] text-[#6b6963]">
         Not enforced for dates outside a scheduled week, or for weeks where no hours have been entered for the agent. Hours already logged are never removed.
       </p>
     </>
@@ -861,7 +867,7 @@ function BonusCell({
         }}
         className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums placeholder:text-[#d8d6ce] hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
       />
-      <div className="text-center text-[10.5px] leading-tight tabular-nums text-[#77756f]" title="Leads in this week = total bonus">
+      <div className="text-center text-[10.5px] leading-tight tabular-nums text-[#6b6963]" title="Leads in this week = total bonus">
         ({leads} lead{leads === 1 ? "" : "s"}{value !== undefined ? ` = ${formatNumber(total)}` : ""})
       </div>
     </td>
@@ -909,7 +915,7 @@ function Cell({
         className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
       />
       <div
-        className="text-center text-[10.5px] leading-tight tabular-nums text-[#77756f]"
+        className="text-center text-[10.5px] leading-tight tabular-nums text-[#6b6963]"
         title="Hours logged so far in this week (UK dates)"
       >
         ({fmtHrs(halfToHours(logged ?? 0))})
@@ -947,7 +953,7 @@ function WeekEditor({
             <input type="date" value={e} onChange={(ev) => setE(ev.target.value)} className="mt-1 w-full rounded-md border border-[#d8d6ce] px-2 py-1 text-[13px]" />
           </label>
         </div>
-        {!bad && <p className="text-[12px] text-[#77756f] mb-3">{fmtRange(s, e)}</p>}
+        {!bad && <p className="text-[12px] text-[#6b6963] mb-3">{fmtRange(s, e)}</p>}
         {bad && <p className="text-[12px] text-[#8a1f17] mb-3">A week can&apos;t end before it starts.</p>}
         <div className="flex items-center gap-2">
           {confirm ? (

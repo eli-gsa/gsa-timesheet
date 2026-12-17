@@ -1026,6 +1026,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: false },
       ],
       news: [
+        { date: "2026-12-17", text: "Polish: the app now shows loading placeholders and a clear error page, confirms before discarding or removing things, shows a short message when something is saved, works on phones with a slide-out menu, and prints cleanly. Leaving a page with unsaved changes now asks first.", itemId: "a-map" },
         { date: "2026-12-17", text: "Help: About this guide is now a collapsible section, and every section starts collapsed.", itemId: "a-map" },
         { date: "2026-12-17", text: "Help: Download PDF now sits beside the Edition selector and downloads the edition you are viewing. The separate PDF edition selector was removed.", itemId: "a-map" },
         { date: "2026-12-17", text: "A small spinner now replaces the icon in the left menu while a page is loading, so you know your click registered.", itemId: "a-map" },

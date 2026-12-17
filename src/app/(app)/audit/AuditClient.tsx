@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/EmptyState";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Agent, AuditLogRow, Project } from "@/lib/types";
@@ -127,7 +128,7 @@ export default function AuditClient({
           <thead className="sticky top-0 bg-[#f6f5f1]">
             <tr>
               {["When", "Actor", "Agent", "Project", "Field", "Old value", "New value"].map((h) => (
-                <th key={h} className="text-left px-3 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
+                <th key={h} className="text-left px-3 py-1.5 text-[11px] uppercase tracking-wide text-[#6b6963] border-b border-[#d8d6ce]">
                   {h}
                 </th>
               ))}
@@ -141,14 +142,14 @@ export default function AuditClient({
                 <td className="px-3 py-1.5">{r.agent_id ? agentById.get(r.agent_id)?.name ?? r.agent_id : "—"}</td>
                 <td className="px-3 py-1.5">{r.project_id ? projectById.get(r.project_id)?.name ?? r.project_id : "—"}</td>
                 <td className="px-3 py-1.5">{r.field}</td>
-                <td className="px-3 py-1.5 text-[#77756f]">{r.old_value ?? ""}</td>
+                <td className="px-3 py-1.5 text-[#6b6963]">{r.old_value ?? ""}</td>
                 <td className="px-3 py-1.5">{r.new_value ?? ""}</td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-2.5 py-6 text-center text-[#77756f]">
-                  No audit entries.
+                <td colSpan={7}>
+                  <EmptyState bare title="No audit entries." hint="Changes made in the app will appear here." />
                 </td>
               </tr>
             )}

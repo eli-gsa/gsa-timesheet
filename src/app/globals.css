@@ -7,14 +7,14 @@
   --ink: #0b0b0b;
   --ink-2: #2c2b28;
   --muted: #52514e;
-  --faint: #77756f;
+  --faint: #6b6963;
   --line: #e7e6df;
   --line-strong: #d8d6ce;
   --surface: #ffffff;
   --canvas: #f9f9f7;
   --hover: #f4f3ef;
-  --brand: #2a78d6;
-  --brand-hover: #2269bd;
+  --brand: #2570c8;
+  --brand-hover: #1f62b4;
   --brand-tint: #e8f0fb;
   --shadow-sm: 0 1px 2px rgba(11, 11, 11, 0.05);
   --shadow-md: 0 4px 14px rgba(11, 11, 11, 0.08);
@@ -66,7 +66,9 @@ body {
 }
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+[role="dialog"]:focus-visible,
+main:focus-visible {
   outline: none;
 }
 
@@ -307,4 +309,93 @@ tr {
 tr.flash-row {
   background-color: #e8f0fb !important;
   transition: background-color 0.15s ease;
+}
+
+/* ---- feedback, motion, small screens, print ---- */
+
+/* Skip link for keyboard users: invisible until focused. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -48px;
+  z-index: 400;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(-12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.toast-in { animation: toast-in 0.18s ease-out; }
+.modal-in { animation: modal-in 0.16s ease-out; }
+.drawer-in { animation: drawer-in 0.18s ease-out; }
+.page-in { animation: page-in 0.2s ease-out; }
+.skeleton {
+  background: #ecebe5;
+  border-radius: 8px;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* People who ask their system for less motion get none (spinners just turn slower). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation: spin 2.4s linear infinite !important;
+  }
+}
+
+/* Printing Reports, Invoicing and the schedule: just the content. */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body { display: block !important; }
+  .no-print, nav, header, .skip-link, .btn, .seg, .joined, .toast-in, button[aria-label="Close"] {
+    display: none !important;
+  }
+  .h-full { height: auto !important; }
+  .print-main {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  table { page-break-inside: auto; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  a { color: inherit !important; text-decoration: none !important; }
+  @page { margin: 14mm; }
 }

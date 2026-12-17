@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/data";
 import { loadAssignData } from "@/lib/hoursData";
 import AssignHoursClient from "./AssignHoursClient";
 
+export const metadata = { title: "Assign Hours and Lead Bonuses" };
+
 export default async function AssignHoursPage() {
   await requireAdmin();
   const supabase = await createClient();

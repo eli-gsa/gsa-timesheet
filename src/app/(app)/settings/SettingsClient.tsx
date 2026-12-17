@@ -8,6 +8,8 @@ import { addLeadType, removeLeadType, updateHoursPerDay, updateDefaultViewWindow
 import { addAdminEmail, addAllowedDomain, removeAdminEmail, removeAllowedDomain } from "@/lib/actions/agents";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import HelpLink from "@/components/HelpLink";
+import { useConfirm, useToast } from "@/components/Toast";
+import { useUnsavedGuard } from "@/components/unsaved";
 
 export default function SettingsClient({
   leadTypes,
@@ -28,10 +30,12 @@ export default function SettingsClient({
   const [hours, setHours] = useState(String(hoursPerDay));
   const [start, setStart] = useState(defaultView.startSlot);
   const [end, setEnd] = useState(defaultView.endSlot);
-  const [saved, setSaved] = useState<"hours" | "view" | null>(null);
+  const toast = useToast();
+  const confirm = useConfirm();
   const [err, setErr] = useState<string | null>(null);
   const hoursNum = Number(hours);
   const hoursOk = hours.trim() !== "" && hoursNum > 0 && hoursNum <= 24;
+  useUnsavedGuard(hours !== String(hoursPerDay) || start !== defaultView.startSlot || end !== defaultView.endSlot);
   const [newDomain, setNewDomain] = useState("");
   const [newAdminEmail, setNewAdminEmail] = useState("");
 
@@ -47,7 +51,7 @@ export default function SettingsClient({
 
       <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Hours per working day</h3>
-        <p className="text-[12px] text-[#77756f] mb-2.5">Used for the day counts in My Summary and Project Summary.</p>
+        <p className="text-[12px] text-[#6b6963] mb-2.5">Used for the day counts in My Summary and Project Summary.</p>
         <div className="flex items-end gap-2 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
             Hours
@@ -59,7 +63,6 @@ export default function SettingsClient({
               value={hours}
               onChange={(e) => {
                 setHours(e.target.value);
-                setSaved(null);
               }}
               className="input ctl w-24"
             />
@@ -72,23 +75,23 @@ export default function SettingsClient({
                 try {
                   setErr(null);
                   await updateHoursPerDay(hoursNum);
-                  setSaved("hours");
+                  toast("Hours per working day saved");
                   refresh();
                 } catch (e) {
                   setErr(e instanceof Error ? e.message : "Couldn't save.");
+                  toast("Couldn't save", "error");
                 }
               })
             }
           >
             Save
           </button>
-          {saved === "hours" && <span className="text-[12px] text-[#77756f] pb-2">Saved</span>}
         </div>
       </div>
 
       <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Default timesheet view</h3>
-        <p className="text-[12px] text-[#77756f] mb-2.5">
+        <p className="text-[12px] text-[#6b6963] mb-2.5">
           The hours agents see in their timesheet. It applies to new agents and to agents who have not changed their own view window.
         </p>
         <div className="flex items-end gap-2 flex-wrap">
@@ -100,7 +103,6 @@ export default function SettingsClient({
                 const v = Number(e.target.value);
                 setStart(v);
                 if (end <= v) setEnd(Math.min(48, v + 1));
-                setSaved(null);
               }}
               className="input ctl w-28"
             >
@@ -117,7 +119,6 @@ export default function SettingsClient({
               value={end}
               onChange={(e) => {
                 setEnd(Number(e.target.value));
-                setSaved(null);
               }}
               className="input ctl w-28"
             >
@@ -138,17 +139,17 @@ export default function SettingsClient({
                 try {
                   setErr(null);
                   await updateDefaultViewWindow(start, end);
-                  setSaved("view");
+                  toast("Default timesheet view saved");
                   refresh();
                 } catch (e) {
                   setErr(e instanceof Error ? e.message : "Couldn't save.");
+                  toast("Couldn't save", "error");
                 }
               })
             }
           >
             Save
           </button>
-          {saved === "view" && <span className="text-[12px] text-[#77756f] pb-2">Saved</span>}
         </div>
         {err && <p className="mt-2 text-[12.5px] text-[#8a1f17]">{err}</p>}
       </div>
@@ -162,18 +163,19 @@ export default function SettingsClient({
               <button
                 className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
-                onClick={() =>
+                onClick={async () => {
+                  if (!(await confirm({ title: `Remove "${t.name}"?`, message: "It will no longer be offered when logging leads. Leads already logged keep it.", confirmLabel: "Remove", danger: true }))) return;
                   startTransition(async () => {
                     await removeLeadType(t.id, t.name);
                     refresh();
-                  })
-                }
+                  });
+                }}
               >
                 Remove
               </button>
             </div>
           ))}
-          {leadTypes.length === 0 && <p className="text-[12.5px] text-[#77756f]">No lead types yet.</p>}
+          {leadTypes.length === 0 && <p className="text-[12.5px] text-[#6b6963]">No lead types yet.</p>}
         </div>
         <div className="flex gap-2">
           <input
@@ -200,7 +202,7 @@ export default function SettingsClient({
 
       <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Allowed sign-in domains</h3>
-        <p className="text-[12px] text-[#77756f] mb-2.5">
+        <p className="text-[12px] text-[#6b6963] mb-2.5">
           Only Google accounts on these domains can sign in — enforced server-side, not just in the
           Google account picker.
         </p>
@@ -211,12 +213,13 @@ export default function SettingsClient({
               <button
                 className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
-                onClick={() =>
+                onClick={async () => {
+                  if (!(await confirm({ title: `Remove ${d}?`, message: "People with this email domain will no longer be able to sign in.", confirmLabel: "Remove", danger: true }))) return;
                   startTransition(async () => {
                     await removeAllowedDomain(d);
                     refresh();
-                  })
-                }
+                  });
+                }}
               >
                 Remove
               </button>
@@ -253,7 +256,7 @@ export default function SettingsClient({
 
       <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Pre-approved admins</h3>
-        <p className="text-[12px] text-[#77756f] mb-2.5">
+        <p className="text-[12px] text-[#6b6963] mb-2.5">
           Emails listed here become role=admin automatically the first time they sign in. You can
           also promote/demote anyone after the fact from the Agents page.
         </p>
@@ -264,18 +267,19 @@ export default function SettingsClient({
               <button
                 className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
-                onClick={() =>
+                onClick={async () => {
+                  if (!(await confirm({ title: `Remove ${e}?`, message: "This email will no longer become an admin when it first signs in. Existing admins stay admins.", confirmLabel: "Remove", danger: true }))) return;
                   startTransition(async () => {
                     await removeAdminEmail(e);
                     refresh();
-                  })
-                }
+                  });
+                }}
               >
                 Remove
               </button>
             </div>
           ))}
-          {adminEmails.length === 0 && <p className="text-[12.5px] text-[#77756f]">None listed.</p>}
+          {adminEmails.length === 0 && <p className="text-[12.5px] text-[#6b6963]">None listed.</p>}
         </div>
         <div className="flex gap-2">
           <input

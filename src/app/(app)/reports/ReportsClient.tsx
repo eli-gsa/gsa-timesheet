@@ -12,6 +12,7 @@ import { deliverFiles } from "@/lib/clientExport";
 import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
 import FormatPicker from "@/components/FormatPicker";
 import { resolveSelection, type GroupLite } from "@/lib/groups";
+import EmptyState from "@/components/EmptyState";
 import HelpLink from "@/components/HelpLink";
 import Modal, { ModalButton } from "@/components/Modal";
 
@@ -412,7 +413,7 @@ export default function ReportsClient({
           }
         >
           <FormatPicker value={format} onChange={setFormat} />
-          <p className="mt-3 text-[12px] text-[#77756f]">Several files download as one zip</p>
+          <p className="mt-3 text-[12px] text-[#6b6963]">Several files download as one zip</p>
         </Modal>
       )}
 
@@ -433,7 +434,7 @@ export default function ReportsClient({
           {computed.byProjData.length ? (
             <BarChartH data={computed.byProjData} fmt={fmtHours} />
           ) : (
-            <p className="text-[12.5px] text-[#77756f]">No data.</p>
+            <p className="text-[12.5px] text-[#6b6963]">No data.</p>
           )}
         </div>
         <div className="card p-4">
@@ -441,7 +442,7 @@ export default function ReportsClient({
           {computed.byPersonData.length ? (
             <BarChartH data={computed.byPersonData} fmt={fmtHours} />
           ) : (
-            <p className="text-[12.5px] text-[#77756f]">No data.</p>
+            <p className="text-[12.5px] text-[#6b6963]">No data.</p>
           )}
         </div>
       </div>
@@ -459,7 +460,7 @@ export default function ReportsClient({
                   {computed.projs.map((p) => (
                     <th
                       key={p.id}
-                      className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]"
+                      className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#6b6963] border-b border-[#d8d6ce]"
                     >
                       {p.name}
                     </th>
@@ -507,14 +508,14 @@ export default function ReportsClient({
             </table>
           </div>
         ) : (
-          <p className="text-[12.5px] text-[#77756f]">No entries in this range.</p>
+          <EmptyState bare title="No entries in this range." hint="Try a wider date range, or a different agent or campaign." />
         )}
       </div>
 
       <div className="card p-4 mb-5">
         <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
           <h3 className="text-[13.5px] font-semibold">
-            Hours by project over time <span className="font-normal text-[#77756f]">(by {computed.bucket})</span>
+            Hours by project over time <span className="font-normal text-[#6b6963]">(by {computed.bucket})</span>
           </h3>
           {computed.trendSeries.length > 0 && (
             <SearchMultiSelect
@@ -528,14 +529,14 @@ export default function ReportsClient({
           )}
         </div>
         {computed.trendSeries.length === 0 ? (
-          <p className="text-[12.5px] text-[#77756f]">No data.</p>
+          <p className="text-[12.5px] text-[#6b6963]">No data.</p>
         ) : chartSeries.length ? (
           <>
             <LineChartMulti series={chartSeries} labels={computed.bucketLabels} />
             <ChartLegend items={chartSeries.map((s) => ({ name: s.name, color: s.color }))} />
           </>
         ) : (
-          <p className="text-[12.5px] text-[#77756f]">No campaigns selected.</p>
+          <p className="text-[12.5px] text-[#6b6963]">No campaigns selected.</p>
         )}
       </div>
     </div>
@@ -587,14 +588,14 @@ function BreakdownTable({ heading, first, rows, total }: { heading: string; firs
                 <tr key={r.id} className="border-t border-[#e7e6df]">
                   <td className="px-3 py-1.5">{r.label}</td>
                   <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(r.value)}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-[#77756f]">
+                  <td className="px-3 py-1.5 text-right tabular-nums text-[#6b6963]">
                     {total ? `${((r.value / total) * 100).toFixed(1)}%` : "0%"}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={3} className="px-3 py-2 text-[#77756f]">
+                <td colSpan={3} className="px-3 py-2 text-[#6b6963]">
                   No data.
                 </td>
               </tr>
@@ -683,13 +684,13 @@ function StatModal({
                   detail.byDay.map((d) => (
                     <tr key={d.date} className="border-t border-[#e7e6df]">
                       <td className="px-3 py-1.5">{dayLabel(d.date)}</td>
-                      <td className="px-3 py-1.5 text-right tabular-nums text-[#77756f]">{d.agents}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums text-[#6b6963]">{d.agents}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(d.value)}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={3} className="px-3 py-2 text-[#77756f]">
+                    <td colSpan={3} className="px-3 py-2 text-[#6b6963]">
                       No data.
                     </td>
                   </tr>

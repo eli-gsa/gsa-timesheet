@@ -1,9 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GSA Timesheet",
+  title: { default: "GSA Timesheet", template: "%s · GSA Timesheet" },
   description: "Internal timesheet, leads and reporting tool.",
+  applicationName: "GSA Timesheet",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2570c8",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

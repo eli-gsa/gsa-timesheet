@@ -51,12 +51,12 @@ function BlockView({ b }: { b: Block }) {
       </p>
     );
   if (b.t === "h")
-    return <h4 className="mt-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{b.text}</h4>;
+    return <h4 className="mt-1 text-[12px] font-bold uppercase tracking-wide text-[#6b6963]">{b.text}</h4>;
   if (b.t === "list") {
     const Tag = b.ordered ? "ol" : "ul";
     return (
       <Tag
-        className={`space-y-1.5 pl-5 ${b.ordered ? "list-decimal marker:font-semibold marker:text-[#2a78d6]" : "list-disc"}`}
+        className={`space-y-1.5 pl-5 ${b.ordered ? "list-decimal marker:font-semibold marker:text-[#2570c8]" : "list-disc"}`}
       >
         {b.items.map((it, i) => (
           <li key={i}>
@@ -83,7 +83,7 @@ function BlockView({ b }: { b: Block }) {
                 <th
                   key={i}
                   style={{ width: `${((b.widths?.[i] ?? 1) / total) * 100}%` }}
-                  className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-[#77756f]"
+                  className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-[#6b6963]"
                 >
                   {h}
                 </th>
@@ -110,7 +110,7 @@ function BlockView({ b }: { b: Block }) {
     <div className="flex flex-col items-center gap-0 card p-4">
       {b.layers.map((l, i) => (
         <div key={i} className="flex w-full flex-col items-center">
-          {l.label && <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#77756f]">{l.label}</div>}
+          {l.label && <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#6b6963]">{l.label}</div>}
           <div className="flex w-full flex-wrap justify-center gap-3">
             {l.nodes.map((n, k) => (
               <div
@@ -123,8 +123,8 @@ function BlockView({ b }: { b: Block }) {
             ))}
           </div>
           {i < b.layers.length - 1 && (
-            <div className="my-1.5 flex flex-col items-center text-[11.5px] text-[#77756f]">
-              <span aria-hidden className="text-[16px] leading-none text-[#2a78d6]">
+            <div className="my-1.5 flex flex-col items-center text-[11.5px] text-[#6b6963]">
+              <span aria-hidden className="text-[16px] leading-none text-[#2570c8]">
                 ↓
               </span>
               <span>{b.links[i]}</span>
@@ -138,7 +138,7 @@ function BlockView({ b }: { b: Block }) {
 
 const CALLOUT_STYLE: Record<Callout["kind"], { box: string; label: string; name: string }> = {
   tip: { box: "border-[#b8dfc6] bg-[#eef8f1]", label: "text-[#1d7a45]", name: "Tip" },
-  note: { box: "border-[#b9d3f3] bg-[#eef4fc]", label: "text-[#2a78d6]", name: "Note" },
+  note: { box: "border-[#b9d3f3] bg-[#eef4fc]", label: "text-[#2570c8]", name: "Note" },
   warning: { box: "border-[#f0c9a0] bg-[#fdf3e7]", label: "text-[#b25e09]", name: "Warning" },
 };
 
@@ -252,7 +252,7 @@ function Chevron({ open }: { open: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className={`shrink-0 text-[#77756f] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 text-[#6b6963] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
     >
       <path d="m6 9 6 6 6-6" />
     </svg>
@@ -307,9 +307,9 @@ function ItemCard({
             <Rich text={item.summary} />
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px]">
-            <dt className="font-semibold text-[#77756f]">Who</dt>
+            <dt className="font-semibold text-[#6b6963]">Who</dt>
             <dd>{item.who}</dd>
-            <dt className="font-semibold text-[#77756f]">Where</dt>
+            <dt className="font-semibold text-[#6b6963]">Where</dt>
             <dd>{item.where}</dd>
           </dl>
           {(item.intro ?? []).map((p, i) => (
@@ -319,8 +319,8 @@ function ItemCard({
           ))}
           {item.steps.length > 0 && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">Steps</h4>
-              <ol className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-[#2a78d6]">
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#6b6963]">Steps</h4>
+              <ol className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-[#2570c8]">
                 {item.steps.map((s, i) => (
                   <li key={i}>
                     <Rich text={s} />
@@ -337,7 +337,7 @@ function ItemCard({
           ))}
           {item.see && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">What you should see</h4>
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#6b6963]">What you should see</h4>
               <p>
                 <Rich text={item.see} />
               </p>
@@ -345,7 +345,7 @@ function ItemCard({
           )}
           {item.mistakes && item.mistakes.length > 0 && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">Common mistakes</h4>
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#6b6963]">Common mistakes</h4>
               <ul className="list-disc space-y-1 pl-5">
                 {item.mistakes.map((m, i) => (
                   <li key={i}>
@@ -369,7 +369,7 @@ function ItemCard({
                   Edit this task
                 </button>
               )}
-              <button onClick={copyLink} className="text-[12.5px] text-[#2a78d6] hover:underline">
+              <button onClick={copyLink} className="text-[12.5px] text-[#2570c8] hover:underline">
                 {copied ? "Link copied" : "Copy link to this task"}
               </button>
             </div>
@@ -586,7 +586,7 @@ function GuideView({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77756f]"
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b6963]"
         >
           <circle cx="11" cy="11" r="6.5" />
           <path d="m20 20-4-4" />
@@ -624,7 +624,7 @@ function GuideView({
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-[13.5px] font-semibold text-[#0b0b0b]">{h.item.title}</span>
-                    <span className="ml-auto text-[11.5px] text-[#77756f]">{h.group ?? h.section.title}</span>
+                    <span className="ml-auto text-[11.5px] text-[#6b6963]">{h.group ?? h.section.title}</span>
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-[12.5px] text-[#52514e]">
                     {highlightRuns(h.snippet, h.matched).map((r, k) =>
@@ -671,7 +671,7 @@ function GuideView({
           className={SECTION_BTN}
         >
           <h3 className="text-[16px] font-semibold tracking-tight text-[#0b0b0b]">
-            Navigation Guide <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
+            Navigation Guide <span className="ml-1 text-[12.5px] font-normal text-[#6b6963]">{taskCount} tasks</span>
           </h3>
           <Chevron open={tasksOpen} />
         </button>
@@ -688,7 +688,7 @@ function GuideView({
             <div className="flex flex-col gap-5">
             {contents.map((s) => (
               <div key={s.id}>
-                <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{s.title}</h4>
+                <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#6b6963]">{s.title}</h4>
                 <div className="flex flex-col gap-2">
                   {sectionItems(s).map((it) => (
                     <a
@@ -701,9 +701,9 @@ function GuideView({
                       className="group flex flex-col gap-0.5 card px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
                     >
                       <span className="flex items-baseline gap-2">
-                        <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2a78d6]">{it.title}</span>
+                        <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2570c8]">{it.title}</span>
                       </span>
-                      <span className="text-[12px] text-[#77756f]">{it.where}</span>
+                      <span className="text-[12px] text-[#6b6963]">{it.where}</span>
                     </a>
                   ))}
                 </div>
@@ -778,18 +778,18 @@ function GuideView({
                       const people = contacts.filter((c) => c.contact_role === role);
                       return (
                         <div key={role} className="card p-4">
-                          <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#77756f]">
+                          <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#6b6963]">
                             {CONTACT_LABEL[role]}
                           </div>
                           <p className="mt-1 text-[13px] text-[#52514e]">{CONTACT_FOR[role]}</p>
                           {people.length === 0 ? (
-                            <p className="mt-2 text-[13px] text-[#77756f]">Not assigned yet. Ask an admin.</p>
+                            <p className="mt-2 text-[13px] text-[#6b6963]">Not assigned yet. Ask an admin.</p>
                           ) : (
                             people.map((p) => (
                               <p key={p.email} className="mt-2 text-[13.5px]">
                                 <span className="font-semibold text-[#0b0b0b]">{p.name}</span>
                                 <br />
-                                <a href={`mailto:${p.email}`} className="text-[#2a78d6] hover:underline">
+                                <a href={`mailto:${p.email}`} className="text-[#2570c8] hover:underline">
                                   {p.email}
                                 </a>
                               </p>
@@ -798,7 +798,7 @@ function GuideView({
                         </div>
                       );
                     })}
-                    <p className="text-[12.5px] text-[#77756f] sm:col-span-2">
+                    <p className="text-[12.5px] text-[#6b6963] sm:col-span-2">
                       Can&apos;t sign in at all? Double-check your details and try again; if it still fails, contact an admin.
                     </p>
                   </div>
@@ -808,7 +808,7 @@ function GuideView({
                   <ul className="flex flex-col gap-2 card p-4">
                     {guide.news.map((n, i) => (
                       <li key={i} className="flex gap-3 text-[13.5px]">
-                        <span className="w-[110px] shrink-0 text-[12.5px] text-[#77756f]">{fmtDate(n.date)}</span>
+                        <span className="w-[110px] shrink-0 text-[12.5px] text-[#6b6963]">{fmtDate(n.date)}</span>
                         <span className="flex-1">
                           {n.text}{" "}
                           {n.itemId && (
@@ -818,7 +818,7 @@ function GuideView({
                                 e.preventDefault();
                                 goTo(n.itemId!);
                               }}
-                              className="text-[#2a78d6] hover:underline"
+                              className="text-[#2570c8] hover:underline"
                             >
                               See it
                             </a>

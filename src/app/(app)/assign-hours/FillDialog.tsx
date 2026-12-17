@@ -36,9 +36,9 @@ export default function FillDialog({
   const chosen = clearing ? targets.filter((x) => hasValue(x.w, x.a)) : onlyEmpty ? targets.filter((x) => !hasValue(x.w, x.a)) : targets;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/30 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h4 className="font-semibold mb-0.5">Autofill</h4>
+    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/40 backdrop-blur-[2px] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="w-full max-w-sm bg-white border border-[#e7e6df] rounded-2xl p-5 shadow-[0_12px_32px_rgba(11,11,11,0.16)]" onClick={(e) => e.stopPropagation()}>
+        <h4 className="text-[16px] font-semibold tracking-tight mb-0.5">Autofill</h4>
         <p className="text-[12.5px] text-[#52514e] mb-3">{title}</p>
 
         <label className="block text-[12px] text-[#52514e] mb-2">
@@ -49,7 +49,7 @@ export default function FillDialog({
             inputMode="decimal"
             onChange={(e) => setText(e.target.value)}
             placeholder={kind === "hours" ? "e.g. 20" : "e.g. 5.00"}
-            className="mt-1 w-full rounded-md border border-[#d8d6ce] px-2 py-1.5 text-[13px] text-[#0b0b0b]"
+            className="input mt-1 w-full"
           />
         </label>
         <p className="text-[11.5px] text-[#77756f] mb-2">
@@ -67,13 +67,13 @@ export default function FillDialog({
         </p>
 
         <div className="flex items-center gap-2 justify-end">
-          <button onClick={onClose} className="btn btn-sm">
+          <button onClick={onClose} className="btn">
             Cancel
           </button>
           <button
             disabled={!valid || chosen.length === 0 || chosen.length > 5000}
             onClick={() => onApply(chosen, value)}
-            className="btn btn-primary btn-sm"
+            className="btn btn-primary"
           >
             Apply
           </button>

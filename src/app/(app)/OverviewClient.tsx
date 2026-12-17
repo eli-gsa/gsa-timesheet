@@ -49,7 +49,7 @@ export default function OverviewClient({
     <div>
       <div className="mb-4">
         <h2 className="page-title">Overview</h2>
-        <p className="text-[12.5px] text-[#77756f] mt-0.5">{monthLabel}</p>
+        <p className="page-sub">{monthLabel}</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6">
@@ -82,7 +82,7 @@ export default function OverviewClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div
-          className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 cursor-pointer hover:border-[#d8d6ce]"
+          className="card p-4 cursor-pointer hover:border-[#d8d6ce]"
           title="Click to zoom in"
           onClick={() => byProject.length && setModal("project-chart")}
         >
@@ -111,7 +111,7 @@ export default function OverviewClient({
         </div>
 
         <div
-          className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 cursor-pointer hover:border-[#d8d6ce]"
+          className="card p-4 cursor-pointer hover:border-[#d8d6ce]"
           title="Click to zoom in"
           onClick={() => setModal("daily-chart")}
         >
@@ -207,14 +207,14 @@ function StatTile({
 }) {
   return (
     <div
-      className={`bg-[#fcfcfb] border border-[#e7e6df] rounded-lg px-3.5 py-3 ${
+      className={`card px-3.5 py-3 ${
         onClick ? "cursor-pointer hover:border-[#d8d6ce]" : ""
       }`}
       title={title}
       onClick={onClick}
     >
-      <div className="text-[11.5px] text-[#77756f]">{label}</div>
-      <div className="text-[24px] font-semibold mt-0.5 tabular-nums">{value}</div>
+      <div className="eyebrow">{label}</div>
+      <div className="text-[24px] font-semibold mt-1 tabular-nums tracking-tight">{value}</div>
     </div>
   );
 }
@@ -249,25 +249,25 @@ function HoursBreakdownModal({
       maxWidth={480}
       footer={<ModalButton onClick={onClose}>Close</ModalButton>}
     >
-      <h4 className="text-[12.5px] font-semibold mb-1.5">Hours per caller</h4>
-      <div className="border border-[#e7e6df] rounded-lg overflow-hidden mb-4">
+      <h4 className="eyebrow mb-2">Hours per caller</h4>
+      <div className="card overflow-hidden mb-4">
         <table className="w-full text-[12.5px] border-collapse">
-          <thead className="bg-[#f3f2ee]">
+          <thead className="bg-[#f6f5f1]">
             <tr>
-              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Agent</th>
-              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Agent</th>
+              <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Hours</th>
             </tr>
           </thead>
           <tbody>
             {byAgent.length ? (
               byAgent.map((a) => (
                 <tr key={a.id} className="border-t border-[#e7e6df]">
-                  <td className="px-2.5 py-1">
+                  <td className="px-3 py-1.5">
                     <button className="text-[#2a78d6] hover:underline" onClick={() => gotoAgent(a.id)}>
                       {a.label}
                     </button>
                   </td>
-                  <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(a.value)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(a.value)}</td>
                 </tr>
               ))
             ) : (
@@ -278,37 +278,34 @@ function HoursBreakdownModal({
               </tr>
             )}
             {byAgent.length > 0 && (
-              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
-                <td className="px-2.5 py-1 font-semibold">Total</td>
-                <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
+              <tr className="border-t border-[#e7e6df] bg-[#f6f5f1]">
+                <td className="px-3 py-1.5 font-semibold">Total</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
 
-      <h4 className="text-[12.5px] font-semibold mb-1.5">Hours per project</h4>
-      <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
+      <h4 className="eyebrow mb-2">Hours per project</h4>
+      <div className="card overflow-hidden">
         <table className="w-full text-[12.5px] border-collapse">
-          <thead className="bg-[#f3f2ee]">
+          <thead className="bg-[#f6f5f1]">
             <tr>
-              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
-              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Project</th>
+              <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Hours</th>
             </tr>
           </thead>
           <tbody>
             {byProject.length ? (
               byProject.map((p) => (
                 <tr key={p.id} className="border-t border-[#e7e6df]">
-                  <td className="px-2.5 py-1">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
-                      <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
-                        {p.label}
-                      </button>
-                    </span>
+                  <td className="px-3 py-1.5">
+                    <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
+                      {p.label}
+                    </button>
                   </td>
-                  <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(p.value)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(p.value)}</td>
                 </tr>
               ))
             ) : (
@@ -319,9 +316,9 @@ function HoursBreakdownModal({
               </tr>
             )}
             {byProject.length > 0 && (
-              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
-                <td className="px-2.5 py-1 font-semibold">Total</td>
-                <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
+              <tr className="border-t border-[#e7e6df] bg-[#f6f5f1]">
+                <td className="px-3 py-1.5 font-semibold">Total</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
               </tr>
             )}
           </tbody>
@@ -351,7 +348,7 @@ function AgentListModal({
   }
   return (
     <Modal title={title} subtitle={subtitle} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto card p-1">
         {agents.length ? (
           agents.map((a) => (
             <ListRow key={a.id}>
@@ -390,16 +387,13 @@ function ProjectListModal({
   }
   return (
     <Modal title={title} subtitle={subtitle} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto card p-1">
         {projects.length ? (
           projects.map((p) => (
             <ListRow key={p.id}>
-              <span className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: p.color }} />
-                <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
-                  {p.name}
-                </button>
-              </span>
+              <button className="text-[#2a78d6] hover:underline" onClick={() => gotoProject(p.id)}>
+                {p.name}
+              </button>
             </ListRow>
           ))
         ) : (

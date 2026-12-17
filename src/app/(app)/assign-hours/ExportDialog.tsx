@@ -109,9 +109,9 @@ export default function ExportDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/30 flex items-start justify-center p-4 pt-16" onClick={onClose}>
-      <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <h4 className="font-semibold mb-3">{kind === "hours" ? "Export hours schedule" : "Export leads and lead bonuses"}</h4>
+    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/40 backdrop-blur-[2px] flex items-start justify-center p-4 pt-16" onClick={onClose}>
+      <div className="w-full max-w-lg bg-white border border-[#e7e6df] rounded-2xl p-5 shadow-[0_12px_32px_rgba(11,11,11,0.16)]" onClick={(e) => e.stopPropagation()}>
+        <h4 className="text-[16px] font-semibold tracking-tight mb-3">{kind === "hours" ? "Export hours schedule" : "Export leads and lead bonuses"}</h4>
 
         <div className="mb-3 flex flex-col gap-2">
           <FormatPicker value={format} onChange={setFormat} />
@@ -224,13 +224,13 @@ export default function ExportDialog({
           <span className="text-[12px] text-[#77756f] mr-auto">
             {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · several files download as one zip` : "Choose campaigns, agents and weeks"}
           </span>
-          <button onClick={onClose} className="btn btn-sm">
+          <button onClick={onClose} className="btn">
             Close
           </button>
           <button
             disabled={!ready || busy}
             onClick={download}
-            className="btn btn-primary btn-sm"
+            className="btn btn-primary"
           >
             {busy ? "Preparing…" : "Download"}
           </button>

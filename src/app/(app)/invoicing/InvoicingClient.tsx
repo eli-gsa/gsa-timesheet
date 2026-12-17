@@ -24,9 +24,6 @@ type AgentRow = { id: string; name: string };
 type ProjectCol = { id: string; name: string; color: string };
 
 const key = (a: string, p: string) => `${a}|${p}`;
-const btn =
-  "btn";
-
 // "" -> null (no rate); "12.5" -> 12.5; garbage -> undefined (invalid).
 function parseRate(s: string): number | null | undefined {
   const t = s.trim().replace(",", ".");
@@ -165,40 +162,43 @@ export default function InvoicingClient({
     }
   }
 
-  const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium whitespace-nowrap";
-  const nameTh = "text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium sticky left-0 bg-[#f3f2ee]";
-  const nameTd = "px-2.5 py-1 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e7e6df]";
+  const th = "text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold whitespace-nowrap";
+  const nameTh = "text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold sticky left-0 bg-[#f6f5f1]";
+  const nameTd = "px-3 py-1.5 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e7e6df]";
   const projHead = (p: ProjectCol) => (
-    <span className="inline-flex items-center gap-1.5 justify-end">
-      <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
-      {p.name}
-    </span>
+    <span className="inline-flex items-center justify-end">{p.name}</span>
   );
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
-        <div>
-          <h2 className="page-title">Invoicing</h2>
-          <p className="text-[12.5px] text-[#77756f]">
-            {monthLabelLong(month)} (UK time) · {fmtHours(grandHH * 0.5)}h · {currency} {formatNumber(r2(grandAmt))}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button className={btn} onClick={() => go({ month: addMonthsYm(month, -1) })}>
-            ←
-          </button>
-          <input
-            type="month"
-            className="input input-sm"
-            value={month}
-            onChange={(e) => e.target.value && go({ month: e.target.value })}
-          />
-          <button className={btn} onClick={() => go({ month: addMonthsYm(month, 1) })}>
-            →
-          </button>
+      <div className="mb-4">
+        <h2 className="page-title">Invoicing</h2>
+        <p className="page-sub mb-3">
+          {monthLabelLong(month)} (UK time) · {fmtHours(grandHH * 0.5)}h · {currency} {formatNumber(r2(grandAmt))}
+        </p>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="joined" role="group" aria-label="Month">
+            <button type="button" className="icon" aria-label="Previous month" onClick={() => go({ month: addMonthsYm(month, -1) })}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 3.5 5.5 8l4.5 4.5" />
+              </svg>
+            </button>
+            <span className="!px-2">
+              <input
+                type="month"
+                className="bg-transparent text-[13px] outline-none tabular-nums"
+                value={month}
+                onChange={(e) => e.target.value && go({ month: e.target.value })}
+              />
+            </span>
+            <button type="button" className="icon" aria-label="Next month" onClick={() => go({ month: addMonthsYm(month, 1) })}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" />
+              </svg>
+            </button>
+          </div>
           <select
-            className="input input-sm max-w-[200px]"
+            className="input ctl max-w-[200px]"
             value={currency}
             onChange={(e) => go({ currency: e.target.value })}
             aria-label="Currency"
@@ -214,10 +214,12 @@ export default function InvoicingClient({
             <input type="checkbox" checked={hideZero} onChange={(e) => setHideZero(e.target.checked)} />
             Hide all-zero rows/columns
           </label>
-          <FormatPicker value={format} onChange={setFormat} />
-          <button className={btn} onClick={doExport} disabled={exporting}>
-            {exporting ? "Preparing..." : "Export"}
-          </button>
+          <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+            <FormatPicker value={format} onChange={setFormat} />
+            <button className="btn ctl" onClick={doExport} disabled={exporting}>
+              {exporting ? "Preparing..." : "Export"}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -242,7 +244,7 @@ export default function InvoicingClient({
       {error && <p className="text-[12.5px] text-[#d03b3b] mb-3">{error}</p>}
 
       {shownAgents.length === 0 || shownProjects.length === 0 ? (
-        <p className="text-[13px] text-[#77756f] border border-[#e7e6df] rounded-lg p-6 text-center">
+        <p className="card p-8 text-center text-[13px] text-[#77756f]">
           {agents.length === 0 || projects.length === 0
             ? "No agents or projects yet."
             : "No hours logged in this month. Untick “Hide all-zero rows/columns” to see everyone."}
@@ -251,10 +253,10 @@ export default function InvoicingClient({
         <div className="flex flex-col gap-6">
           {/* 1. Monthly hours --------------------------------------------- */}
           <section>
-            <h3 className="text-[13.5px] font-semibold mb-1.5">Monthly hours</h3>
-            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
+            <h3 className="eyebrow mb-2">Monthly hours</h3>
+            <div className="card overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
-                <thead className="bg-[#f3f2ee]">
+                <thead className="bg-[#f6f5f1]">
                   <tr>
                     <th className={nameTh}>Agent</th>
                     {shownProjects.map((p) => (
@@ -274,25 +276,25 @@ export default function InvoicingClient({
                         return (
                           <td
                             key={p.id}
-                            className={`px-2.5 py-1 text-right tabular-nums ${v === 0 ? "bg-[#f3f2ee] text-[#d8d6ce]" : ""}`}
+                            className={`px-2.5 py-1 text-right tabular-nums ${v === 0 ? "bg-[#f6f5f1] text-[#d8d6ce]" : ""}`}
                           >
                             {fmtHours(v * 0.5)}
                           </td>
                         );
                       })}
-                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
+                      <td className="px-3 py-1.5 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
                         {fmtHours(shownProjects.reduce((s, p) => s + hh(a.id, p.id), 0) * 0.5)}
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f3f2ee] font-semibold">
-                    <td className={`${nameTd} bg-[#f3f2ee]`}>Total</td>
+                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f6f5f1] font-semibold">
+                    <td className={`${nameTd} bg-[#f6f5f1]`}>Total</td>
                     {shownProjects.map((p) => (
                       <td key={p.id} className="px-2.5 py-1 text-right tabular-nums">
                         {fmtHours(shownAgents.reduce((s, a) => s + hh(a.id, p.id), 0) * 0.5)}
                       </td>
                     ))}
-                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e7e6df]">
+                    <td className="px-3 py-1.5 text-right tabular-nums border-l border-[#e7e6df]">
                       {fmtHours(grandHH * 0.5)}
                     </td>
                   </tr>
@@ -304,16 +306,16 @@ export default function InvoicingClient({
           {/* 2. Hourly rates ---------------------------------------------- */}
           <section>
             <div className="flex items-baseline justify-between gap-2 flex-wrap mb-1.5">
-              <h3 className="text-[13.5px] font-semibold">Hourly rates ({currency})</h3>
+              <h3 className="eyebrow">Hourly rates ({currency})</h3>
               <p className="text-[11.5px] text-[#77756f]">
                 Only you can see these. A rate carries forward to later months until you change it;{" "}
                 <em>italic</em> = carried forward. Type a number in a project’s “fill” box and press Enter to
                 apply it to every agent in that column.
               </p>
             </div>
-            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
+            <div className="card overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
-                <thead className="bg-[#f3f2ee]">
+                <thead className="bg-[#f6f5f1]">
                   <tr>
                     <th className={nameTh}>Agent</th>
                     {shownProjects.map((p) => (
@@ -347,7 +349,7 @@ export default function InvoicingClient({
                         const invalid = k in draft && parseRate(draft[k]) === undefined;
                         const inherited = !(k in draft) && !!cell?.inherited && cell.rate !== null;
                         return (
-                          <td key={p.id} className={`px-1.5 py-1 text-right ${hh(a.id, p.id) === 0 ? "bg-[#f3f2ee]" : ""}`}>
+                          <td key={p.id} className={`px-1.5 py-1 text-right ${hh(a.id, p.id) === 0 ? "bg-[#f6f5f1]" : ""}`}>
                             <input
                               type="text"
                               inputMode="decimal"
@@ -371,12 +373,12 @@ export default function InvoicingClient({
 
           {/* 3. Amount due ------------------------------------------------ */}
           <section>
-            <h3 className="text-[13.5px] font-semibold mb-1.5">
+            <h3 className="eyebrow mb-2">
               Amount due ({currency}) <span className="font-normal text-[#77756f]">= hours × rate</span>
             </h3>
-            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
+            <div className="card overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
-                <thead className="bg-[#f3f2ee]">
+                <thead className="bg-[#f6f5f1]">
                   <tr>
                     <th className={nameTh}>Agent</th>
                     {shownProjects.map((p) => (
@@ -403,7 +405,7 @@ export default function InvoicingClient({
                               noRate
                                 ? "text-[#b87400]"
                                 : v === 0
-                                ? "bg-[#f3f2ee] text-[#d8d6ce]"
+                                ? "bg-[#f6f5f1] text-[#d8d6ce]"
                                 : ""
                             }`}
                           >
@@ -411,10 +413,10 @@ export default function InvoicingClient({
                           </td>
                         );
                       })}
-                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
+                      <td className="px-3 py-1.5 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
                         {formatNumber(r2(rowAmt(a.id)))}
                       </td>
-                      <td className="px-2.5 py-1 text-right whitespace-nowrap">
+                      <td className="px-3 py-1.5 text-right whitespace-nowrap">
                         {invoiced[a.id] && <span className="text-[11px] text-[#77756f] mr-1.5">{invoiced[a.id]}</span>}
                         <button
                           className="btn btn-sm"
@@ -427,14 +429,14 @@ export default function InvoicingClient({
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f3f2ee] font-semibold">
-                    <td className={`${nameTd} bg-[#f3f2ee]`}>Total</td>
+                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f6f5f1] font-semibold">
+                    <td className={`${nameTd} bg-[#f6f5f1]`}>Total</td>
                     {shownProjects.map((p) => (
                       <td key={p.id} className="px-2.5 py-1 text-right tabular-nums">
                         {formatNumber(r2(colAmt(p.id)))}
                       </td>
                     ))}
-                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e7e6df]">
+                    <td className="px-3 py-1.5 text-right tabular-nums border-l border-[#e7e6df]">
                       {formatNumber(r2(grandAmt))}
                     </td>
                     <td />

@@ -38,9 +38,9 @@ export default function SettingsClient({
 
   return (
     <div className="max-w-2xl flex flex-col gap-5">
-      <h2 className="page-title">Settings</h2>
+      <h2 className="page-title -mb-1">Settings</h2>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+      <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-2.5">Standard work day</h3>
         <div className="flex items-end gap-2 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
@@ -83,14 +83,14 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+      <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-2.5">Configure Lead Types</h3>
         <div className="flex flex-col gap-1 mb-3">
           {leadTypes.map((t) => (
             <div key={t.id} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{t.name}</span>
               <button
-                className="text-[#d03b3b] text-[12px]"
+                className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
                 onClick={() =>
                   startTransition(async () => {
@@ -107,7 +107,7 @@ export default function SettingsClient({
         </div>
         <div className="flex gap-2">
           <input
-            className="input input-sm flex-1"
+            className="input flex-1"
             placeholder="New lead type"
             value={newType}
             onChange={(e) => setNewType(e.target.value)}
@@ -128,7 +128,7 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+      <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Allowed sign-in domains</h3>
         <p className="text-[12px] text-[#77756f] mb-2.5">
           Only Google accounts on these domains can sign in — enforced server-side, not just in the
@@ -139,7 +139,7 @@ export default function SettingsClient({
             <div key={d} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{d}</span>
               <button
-                className="text-[#d03b3b] text-[12px]"
+                className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
                 onClick={() =>
                   startTransition(async () => {
@@ -160,7 +160,7 @@ export default function SettingsClient({
         </div>
         <div className="flex gap-2">
           <input
-            className="input input-sm flex-1"
+            className="input flex-1"
             placeholder="yourcompany.com"
             value={newDomain}
             onChange={(e) => setNewDomain(e.target.value)}
@@ -181,7 +181,7 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+      <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Pre-approved admins</h3>
         <p className="text-[12px] text-[#77756f] mb-2.5">
           Emails listed here become role=admin automatically the first time they sign in. You can
@@ -192,7 +192,7 @@ export default function SettingsClient({
             <div key={e} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{e}</span>
               <button
-                className="text-[#d03b3b] text-[12px]"
+                className="btn btn-ghost btn-sm !text-[#b3261e]"
                 disabled={isPending}
                 onClick={() =>
                   startTransition(async () => {
@@ -209,7 +209,7 @@ export default function SettingsClient({
         </div>
         <div className="flex gap-2">
           <input
-            className="input input-sm flex-1"
+            className="input flex-1"
             placeholder="person@yourcompany.com"
             value={newAdminEmail}
             onChange={(e) => setNewAdminEmail(e.target.value)}

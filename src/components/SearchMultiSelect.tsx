@@ -70,7 +70,7 @@ export default function SearchMultiSelect({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="input w-full flex items-center justify-between gap-2 text-left"
+        className="input ctl w-full flex items-center justify-between gap-2 text-left"
       >
         <span className={`truncate ${selected.length === 0 ? "text-[#77756f]" : ""}`}>{summary}</span>
         <span className="text-[10px] text-[#77756f]">▾</span>

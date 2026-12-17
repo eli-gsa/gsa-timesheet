@@ -15,7 +15,7 @@ export default function FormatPicker({
   return (
     <div className="flex items-center gap-2 text-[12px] text-[#52514e]">
       {label && <span>{label}</span>}
-      <div className="seg" role="radiogroup" aria-label={label}>
+      <div className="seg ctl" role="radiogroup" aria-label={label}>
         {FORMAT_LABELS.map((f) => (
           <button
             key={f.key}

@@ -58,7 +58,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
   }
 
   return (
-    <section className="mb-5 rounded-lg border border-[#e7e6df] bg-white">
+    <section className="mb-5 card">
       <header className="flex items-center gap-2 px-3.5 py-2.5">
         <button onClick={() => setOpen(!open)} className="text-[12px] w-4 text-[#52514e]" aria-label="Toggle">
           {open ? "▾" : "▸"}
@@ -81,7 +81,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
           {err && <div className="rounded-md border border-[#e5b3ad] bg-[#fbeceb] px-3 py-2 text-[13px] text-[#8a1f17]">{err}</div>}
 
           {editing !== null && (
-            <div className="border border-[#e7e6df] rounded-lg p-3 bg-[#f3f2ee] flex flex-col gap-2.5">
+            <div className="card p-3 flex flex-col gap-2.5">
               <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
                 Group name
                 <input

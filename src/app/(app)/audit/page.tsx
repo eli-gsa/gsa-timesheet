@@ -81,6 +81,7 @@ export default async function AuditPage({
 
   return (
     <div>
+      <h2 className="page-title mb-3">Audit log</h2>
       <AuditTabs active="changes" unreviewed={unreviewed ?? 0} />
       <AuditClient
       rows={(rows as AuditLogRow[]) ?? []}

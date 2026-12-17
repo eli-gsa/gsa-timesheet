@@ -169,23 +169,10 @@ export default function AssignHoursClient({
 
   return (
     <div className="max-w-[1400px]">
-      <div className="flex items-center gap-3 flex-wrap mb-3">
-        <h2 className="page-title mr-auto">Assign Hours and Lead Bonuses</h2>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search campaigns…"
-          className="input w-56"
-        />
-        <label className="flex items-center gap-1.5 text-[12.5px] text-[#52514e]">
-          <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-          Show inactive campaigns
-        </label>
-        <span className="text-[12px] text-[#77756f] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
-      </div>
+      <h2 className="page-title mb-3">Assign Hours and Lead Bonuses</h2>
 
-      <div className="flex items-center gap-3 flex-wrap mb-3">
-        <div className="seg" role="tablist">
+      <div className="flex items-center gap-2.5 flex-wrap mb-2">
+        <div className="seg ctl" role="tablist">
           {VIEWS.map((v) => (
             <button
               key={v.key}
@@ -198,21 +185,29 @@ export default function AssignHoursClient({
             </button>
           ))}
         </div>
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search campaigns…"
+          className="input ctl w-56"
+        />
+        <label className="flex items-center gap-1.5 text-[12.5px] text-[#52514e]">
+          <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
+          Show inactive campaigns
+        </label>
         {view !== "restrictions" && (
-          <button
-            onClick={() => setExportOpen(true)}
-            className="btn btn-sm"
-          >
+          <button onClick={() => setExportOpen(true)} className="btn btn-ghost ctl">
             Export…
           </button>
         )}
-        <span className="text-[12px] text-[#77756f]">
-          {view === "hours" && "Hours assigned per agent per week."}
-          {view === "bonus" && "Bonus paid per lead, per agent per week. 0 or blank = no bonus."}
-          {view === "leads" && "Leads counted automatically from agents' timesheets (by lead date). Read-only."}
-          {view === "restrictions" && "Blocked = the agent can't log more hours in a week than assigned (prefilling later weeks within their hours is fine). Default: allowed."}
-        </span>
+        <span className="ml-auto text-[12px] text-[#77756f] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
       </div>
+      <p className="page-sub mb-4">
+        {view === "hours" && "Hours assigned per agent per week."}
+        {view === "bonus" && "Bonus paid per lead, per agent per week. 0 or blank = no bonus."}
+        {view === "leads" && "Leads counted automatically from agents' timesheets (by lead date). Read-only."}
+        {view === "restrictions" && "Blocked = the agent can't log more hours in a week than assigned (prefilling later weeks within their hours is fine). Default: allowed."}
+      </p>
 
       {view === "hours" && (
       <div className="flex items-center gap-1.5 flex-wrap mb-4 text-[12.5px]">
@@ -250,7 +245,7 @@ export default function AssignHoursClient({
         </div>
       )}
 
-      {visible.length === 0 && <p className="text-sm text-[#77756f]">No campaigns match.</p>}
+      {visible.length === 0 && <div className="card p-8 text-center text-[13px] text-[#77756f]">No campaigns match.</div>}
       <div className="flex flex-col gap-4">
         {visible.map((p) => (
           <CampaignTable
@@ -466,12 +461,11 @@ function CampaignTable({
         : String(grandLeads);
 
   return (
-    <section className="rounded-lg border border-[#e7e6df] bg-white">
-      <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e7e6df] flex-wrap">
+    <section className="card">
+      <header className="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#e7e6df] bg-[#f6f5f1] rounded-t-[0.7rem] flex-wrap">
         <button onClick={() => setOpen(!isOpen)} className="text-[12px] w-4 text-[#52514e]" aria-label="Toggle">
           {isOpen ? "▾" : "▸"}
         </button>
-        <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: project.color }} />
         <h3 className="text-[14px] font-semibold mr-auto">
           {project.name}
           {!project.active && <span className="ml-2 text-[11px] text-[#77756f] font-normal">inactive</span>}
@@ -552,13 +546,13 @@ function CampaignTable({
               <table className="text-[13px] border-separate border-spacing-0 min-w-full">
                 <thead>
                   <tr>
-                    <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
+                    <th className="text-left text-[11px] uppercase tracking-wide text-[#52514e] font-semibold px-2 py-2 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
                     {weeks.map((w) => (
-                      <th key={w.id} className="px-1 py-1.5 border-b border-[#e7e6df] min-w-[120px]">
+                      <th key={w.id} className="px-1 py-2 border-b border-[#e7e6df] min-w-[120px]">
                         <div className="flex items-center gap-0.5">
                           <button
                             onClick={() => setEditWeek(w)}
-                            className="flex-1 rounded px-1 py-0.5 text-[12px] font-semibold hover:bg-[#f3f2ee]"
+                            className="flex-1 rounded px-1 py-0.5 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold hover:bg-[#efeee9]"
                             title="Edit dates"
                           >
                             {fmtRange(w.start_date, w.end_date)}
@@ -582,7 +576,7 @@ function CampaignTable({
                         </div>
                       </th>
                     ))}
-                    <th className="px-2 py-1.5 border-b border-[#e7e6df] min-w-[70px] text-right">Total</th>
+                    <th className="px-2 py-2 border-b border-[#e7e6df] min-w-[70px] text-right text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -825,9 +819,9 @@ function RestrictionsBody({
       <table className="text-[13px] border-separate border-spacing-0 min-w-full">
         <thead>
           <tr>
-            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
-            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[220px]">Logging over schedule</th>
-            <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[190px]">
+            <th className="text-left text-[11px] uppercase tracking-wide text-[#52514e] font-semibold px-2 py-2 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
+            <th className="text-left text-[11px] uppercase tracking-wide text-[#52514e] font-semibold px-2 py-2 border-b border-[#e7e6df] min-w-[220px]">Logging over schedule</th>
+            <th className="text-right text-[11px] uppercase tracking-wide text-[#52514e] font-semibold px-2 py-2 border-b border-[#e7e6df] min-w-[190px]">
               {wk ? `${current ? "This week" : "Next week"} · ${fmtRange(wk.start_date, wk.end_date)}` : "This week"}
             </th>
           </tr>
@@ -847,16 +841,18 @@ function RestrictionsBody({
                   )}
                 </td>
                 <td className="px-2 py-1.5 border-b border-[#f0efe9]">
-                  <div className="inline-flex rounded-md border border-[#d8d6ce] bg-white p-0.5 text-[12px]">
+                  <div className="seg seg-sm">
                     <button
                       onClick={() => blocked && set([r.id], false)}
-                      className={`rounded px-2.5 py-0.5 ${!blocked ? "bg-[#e6f4ea] text-[#1e6b34] font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+                      className={!blocked ? "on !text-[#1e6b34]" : ""}
+                      aria-pressed={!blocked}
                     >
                       Allowed
                     </button>
                     <button
                       onClick={() => !blocked && set([r.id], true)}
-                      className={`rounded px-2.5 py-0.5 ${blocked ? "bg-[#fbeceb] text-[#8a1f17] font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+                      className={blocked ? "on !text-[#8a1f17]" : ""}
+                      aria-pressed={blocked}
                     >
                       Blocked
                     </button>

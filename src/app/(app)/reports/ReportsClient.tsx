@@ -264,18 +264,18 @@ export default function ReportsClient({
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-4 flex-wrap gap-2">
+      <div className="mb-4">
         <h2 className="page-title">Reports</h2>
-        <span className="text-[12px] text-[#77756f]">Dates and times are UK time</span>
+        <p className="page-sub">Dates and times are UK time</p>
       </div>
 
-      <div className="flex items-end gap-2.5 flex-wrap bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-3 mb-4">
+      <div className="flex items-end gap-2.5 flex-wrap card p-3 mb-4">
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           From
           <input
             type="date"
             defaultValue={from}
-            className="input input-sm"
+            className="input ctl"
             onChange={(e) => setParam("from", e.target.value)}
           />
         </label>
@@ -284,7 +284,7 @@ export default function ReportsClient({
           <input
             type="date"
             defaultValue={to}
-            className="input input-sm"
+            className="input ctl"
             onChange={(e) => setParam("to", e.target.value)}
           />
         </label>
@@ -292,7 +292,7 @@ export default function ReportsClient({
           Person
           <select
             defaultValue={agentFilter}
-            className="input input-sm"
+            className="input ctl"
             onChange={(e) => setParam("agent", e.target.value)}
           >
             <option value="all">All agents</option>
@@ -317,7 +317,7 @@ export default function ReportsClient({
             {dirty && (
               <button
                 onClick={applySelection}
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary ctl"
               >
                 Apply
               </button>
@@ -326,7 +326,7 @@ export default function ReportsClient({
         </div>
         <div className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           View
-          <div className="seg">
+          <div className="seg ctl">
             {(["segmented", "combined"] as const).map((v) => (
               <button
                 key={v}
@@ -341,7 +341,7 @@ export default function ReportsClient({
         <div className="ml-auto flex items-center gap-2">
           <FormatPicker value={format} onChange={setFormat} />
           <button
-            className="btn"
+            className="btn ctl"
             onClick={doExport}
             disabled={exporting}
           >
@@ -358,7 +358,7 @@ export default function ReportsClient({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-        <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+        <div className="card p-4">
           <h3 className="text-[13.5px] font-semibold mb-3">Hours by project</h3>
           {computed.byProjData.length ? (
             <BarChartH data={computed.byProjData} fmt={fmtHours} />
@@ -366,7 +366,7 @@ export default function ReportsClient({
             <p className="text-[12.5px] text-[#77756f]">No data.</p>
           )}
         </div>
-        <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
+        <div className="card p-4">
           <h3 className="text-[13.5px] font-semibold mb-3">Per-person hours (utilization)</h3>
           {computed.byPersonData.length ? (
             <BarChartH data={computed.byPersonData} fmt={fmtHours} />
@@ -376,14 +376,14 @@ export default function ReportsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-5">
+      <div className="card p-4 mb-5">
         <h3 className="text-[13.5px] font-semibold mb-3">Hours by person × project</h3>
         {computed.persons.length && computed.projs.length ? (
-          <div className="overflow-x-auto border border-[#e7e6df] rounded-lg">
+          <div className="overflow-x-auto card">
             <table className="w-full text-[12.5px] border-collapse">
-              <thead className="bg-[#f3f2ee]">
+              <thead className="bg-[#f6f5f1]">
                 <tr>
-                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
+                  <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold border-b border-[#e7e6df]">
                     Agent
                   </th>
                   {computed.projs.map((p) => (
@@ -394,7 +394,7 @@ export default function ReportsClient({
                       {p.name}
                     </th>
                   ))}
-                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
+                  <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold border-b border-[#e7e6df]">
                     Total
                   </th>
                 </tr>
@@ -418,7 +418,7 @@ export default function ReportsClient({
                     </tr>
                   );
                 })}
-                <tr className="bg-[#f3f2ee]">
+                <tr className="bg-[#f6f5f1]">
                   <td className="px-2.5 py-1.5 font-semibold">Total</td>
                   {computed.projs.map((p) => {
                     let colTotal = 0;
@@ -441,7 +441,7 @@ export default function ReportsClient({
         )}
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-5">
+      <div className="card p-4 mb-5">
         <h3 className="text-[13.5px] font-semibold mb-3">
           Hours by project over time <span className="font-normal text-[#77756f]">(by {computed.bucket})</span>
         </h3>
@@ -455,10 +455,10 @@ export default function ReportsClient({
         )}
       </div>
 
-      <h3 className="text-[14.5px] font-semibold mb-2.5 mt-5">Automatic monthly breakdown</h3>
+      <h3 className="eyebrow mb-2 mt-6">Automatic monthly breakdown</h3>
       {computed.monthly.length ? (
         computed.monthly.map((m) => (
-          <div key={m.month} className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-2.5">
+          <div key={m.month} className="card p-4 mb-2.5">
             <div className="flex justify-between items-baseline">
               <h4 className="text-[13.5px] font-semibold">{monthLabel(m.month)}</h4>
               <span className="tabular-nums font-semibold text-[13px]">{fmtHours(m.total)} h</span>
@@ -475,9 +475,9 @@ export default function ReportsClient({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg px-3.5 py-3">
-      <div className="text-[11.5px] text-[#77756f]">{label}</div>
-      <div className="text-[22px] font-semibold mt-0.5 tabular-nums">{value}</div>
+    <div className="card px-3.5 py-3">
+      <div className="eyebrow">{label}</div>
+      <div className="text-[22px] font-semibold mt-1 tabular-nums tracking-tight">{value}</div>
     </div>
   );
 }

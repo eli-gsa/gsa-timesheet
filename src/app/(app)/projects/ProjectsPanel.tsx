@@ -72,7 +72,7 @@ export default function ProjectsPanel({
       <div className="flex items-baseline justify-between mb-4">
         <div>
           <h2 className="page-title">Projects</h2>
-          <p className="text-[12.5px] text-[#77756f] mt-0.5">{projects.length} projects</p>
+          <p className="page-sub">{projects.length} projects</p>
         </div>
         <button
           className="btn btn-primary"
@@ -88,7 +88,7 @@ export default function ProjectsPanel({
       {groups}
 
       {showAdd && (
-        <div className="border border-[#e7e6df] rounded-lg p-3.5 mb-4 bg-[#f3f2ee] flex items-end gap-2.5 flex-wrap">
+        <div className="card p-3.5 mb-4 flex items-end gap-2.5 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
             Name
             <input
@@ -120,11 +120,11 @@ export default function ProjectsPanel({
         <input
           type="text"
           placeholder="Search projects…"
-          className="input min-w-[200px]"
+          className="input ctl min-w-[220px]"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="seg" role="group" aria-label="Status">
+        <div className="seg ctl" role="group" aria-label="Status">
           <button className={statusFilter === "active" ? "on" : ""} aria-pressed={statusFilter === "active"} onClick={() => setStatusFilter("active")}>
             Active
           </button>
@@ -134,15 +134,15 @@ export default function ProjectsPanel({
         </div>
       </div>
 
-      <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
+      <div className="card overflow-hidden">
         <table className="w-full text-[12.5px] border-collapse">
           <thead>
-            <tr className="border-b border-[#d8d6ce] bg-[#f3f2ee]">
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Project</th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">
+            <tr className="border-b border-[#e7e6df] bg-[#f6f5f1]">
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Project</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">
                 Assigned agents
               </th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Actions</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -162,7 +162,6 @@ export default function ProjectsPanel({
                   >
                     <td className="px-3 py-2">
                       <span className="inline-flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: p.color }} />
                         {p.name}
                         {!p.active && (
                           <span className="rounded-full bg-[#ececE6] text-[#77756f] text-[11px] px-2 py-0.5">
@@ -197,7 +196,7 @@ export default function ProjectsPanel({
                         {p.active ? "Archive" : "Restore"}
                       </button>
                       <button
-                        className="btn btn-sm text-[#d03b3b]"
+                        className="btn btn-sm btn-danger"
                         onClick={() => setDeleteTarget(p)}
                       >
                         Delete
@@ -317,7 +316,7 @@ function ProjectEditForm({
         </button>
       </div>
       <div>
-        <h4 className="text-[12.5px] font-semibold mb-1.5">Assigned agents</h4>
+        <h4 className="eyebrow mb-2">Assigned agents</h4>
         <AgentPicker
           agents={agents}
           assignedIds={assignedIds}
@@ -364,7 +363,7 @@ function AssignedAgentsModal({
 
   return (
     <Modal title={`Assigned to ${project.name}`} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto card p-1">
         {assigned.length ? (
           assigned.map((a) => (
             <ListRow key={a.id}>

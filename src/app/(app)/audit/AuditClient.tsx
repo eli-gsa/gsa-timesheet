@@ -69,19 +69,16 @@ export default function AuditClient({
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-4 flex-wrap gap-2">
-        <h2 className="page-title">Audit log</h2>
-        <span className="text-[12px] text-[#77756f]">
-          Page {page + 1} of {pageCount} · {total} total
-        </span>
-      </div>
+      <p className="page-sub mb-3">
+        Page {page + 1} of {pageCount} · {total} total
+      </p>
 
-      <div className="flex items-end gap-2.5 flex-wrap bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-3 mb-4">
+      <div className="flex items-end gap-2.5 flex-wrap card p-3 mb-4">
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           Agent
           <select
             defaultValue={agentFilter}
-            className="input input-sm"
+            className="input ctl"
             onChange={(e) => setParam("agent", e.target.value)}
           >
             <option value="all">All agents</option>
@@ -96,7 +93,7 @@ export default function AuditClient({
           Project
           <select
             defaultValue={projectFilter}
-            className="input input-sm"
+            className="input ctl"
             onChange={(e) => setParam("project", e.target.value)}
           >
             <option value="all">All projects</option>
@@ -109,28 +106,28 @@ export default function AuditClient({
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e] ml-auto">
           Export from
-          <input type="date" value={expFrom} onChange={(e) => setExpFrom(e.target.value)} className="input input-sm" />
+          <input type="date" value={expFrom} onChange={(e) => setExpFrom(e.target.value)} className="input ctl" />
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           to
-          <input type="date" value={expTo} onChange={(e) => setExpTo(e.target.value)} className="input input-sm" />
+          <input type="date" value={expTo} onChange={(e) => setExpTo(e.target.value)} className="input ctl" />
         </label>
         <button
           onClick={exportXlsx}
           disabled={exporting}
-          className="btn"
+          className="btn ctl"
         >
           {exporting ? "Preparing…" : "Export Excel"}
         </button>
       </div>
       {expError && <p className="-mt-2 mb-3 text-[12.5px] text-[#8a1f17]">{expError}</p>}
 
-      <div className="border border-[#e7e6df] rounded-lg overflow-auto max-h-[65vh]">
+      <div className="card overflow-auto max-h-[65vh]">
         <table className="w-full text-[12.5px] border-collapse">
-          <thead className="sticky top-0 bg-[#f3f2ee]">
+          <thead className="sticky top-0 bg-[#f6f5f1]">
             <tr>
               {["When", "Actor", "Agent", "Project", "Field", "Old value", "New value"].map((h) => (
-                <th key={h} className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
+                <th key={h} className="text-left px-3 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
                   {h}
                 </th>
               ))}
@@ -138,14 +135,14 @@ export default function AuditClient({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-[#e7e6df] hover:bg-[#f3f2ee]">
-                <td className="px-2.5 py-1.5 whitespace-nowrap">{new Date(r.ts).toLocaleString()}</td>
-                <td className="px-2.5 py-1.5">{r.actor_id ? agentById.get(r.actor_id)?.name ?? r.actor_id : "—"}</td>
-                <td className="px-2.5 py-1.5">{r.agent_id ? agentById.get(r.agent_id)?.name ?? r.agent_id : "—"}</td>
-                <td className="px-2.5 py-1.5">{r.project_id ? projectById.get(r.project_id)?.name ?? r.project_id : "—"}</td>
-                <td className="px-2.5 py-1.5">{r.field}</td>
-                <td className="px-2.5 py-1.5 text-[#77756f]">{r.old_value ?? ""}</td>
-                <td className="px-2.5 py-1.5">{r.new_value ?? ""}</td>
+              <tr key={r.id} className="border-b border-[#e7e6df] hover:bg-[#f6f5f1]">
+                <td className="px-3 py-1.5 whitespace-nowrap">{new Date(r.ts).toLocaleString()}</td>
+                <td className="px-3 py-1.5">{r.actor_id ? agentById.get(r.actor_id)?.name ?? r.actor_id : "—"}</td>
+                <td className="px-3 py-1.5">{r.agent_id ? agentById.get(r.agent_id)?.name ?? r.agent_id : "—"}</td>
+                <td className="px-3 py-1.5">{r.project_id ? projectById.get(r.project_id)?.name ?? r.project_id : "—"}</td>
+                <td className="px-3 py-1.5">{r.field}</td>
+                <td className="px-3 py-1.5 text-[#77756f]">{r.old_value ?? ""}</td>
+                <td className="px-3 py-1.5">{r.new_value ?? ""}</td>
               </tr>
             ))}
             {rows.length === 0 && (
@@ -159,19 +156,11 @@ export default function AuditClient({
         </table>
       </div>
 
-      <div className="flex items-center gap-2 mt-3">
-        <button
-          className="btn btn-sm"
-          disabled={page <= 0}
-          onClick={() => goPage(page - 1)}
-        >
+      <div className="joined mt-3" role="group" aria-label="Pages">
+        <button type="button" disabled={page <= 0} onClick={() => goPage(page - 1)}>
           ← Prev
         </button>
-        <button
-          className="btn btn-sm"
-          disabled={page >= pageCount - 1}
-          onClick={() => goPage(page + 1)}
-        >
+        <button type="button" disabled={page >= pageCount - 1} onClick={() => goPage(page + 1)}>
           Next →
         </button>
       </div>

@@ -68,16 +68,16 @@ function BlockView({ b }: { b: Block }) {
   }
   if (b.t === "code")
     return (
-      <pre className="overflow-x-auto rounded-md border border-[#e7e6df] bg-[#f6f5f1] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#2c2b28]">
+      <pre className="overflow-x-auto card bg-[#f6f5f1] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#2c2b28]">
         {b.text}
       </pre>
     );
   if (b.t === "table") {
     const total = (b.widths ?? b.head.map(() => 1)).reduce((a, c) => a + c, 0);
     return (
-      <div className="overflow-x-auto rounded-md border border-[#e7e6df]">
+      <div className="overflow-x-auto card">
         <table className="w-full border-collapse text-[12.5px]">
-          <thead className="bg-[#f3f2ee]">
+          <thead className="bg-[#f6f5f1]">
             <tr>
               {b.head.map((h, i) => (
                 <th
@@ -107,7 +107,7 @@ function BlockView({ b }: { b: Block }) {
   }
   // layers: stacked rows of boxes joined by captioned arrows
   return (
-    <div className="flex flex-col items-center gap-0 rounded-lg border border-[#e7e6df] bg-[#fcfcfb] p-4">
+    <div className="flex flex-col items-center gap-0 card p-4">
       {b.layers.map((l, i) => (
         <div key={i} className="flex w-full flex-col items-center">
           {l.label && <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#77756f]">{l.label}</div>}
@@ -264,7 +264,7 @@ function ItemCard({
     });
   }
   return (
-    <div id={item.id} className="scroll-mt-4 rounded-lg border border-[#e7e6df] bg-white">
+    <div id={item.id} className="scroll-mt-4 card">
       <button
         onClick={onToggle}
         aria-expanded={open}
@@ -543,8 +543,8 @@ function GuideView({
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 pb-16">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-[24px] font-semibold tracking-tight text-[#0b0b0b]">{guide.title}</h2>
-          <p className="mt-1 text-[12.5px] text-[#77756f]">
+          <h2 className="page-title">{guide.title}</h2>
+          <p className="page-sub">
             {guide.edition ? `${guide.edition} edition · ` : ""}
             {guide.version} · Last updated {fmtDate(guide.updated)}
           </p>
@@ -577,7 +577,7 @@ function GuideView({
           className="input w-full !rounded-xl !px-4 !py-2.5 !text-[14px] shadow-sm"
         />
         {showDropdown && (
-          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[420px] overflow-y-auto rounded-lg border border-[#e7e6df] bg-white shadow-lg">
+          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[420px] overflow-y-auto card shadow-lg">
             {hits.length === 0 ? (
               <p className="px-4 py-3 text-[13px] text-[#52514e]">
                 Nothing found for &ldquo;{query.trim()}&rdquo;. Try a different word, or see Who to contact.
@@ -627,7 +627,7 @@ function GuideView({
         ))}
       </section>
 
-      <section className="rounded-xl border border-[#e7e6df] bg-[#fcfcfb] p-5">
+      <section className="card p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[16px] font-semibold text-[#0b0b0b]">
             What do you want to do? <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
@@ -654,7 +654,7 @@ function GuideView({
                       e.preventDefault();
                       goTo(it.id);
                     }}
-                    className="group flex flex-col gap-0.5 rounded-lg border border-[#e7e6df] bg-white px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
+                    className="group flex flex-col gap-0.5 card px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
                   >
                     <span className="flex items-baseline gap-2">
                       {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#77756f]">{it.num}</span>}
@@ -719,7 +719,7 @@ function GuideView({
                   ))}
 
                 {s.kind === "glossary" && (
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-[#e7e6df] bg-white p-4 sm:grid-cols-[200px_1fr]">
+                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 card p-4 sm:grid-cols-[200px_1fr]">
                     {(s.terms ?? []).map((t) => (
                       <div key={t.term} className="contents">
                         <dt className="text-[13.5px] font-semibold text-[#0b0b0b]">{t.term}</dt>
@@ -734,7 +734,7 @@ function GuideView({
                     {(["head_admin", "head_technical"] as const).map((role) => {
                       const people = contacts.filter((c) => c.contact_role === role);
                       return (
-                        <div key={role} className="rounded-lg border border-[#e7e6df] bg-white p-4">
+                        <div key={role} className="card p-4">
                           <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#77756f]">
                             {CONTACT_LABEL[role]}
                           </div>
@@ -762,7 +762,7 @@ function GuideView({
                 )}
 
                 {s.kind === "news" && (
-                  <ul className="flex flex-col gap-2 rounded-lg border border-[#e7e6df] bg-white p-4">
+                  <ul className="flex flex-col gap-2 card p-4">
                     {guide.news.map((n, i) => (
                       <li key={i} className="flex gap-3 text-[13.5px]">
                         <span className="w-[110px] shrink-0 text-[12.5px] text-[#77756f]">{fmtDate(n.date)}</span>

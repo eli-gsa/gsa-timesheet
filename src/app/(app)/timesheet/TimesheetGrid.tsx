@@ -188,14 +188,6 @@ export default function TimesheetGrid({
 
   const totalHours = entries.length * 0.5;
 
-  // Day view's side table: half-hours per project for the one visible day
-  // (entries only ever holds that day when view === "day").
-  const dayByProject = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const e of entries) counts.set(e.project_id, (counts.get(e.project_id) ?? 0) + 1);
-    return counts;
-  }, [entries]);
-
   // Leads are tracked per calendar month, not per week (there's no weekly
   // lead-tracking concept in the data model) - in Week view they're scoped
   // to the month containing the visible week's first day.
@@ -596,49 +588,6 @@ export default function TimesheetGrid({
                     {renderSlotCell(days[0].date, s, 300, 26)}
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="border border-[#e7e6df] rounded-lg overflow-hidden min-w-[260px]">
-            <table className="w-full text-[12.5px] border-collapse">
-              <thead className="bg-[#f3f2ee]">
-                <tr>
-                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
-                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
-                </tr>
-              </thead>
-              <tbody>
-                {projects.map((p) => {
-                  const hh = dayByProject.get(p.id) ?? 0;
-                  return (
-                    <tr key={p.id} className={`border-t border-[#e7e6df] ${hh === 0 ? "text-[#77756f]" : ""}`}>
-                      <td className="px-2.5 py-1">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
-                          {p.name}
-                        </span>
-                      </td>
-                      <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(hh * 0.5)}</td>
-                    </tr>
-                  );
-                })}
-                {historyInRange.map((p) => (
-                  <tr key={p.id} className="border-t border-[#e7e6df] text-[#77756f]">
-                    <td className="px-2.5 py-1">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
-                        {p.name}
-                        <em className="not-italic text-[10.5px] uppercase tracking-wide">({p.reason})</em>
-                      </span>
-                    </td>
-                    <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours((dayByProject.get(p.id) ?? 0) * 0.5)}</td>
-                  </tr>
-                ))}
-                <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
-                  <td className="px-2.5 py-1 font-semibold">Day total</td>
-                  <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
-                </tr>
               </tbody>
             </table>
           </div>

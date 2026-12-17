@@ -148,13 +148,12 @@ const timesheet: GuideItem[] = [
       "Open **My Timesheet**.",
       "Under the **My Timesheet** heading, click **Month** (every day of the month), **Week** (seven days, Monday to Sunday) or **Day** (a single day).",
       "Use the arrows to move back or forward by a month, week or day.",
-      "Click the middle button to jump back to now: it shows the month and year in Month view (for example **December 2026**), the week's dates in Week view (for example **14 Dec – 20 Dec 2026**) and the date in Day view (click it to pick another date).",
-      "In Day view the middle button shows the date. Click it to pick any date from the calendar.",
+      "The middle button shows what you are looking at: the month and year (for example **December 2026**), the week's dates (for example **14 Dec – 20 Dec 2026**) or the date. In Month and Week view, click it to jump back to the current month or week.",
+      "In Day view, click the date to pick any date from the calendar.",
     ],
-    see: "The grid redraws for the days you chose, and the button shows the period, and your total hours logged for it appear at the top right (**Day total**, **Week total** or **Month total**).",
+    see: "The grid redraws for the period you chose, and your total hours logged for it appear at the right (**Day total**, **Week total** or **Month total**).",
     callouts: [
       { kind: "tip", text: "The app remembers whether you last used Month or Week and opens that next time. Day view is never remembered." },
-      { kind: "note", text: "Day view also shows a small table of hours per campaign for that day, with a **Day total**." },
     ],
   },
   {

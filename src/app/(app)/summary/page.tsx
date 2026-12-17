@@ -136,12 +136,7 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
                 <tbody>
                   {cols.map((c) => (
                     <tr key={c.id} className={hairline}>
-                      <td className="px-3 py-1.5">
-                        <span className="inline-flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: c.color }} />
-                          {c.name}
-                        </span>
-                      </td>
+                      <td className="px-3 py-1.5">{c.name}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(c.hh * 0.5)}</td>
                       <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours((c.hh * 0.5) / standardDayHours)}</td>
                     </tr>

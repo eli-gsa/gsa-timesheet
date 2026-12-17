@@ -544,21 +544,11 @@ function GuideView({
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-6 pb-16">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h2 className="page-title">{guide.title}</h2>
-          <p className="page-sub">
-            {guide.edition ? `${guide.edition} edition · ` : ""}
-            {guide.version} · Last updated {fmtDate(guide.updated)}
-          </p>
+      <header>
+        <h2 className="page-title">{guide.title}</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-[#52514e]">
           {headerExtra}
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <button
-            onClick={download}
-            disabled={downloading}
-            className="btn btn-primary"
-          >
+          <button onClick={download} disabled={downloading} className="btn btn-primary btn-sm">
             {downloading ? "Preparing..." : "Download PDF"}
           </button>
           {dlError && <span className="text-[12px] text-[#b3261e]">{dlError}</span>}
@@ -827,7 +817,6 @@ export default function HelpClient({
 }) {
   const openId = useSearchParams().get("open");
   const [view, setView] = useState<View>(isAdmin && guides.adminSimple ? "admin-simple" : "agent");
-  const [pdfEdition, setPdfEdition] = useState<"Simple" | "Detailed" | null>(null);
 
   const byView: Record<View, Guide | undefined> = {
     agent: guides.agent,
@@ -865,7 +854,7 @@ export default function HelpClient({
 
   const family = view === "agent" ? "agent" : "admin";
   const edition = view === "admin-detailed" ? "Detailed" : "Simple";
-  const exportEdition = pdfEdition ?? edition;
+  const exportEdition = edition; // the PDF is always the edition on screen
 
   // The PDF for the chosen edition (admins choose Simple or Detailed when exporting).
   const pdfGuide = family === "admin" ? (exportEdition === "Detailed" ? guides.adminDetailed : guides.adminSimple) ?? guide : guide;
@@ -873,14 +862,13 @@ export default function HelpClient({
     family === "admin" ? `/help/export?guide=admin&edition=${exportEdition.toLowerCase()}` : "/help/export?guide=agent";
 
   const extra = isAdmin ? (
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-[#52514e]">
+    <>
       <label className="flex items-center gap-1.5">
         Guide
         <select
           className={SELECT}
           value={family}
           onChange={(e) => {
-            setPdfEdition(null);
             setView(e.target.value === "agent" ? "agent" : "admin-simple");
           }}
         >
@@ -895,7 +883,6 @@ export default function HelpClient({
             className={SELECT}
             value={edition}
             onChange={(e) => {
-              setPdfEdition(null);
               setView(e.target.value === "Detailed" ? "admin-detailed" : "admin-simple");
             }}
           >
@@ -904,16 +891,7 @@ export default function HelpClient({
           </select>
         </label>
       )}
-      {family === "admin" && guides.adminDetailed && (
-        <label className="flex items-center gap-1.5">
-          PDF edition
-          <select className={SELECT} value={exportEdition} onChange={(e) => setPdfEdition(e.target.value as "Simple" | "Detailed")}>
-            <option value="Simple">Simple</option>
-            <option value="Detailed">Detailed</option>
-          </select>
-        </label>
-      )}
-    </div>
+    </>
   ) : null;
 
   return (

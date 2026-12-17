@@ -96,7 +96,6 @@ export const DICT_C: Row[] = [
   ["Simple", "Simple", "Einfach", "Simple", "Semplice", "Simples", "Eenvoudig"],
   ["Detailed", "Détaillée", "Ausführlich", "Detallada", "Dettagliata", "Detalhada", "Uitgebreid"],
   ["Detailed (with developer handover)", "Détaillée (avec passation développeur)", "Ausführlich (mit Entwicklerübergabe)", "Detallada (con traspaso para desarrolladores)", "Dettagliata (con consegna per sviluppatori)", "Detalhada (com passagem para programadores)", "Uitgebreid (met overdracht voor ontwikkelaars)"],
-  ["PDF edition", "Édition PDF", "PDF-Ausgabe", "Edición PDF", "Edizione PDF", "Edição PDF", "PDF-editie"],
   ["Download PDF", "Télécharger le PDF", "PDF herunterladen", "Descargar PDF", "Scarica PDF", "Transferir PDF", "PDF downloaden"],
 
   // Invoicing

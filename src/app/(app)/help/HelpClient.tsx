@@ -240,6 +240,29 @@ function Figure({ im }: { im: GuideImage }) {
   );
 }
 
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={`shrink-0 text-[#77756f] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+// Shared look for the big collapsible headings: a quiet hairline, no heavy rule.
+const SECTION_BTN =
+  "group flex w-full items-center justify-between gap-3 border-b border-[#e7e6df] py-2.5 text-left transition-colors hover:border-[#c9c7bf]";
+
 function ItemCard({
   item,
   guide,
@@ -279,9 +302,7 @@ function ItemCard({
             New
           </span>
         )}
-        <span className="text-[#77756f]" aria-hidden>
-          {open ? "−" : "+"}
-        </span>
+        <Chevron open={open} />
       </button>
       {open && (
         <div className="flex flex-col gap-3 border-t border-[#efeee9] px-4 py-4 text-[13.5px] leading-relaxed text-[#2c2b28]">
@@ -631,12 +652,10 @@ function GuideView({
         <button
           onClick={() => setAboutOpen(!aboutOpen)}
           aria-expanded={aboutOpen}
-          className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
+          className={SECTION_BTN}
         >
-          <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">About this guide</h3>
-          <span className="text-[#77756f]" aria-hidden>
-            {aboutOpen ? "−" : "+"}
-          </span>
+          <h3 className="text-[16px] font-semibold tracking-tight text-[#0b0b0b]">About this guide</h3>
+          <Chevron open={aboutOpen} />
         </button>
         {aboutOpen && (
           <div className="mt-3 flex flex-col gap-2 text-[14px] leading-relaxed text-[#2c2b28]">
@@ -653,14 +672,12 @@ function GuideView({
         <button
           onClick={() => setTasksOpen(!tasksOpen)}
           aria-expanded={tasksOpen}
-          className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
+          className={SECTION_BTN}
         >
-          <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">
+          <h3 className="text-[16px] font-semibold tracking-tight text-[#0b0b0b]">
             Navigation Guide <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
           </h3>
-          <span className="text-[#77756f]" aria-hidden>
-            {tasksOpen ? "−" : "+"}
-          </span>
+          <Chevron open={tasksOpen} />
         </button>
         {tasksOpen && (
           <div className="mt-3">
@@ -709,12 +726,10 @@ function GuideView({
             <button
               onClick={() => toggleSection(s.id)}
               aria-expanded={open}
-              className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
+              className={SECTION_BTN}
             >
-              <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">{s.title}</h3>
-              <span className="text-[#77756f]" aria-hidden>
-                {open ? "−" : "+"}
-              </span>
+              <h3 className="text-[16px] font-semibold tracking-tight text-[#0b0b0b]">{s.title}</h3>
+              <Chevron open={open} />
             </button>
             {open && (
               <div className="mt-3 flex flex-col gap-3">

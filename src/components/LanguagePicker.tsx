@@ -29,7 +29,7 @@ export default function LanguagePicker({ agentId, lang }: { agentId: string; lan
             }
           });
         }}
-        className="rounded-md border border-[#c3c2b7] bg-white px-1.5 py-1 text-[12.5px] hover:bg-[#f3f2ee]"
+        className="input input-sm"
       >
         {LANGS.map((l) => (
           <option key={l.code} value={l.code}>

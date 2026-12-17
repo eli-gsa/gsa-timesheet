@@ -58,18 +58,18 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
   }
 
   return (
-    <section className="mb-5 rounded-lg border border-[#e1e0d9] bg-white">
+    <section className="mb-5 rounded-lg border border-[#e7e6df] bg-white">
       <header className="flex items-center gap-2 px-3.5 py-2.5">
         <button onClick={() => setOpen(!open)} className="text-[12px] w-4 text-[#52514e]" aria-label="Toggle">
           {open ? "▾" : "▸"}
         </button>
         <h3 className="text-[14px] font-semibold mr-auto">
-          Campaign groups <span className="text-[12px] font-normal text-[#898781]">({groups.length}) · combine campaigns in Reports</span>
+          Campaign groups <span className="text-[12px] font-normal text-[#77756f]">({groups.length}) · combine campaigns in Reports</span>
         </h3>
         {open && editing === null && (
           <button
             onClick={() => begin(null)}
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1 text-[12.5px] font-semibold"
+            className="btn btn-primary btn-sm"
           >
             + New group
           </button>
@@ -81,11 +81,11 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
           {err && <div className="rounded-md border border-[#e5b3ad] bg-[#fbeceb] px-3 py-2 text-[13px] text-[#8a1f17]">{err}</div>}
 
           {editing !== null && (
-            <div className="border border-[#e1e0d9] rounded-lg p-3 bg-[#f3f2ee] flex flex-col gap-2.5">
+            <div className="border border-[#e7e6df] rounded-lg p-3 bg-[#f3f2ee] flex flex-col gap-2.5">
               <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
                 Group name
                 <input
-                  className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1.5 text-[13px] max-w-[320px]"
+                  className="input input-sm max-w-[320px]"
                   value={name}
                   maxLength={80}
                   onChange={(e) => setName(e.target.value)}
@@ -108,11 +108,11 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
                 <button
                   disabled={!name.trim() || ids.length === 0}
                   onClick={save}
-                  className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40"
+                  className="btn btn-primary btn-sm"
                 >
                   {editing === "new" ? "Create group" : "Save"}
                 </button>
-                <button onClick={() => setEditing(null)} className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[12.5px]">
+                <button onClick={() => setEditing(null)} className="btn btn-sm">
                   Cancel
                 </button>
               </div>
@@ -120,7 +120,7 @@ export default function GroupsPanel({ projects, groups }: { projects: P[]; group
           )}
 
           {groups.length === 0 && editing === null && (
-            <p className="text-[13px] text-[#898781]">No groups yet. A group lets you report on several campaigns together.</p>
+            <p className="text-[13px] text-[#77756f]">No groups yet. A group lets you report on several campaigns together.</p>
           )}
           {groups.map((g) => (
             <div key={g.id} className="flex items-start gap-3 rounded-md border border-[#f0efe9] px-3 py-2">

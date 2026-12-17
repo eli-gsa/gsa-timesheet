@@ -162,7 +162,7 @@ export default function ExportDialog({
             </div>
           </div>
           <div>
-            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#898781]">({kind === "hours" ? "included in each campaign" : "included in each campaign file"})</span>}
+            Agents {(kind === "hours" || mode === "campaign") && <span className="text-[#77756f]">({kind === "hours" ? "included in each campaign" : "included in each campaign file"})</span>}
             <div className="mt-1">
               <SearchMultiSelect
                 width={440}
@@ -184,10 +184,10 @@ export default function ExportDialog({
                 max={52}
                 value={nWeeks}
                 onChange={(e) => setNWeeks(Number(e.target.value))}
-                className="w-16 rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]"
+                className="input input-sm w-16"
               />
               <span>weeks</span>
-              <button type="button" onClick={nextWeeks} className="rounded-md border border-[#c3c2b7] px-2 py-1 hover:bg-[#f3f2ee]">
+              <button type="button" onClick={nextWeeks} className="btn btn-sm">
                 Select
               </button>
               <button
@@ -201,8 +201,8 @@ export default function ExportDialog({
                 None
               </button>
             </div>
-            <div className="mt-2 max-h-[180px] overflow-y-auto rounded-md border border-[#e1e0d9] p-1">
-              {weekOptions.length === 0 && <p className="px-2 py-1.5 text-[#898781]">Pick campaigns to see their weeks.</p>}
+            <div className="mt-2 max-h-[180px] overflow-y-auto rounded-md border border-[#e7e6df] p-1">
+              {weekOptions.length === 0 && <p className="px-2 py-1.5 text-[#77756f]">Pick campaigns to see their weeks.</p>}
               {weekOptions.map((w) => (
                 <label key={w.key} className="flex items-center gap-2 px-2 py-1 text-[13px] text-[#0b0b0b] hover:bg-[#f3f2ee] cursor-pointer">
                   <input
@@ -221,16 +221,16 @@ export default function ExportDialog({
 
         {error && <p className="mt-3 text-[12.5px] text-[#8a1f17]">{error}</p>}
         <div className="mt-4 flex items-center gap-2">
-          <span className="text-[12px] text-[#898781] mr-auto">
+          <span className="text-[12px] text-[#77756f] mr-auto">
             {ready ? `${weekSel.length} week${weekSel.length === 1 ? "" : "s"} · several files download as one zip` : "Choose campaigns, agents and weeks"}
           </span>
-          <button onClick={onClose} className="rounded-md border border-[#c3c2b7] px-3 py-1.5 text-[12.5px]">
+          <button onClick={onClose} className="btn btn-sm">
             Close
           </button>
           <button
             disabled={!ready || busy}
             onClick={download}
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             {busy ? "Preparing…" : "Download"}
           </button>

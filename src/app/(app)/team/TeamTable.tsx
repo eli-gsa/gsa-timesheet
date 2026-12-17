@@ -45,8 +45,8 @@ export default function TeamTable({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="text-[19px] font-semibold">Agents</h2>
-        <p className="text-[12.5px] text-[#898781] mt-1">
+        <h2 className="page-title">Agents</h2>
+        <p className="text-[12.5px] text-[#77756f] mt-1">
           Anyone who has signed in with a Workspace Google account appears here automatically. To add
           someone new, create their email on Google Workspace — they&rsquo;ll show up the first time
           they sign in.
@@ -57,25 +57,15 @@ export default function TeamTable({
         <input
           type="text"
           placeholder="Search by name…"
-          className="rounded-md border border-[#c3c2b7] px-2.5 py-1.5 text-[13px] min-w-[200px]"
+          className="input min-w-[200px]"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="flex gap-1.5">
-          <button
-            className={`rounded-md px-2.5 py-1 text-[12.5px] ${
-              statusFilter === "active" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-            }`}
-            onClick={() => setStatusFilter("active")}
-          >
+        <div className="seg" role="group" aria-label="Status">
+          <button className={statusFilter === "active" ? "on" : ""} aria-pressed={statusFilter === "active"} onClick={() => setStatusFilter("active")}>
             Active
           </button>
-          <button
-            className={`rounded-md px-2.5 py-1 text-[12.5px] ${
-              statusFilter === "archived" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-            }`}
-            onClick={() => setStatusFilter("archived")}
-          >
+          <button className={statusFilter === "archived" ? "on" : ""} aria-pressed={statusFilter === "archived"} onClick={() => setStatusFilter("archived")}>
             Archived
           </button>
         </div>
@@ -87,32 +77,32 @@ export default function TeamTable({
         ))}
       </datalist>
 
-      <div className="border border-[#e1e0d9] rounded-lg overflow-hidden">
+      <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
         <table className="w-full text-[12.5px] border-collapse">
           <thead>
-            <tr className="border-b border-[#c3c2b7] bg-[#f3f2ee]">
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Name</th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Role</th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]" title="Shown under Who to contact in the Help guide. Display only: gives no extra permissions.">Guide contact</th>
+            <tr className="border-b border-[#d8d6ce] bg-[#f3f2ee]">
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Name</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Role</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]" title="Shown under Who to contact in the Help guide. Display only: gives no extra permissions.">Guide contact</th>
               <th
-                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]"
+                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]"
                 title="The agent types and sees their own time in this zone. Hours are saved as UK time automatically. Blank = UK."
               >
                 Timezone
               </th>
               <th
-                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]"
+                className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]"
                 title="The language this person sees the app in. They can also change it themselves from the header."
               >
                 Language
               </th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">
                 Assigned projects
               </th>
-              <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">
+              <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">
                 Hours this month
               </th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Actions</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -121,11 +111,11 @@ export default function TeamTable({
                 assignments.some((asg) => asg.agent_id === a.id && asg.project_id === p.id)
               );
               return (
-                <tr key={a.id} data-team-row={a.id} className="border-b border-[#e1e0d9] hover:bg-[#f3f2ee]">
+                <tr key={a.id} data-team-row={a.id} className="border-b border-[#e7e6df] hover:bg-[#f3f2ee]">
                   <td className="px-3 py-2">{a.name}</td>
                   <td className="px-3 py-2">
                     <select
-                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]"
+                      className="input input-sm"
                       value={a.role}
                       disabled={isPending}
                       onChange={(e) =>
@@ -142,7 +132,7 @@ export default function TeamTable({
                   <td className="px-3 py-2">
                     {a.role === "admin" ? (
                       <select
-                        className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]"
+                        className="input input-sm"
                         value={a.contact_role ?? ""}
                         disabled={isPending}
                         onChange={(e) =>
@@ -157,7 +147,7 @@ export default function TeamTable({
                         <option value="head_technical">Head technical</option>
                       </select>
                     ) : (
-                      <span className="text-[#898781]">-</span>
+                      <span className="text-[#77756f]">-</span>
                     )}
                   </td>
                   <td className="px-3 py-2">
@@ -176,7 +166,7 @@ export default function TeamTable({
                   </td>
                   <td className="px-3 py-2">
                     <select
-                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]"
+                      className="input input-sm"
                       value={isLang(a.language) ? a.language : "en"}
                       disabled={isPending}
                       translate="no"
@@ -201,25 +191,25 @@ export default function TeamTable({
                   <td className="px-3 py-2">
                     {assignedProjects.length ? (
                       <button
-                        className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px]"
+                        className="btn btn-sm"
                         onClick={() => setAssignedProjectsFor(a)}
                       >
                         View assigned projects
                       </button>
                     ) : (
-                      <span className="text-[#898781]">none</span>
+                      <span className="text-[#77756f]">none</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{fmtHours(hoursByAgent[a.id] ?? 0)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     <button
-                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] mr-1.5"
+                      className="btn btn-sm mr-1.5"
                       onClick={() => router.push(`/timesheet?agent=${a.id}`)}
                     >
                       View timesheet
                     </button>
                     <button
-                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] mr-1.5"
+                      className="btn btn-sm mr-1.5"
                       disabled={isPending}
                       onClick={() =>
                         startTransition(async () => {
@@ -231,7 +221,7 @@ export default function TeamTable({
                       {a.active ? "Archive" : "Restore"}
                     </button>
                     <button
-                      className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] text-[#d03b3b]"
+                      className="btn btn-sm text-[#d03b3b]"
                       onClick={() => setDeleteTarget(a)}
                     >
                       Delete
@@ -242,7 +232,7 @@ export default function TeamTable({
             })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-[#898781]">
+                <td colSpan={6} className="px-3 py-6 text-center text-[#77756f]">
                   No {statusFilter} agents{search ? " match your search" : ""}.
                 </td>
               </tr>
@@ -311,7 +301,7 @@ function TimezoneCell({
       <input
         list="tz-options"
         className={`rounded-md border bg-white px-2 py-1 text-[12.5px] w-[190px] ${
-          valid ? "border-[#c3c2b7]" : "border-[#d03b3b]"
+          valid ? "border-[#d8d6ce]" : "border-[#d03b3b]"
         }`}
         placeholder="Not set"
         value={draft}
@@ -320,7 +310,7 @@ function TimezoneCell({
       />
       {dirty && valid && (
         <button
-          className="rounded-md bg-[#2a78d6] text-white px-2 py-1 text-[12px] font-semibold"
+          className="btn btn-primary btn-sm"
           disabled={disabled}
           onClick={() => onSave(draft === "" ? null : draft)}
         >
@@ -347,7 +337,7 @@ function AssignedProjectsModal({
   }
   return (
     <Modal title={`Projects: ${agent.name}`} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e1e0d9] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
         {projects.length ? (
           projects.map((p) => (
             <ListRow key={p.id}>
@@ -360,7 +350,7 @@ function AssignedProjectsModal({
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#898781] px-2 py-2">No projects assigned yet.</p>
+          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No projects assigned yet.</p>
         )}
       </div>
     </Modal>

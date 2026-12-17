@@ -51,16 +51,16 @@ export default function AuditFeedback({ rows, showAll, error }: { rows: Feedback
         <p className="text-[12.5px] text-[#52514e]">
           What agents and admins said on the &ldquo;Was this helpful?&rdquo; question at the end of each guide task.
         </p>
-        <div className="flex gap-1 text-[12.5px]">
+        <div className="seg seg-sm">
           <button
             onClick={() => router.push("/audit?view=feedback")}
-            className={`rounded-md border px-2.5 py-1 ${!showAll ? "border-[#2a78d6] bg-[#e8f0fb] font-semibold text-[#2a78d6]" : "border-[#c3c2b7] bg-white"}`}
+            className={!showAll ? "on" : ""}
           >
             Not reviewed
           </button>
           <button
             onClick={() => router.push("/audit?view=feedback&show=all")}
-            className={`rounded-md border px-2.5 py-1 ${showAll ? "border-[#2a78d6] bg-[#e8f0fb] font-semibold text-[#2a78d6]" : "border-[#c3c2b7] bg-white"}`}
+            className={showAll ? "on" : ""}
           >
             All
           </button>
@@ -70,16 +70,16 @@ export default function AuditFeedback({ rows, showAll, error }: { rows: Feedback
       {error ? (
         <p className="rounded-md border border-[#f0c9a0] bg-[#fdf3e7] px-3 py-2 text-[13px] text-[#8a4b08]">{error}</p>
       ) : rows.length === 0 ? (
-        <p className="rounded-lg border border-[#e1e0d9] bg-[#fcfcfb] px-4 py-6 text-center text-[13px] text-[#898781]">
+        <p className="rounded-lg border border-[#e7e6df] bg-[#fcfcfb] px-4 py-6 text-center text-[13px] text-[#77756f]">
           {showAll ? "No feedback yet." : "Nothing waiting for review."}
         </p>
       ) : (
-        <div className="max-h-[65vh] overflow-auto rounded-lg border border-[#e1e0d9]">
+        <div className="max-h-[65vh] overflow-auto rounded-lg border border-[#e7e6df]">
           <table className="w-full border-collapse text-[12.5px]">
             <thead className="sticky top-0 bg-[#f3f2ee]">
               <tr>
                 {["When (UK)", "Who", "Guide", "Task", "Helpful", "Comment", "Reviewed"].map((h) => (
-                  <th key={h} className="border-b border-[#c3c2b7] px-2.5 py-1.5 text-left text-[11px] uppercase tracking-wide text-[#898781]">
+                  <th key={h} className="border-b border-[#d8d6ce] px-2.5 py-1.5 text-left text-[11px] uppercase tracking-wide text-[#77756f]">
                     {h}
                   </th>
                 ))}
@@ -95,7 +95,7 @@ export default function AuditFeedback({ rows, showAll, error }: { rows: Feedback
                     <td className="px-2.5 py-1.5 capitalize">{r.guide}</td>
                     <td className="px-2.5 py-1.5">
                       <a href={`/help#${r.itemId}`} className="text-[#2a78d6] hover:underline">
-                        {r.num && <span className="mr-1 font-semibold text-[#898781]">{r.num}</span>}
+                        {r.num && <span className="mr-1 font-semibold text-[#77756f]">{r.num}</span>}
                         {r.title}
                       </a>
                     </td>
@@ -104,7 +104,7 @@ export default function AuditFeedback({ rows, showAll, error }: { rows: Feedback
                         {r.helpful ? "Yes" : "No"}
                       </span>
                     </td>
-                    <td className="max-w-[320px] px-2.5 py-1.5 text-[#2c2b28]">{r.comment ?? <span className="text-[#c3c2b7]">-</span>}</td>
+                    <td className="max-w-[320px] px-2.5 py-1.5 text-[#2c2b28]">{r.comment ?? <span className="text-[#d8d6ce]">-</span>}</td>
                     <td className="px-2.5 py-1.5">
                       <input
                         type="checkbox"

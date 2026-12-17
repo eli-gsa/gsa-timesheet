@@ -340,13 +340,14 @@ export default function TimesheetGrid({
         key={s}
         onMouseDown={() => onCellMouseDown(date, s)}
         onMouseEnter={() => onCellMouseEnter(date, s)}
-        className={`border border-[#e1e0d9] p-0 box-border ${
+        className={`border border-[#e7e6df] p-0 box-border ${
           locked ? "cursor-not-allowed" : canEdit ? "cursor-pointer" : "cursor-default"
         }`}
         style={{
           width,
           height,
           background: base,
+          borderColor: project || selected ? "rgba(255,255,255,0.6)" : undefined,
           // Hatched = hours on a project the agent is no longer on.
           backgroundImage:
             past && !selected
@@ -357,7 +358,7 @@ export default function TimesheetGrid({
       >
         {project && (
           <span
-            className="block w-full h-full px-1 text-[9.5px] font-medium overflow-hidden text-ellipsis whitespace-nowrap pointer-events-none"
+            className="block w-full h-full px-1.5 text-[9.5px] font-semibold tracking-wide overflow-hidden text-ellipsis whitespace-nowrap pointer-events-none"
             style={{ color: contrastText(project.color), lineHeight: `${height - 2}px` }}
           >
             {project.name}
@@ -382,11 +383,11 @@ export default function TimesheetGrid({
       )}
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h2 className="flex items-center gap-2 text-[19px] font-semibold">
-            {isAdminViewingOther ? `${viewing.name}’s timesheet` : "My timesheet"}
+          <h2 className="page-title flex items-center gap-2">
+            {isAdminViewingOther ? `${viewing.name}’s timesheet` : "My Timesheet"}
             <HelpLink to="log-hours" />
           </h2>
-          <p className="text-[12.5px] text-[#898781]">
+          <p className="page-sub">
             {view === "day" ? dayLong(day) : view === "week" ? weekLabel(weekStart) : monthLabel(month)} ·{" "}
             <span className="tabular-nums">{fmtHours(totalHours)}h</span> logged
           </p>
@@ -394,7 +395,7 @@ export default function TimesheetGrid({
         <div className="flex items-center gap-2 flex-wrap">
           {me.role === "admin" && (
             <select
-              className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1.5 text-[13px]"
+              className="input min-w-[170px]"
               value={viewing.id}
               onChange={(e) => {
                 setSelection(new Set());
@@ -408,52 +409,45 @@ export default function TimesheetGrid({
               ))}
             </select>
           )}
-          <div className="flex rounded-md border border-[#c3c2b7] overflow-hidden text-[13px]">
-            <button
-              className={`px-2.5 py-1.5 ${view === "month" ? "bg-[#2a78d6] text-white" : "bg-white hover:bg-[#f3f2ee]"}`}
-              onClick={() => switchView("month")}
-            >
-              Month
-            </button>
-            <button
-              className={`px-2.5 py-1.5 border-l border-[#c3c2b7] ${view === "week" ? "bg-[#2a78d6] text-white" : "bg-white hover:bg-[#f3f2ee]"}`}
-              onClick={() => switchView("week")}
-            >
-              Week
-            </button>
-            <button
-              className={`px-2.5 py-1.5 border-l border-[#c3c2b7] ${view === "day" ? "bg-[#2a78d6] text-white" : "bg-white hover:bg-[#f3f2ee]"}`}
-              onClick={() => switchView("day")}
-            >
-              Day
-            </button>
+          <div className="seg" role="group" aria-label="View">
+            {(
+              [
+                ["month", "Month"],
+                ["week", "Week"],
+                ["day", "Day"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} className={view === v ? "on" : ""} aria-pressed={view === v} onClick={() => switchView(v)}>
+                {label}
+              </button>
+            ))}
           </div>
           {view === "month" ? (
             <>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navMonth(-1)}>
+              <button className="btn" onClick={() => navMonth(-1)}>
                 ←
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navMonth(0)}>
+              <button className="btn" onClick={() => navMonth(0)}>
                 Today
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navMonth(1)}>
+              <button className="btn" onClick={() => navMonth(1)}>
                 →
               </button>
             </>
           ) : view === "day" ? (
             <>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navDay(-1)}>
+              <button className="btn" onClick={() => navDay(-1)}>
                 ←
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navDay(0)}>
+              <button className="btn" onClick={() => navDay(0)}>
                 Today
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navDay(1)}>
+              <button className="btn" onClick={() => navDay(1)}>
                 →
               </button>
               <input
                 type="date"
-                className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[13px]"
+                className="input input-sm"
                 value={day}
                 onChange={(e) => {
                   if (!e.target.value) return;
@@ -464,20 +458,20 @@ export default function TimesheetGrid({
             </>
           ) : (
             <>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navWeek(-1)}>
+              <button className="btn" onClick={() => navWeek(-1)}>
                 ←
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navWeek(0)}>
+              <button className="btn" onClick={() => navWeek(0)}>
                 This week
               </button>
-              <button className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]" onClick={() => navWeek(1)}>
+              <button className="btn" onClick={() => navWeek(1)}>
                 →
               </button>
             </>
           )}
           {canEdit && (
             <button
-              className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]"
+              className="btn"
               onClick={() => setWindowEditorOpen(true)}
             >
               View window: {slotTime(startSlot)}–{slotTime(endSlot)}
@@ -486,62 +480,66 @@ export default function TimesheetGrid({
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 mb-2 flex-wrap text-[12px] text-[#52514e]">
-        <span>
-          Times shown in <strong>{zone.replace(/_/g, " ")}</strong> ({zoneOffsetLabel(zone)})
-          {zone !== UK_ZONE && <span className="text-[#898781]"> · saved as UK time</span>}
-        </span>
-        {me.role === "admin" && agentZone !== UK_ZONE && (
-          <span className="inline-flex rounded-md border border-[#c3c2b7] overflow-hidden text-[12px]">
-            {(["local", "uk"] as const).map((m2) => (
-              <button
-                key={m2}
-                type="button"
-                disabled={isPending}
-                className={`px-2.5 py-1 ${zoneMode === m2 ? "bg-[#2a78d6] text-white" : "bg-white hover:bg-[#f3f2ee]"}`}
-                onClick={() => {
-                  if (m2 === zoneMode) return;
-                  setSelection(new Set());
-                  pushParams({ mode: m2 });
-                }}
-              >
-                {m2 === "uk" ? "UK time" : "Agent time"}
-              </button>
-            ))}
+      {me.role === "admin" && (
+        <div className="flex items-center gap-2.5 mb-3 flex-wrap text-[12.5px] text-[#52514e]">
+          <span>
+            Times shown in <strong>{zone.replace(/_/g, " ")}</strong> ({zoneOffsetLabel(zone)})
+            {zone !== UK_ZONE && <span className="text-[#77756f]"> · saved as UK time</span>}
           </span>
-        )}
-      </div>
+          {me.role === "admin" && agentZone !== UK_ZONE && (
+            <span className="seg seg-sm">
+              {(["local", "uk"] as const).map((m2) => (
+                <button
+                  key={m2}
+                  type="button"
+                  disabled={isPending}
+                  className={zoneMode === m2 ? "on" : ""}
+                  aria-pressed={zoneMode === m2}
+                  onClick={() => {
+                    if (m2 === zoneMode) return;
+                    setSelection(new Set());
+                    pushParams({ mode: m2 });
+                  }}
+                >
+                  {m2 === "uk" ? "UK time" : "Agent time"}
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <button
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+          className="btn"
           onClick={() => setProjectsModalOpen(true)}
           disabled={projects.length === 0}
         >
-          {projects.length} project{projects.length === 1 ? "" : "s"}
+          <span>Projects</span>
+          <span className="rounded-full bg-[#efeee9] px-1.5 text-[11px] font-semibold tabular-nums text-[#52514e]">{projects.length}</span>
         </button>
         <button
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee]"
+          className="btn"
           onClick={() => setSummaryOpen(true)}
         >
           Project Summary
         </button>
         <button
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+          className="btn"
           onClick={() => setLeadsProject(projects[0] ?? null)}
           disabled={projects.length === 0}
         >
           Leads
         </button>
-        <div className="flex items-center gap-3 flex-wrap text-[11.5px] text-[#52514e]">
+        <div className="flex items-center gap-3.5 flex-wrap text-[12px] text-[#52514e] sm:ml-2">
           {projects.map((p) => (
             <span key={p.id} className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-sm" style={{ background: p.color }} />
+              <span className="w-2.5 h-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: p.color }} />
               {p.name}
             </span>
           ))}
           {historyInRange.map((p) => (
-            <span key={p.id} className="inline-flex items-center gap-1.5 text-[#898781]">
+            <span key={p.id} className="inline-flex items-center gap-1.5 text-[#77756f]">
               <span
                 className="w-2 h-2 rounded-sm"
                 style={{
@@ -557,17 +555,17 @@ export default function TimesheetGrid({
 
       {view === "day" ? (
         <div className="flex items-start gap-4 flex-wrap">
-          <div className="border border-[#e1e0d9] rounded-lg overflow-auto max-h-[70vh]">
+          <div className="card overflow-auto max-h-[70vh]">
             <table
               className="border-separate border-spacing-0 text-[12px] select-none"
               style={{ tableLayout: "fixed", width: 78 + 300 }}
             >
               <thead>
                 <tr>
-                  <th className="sticky top-0 z-10 bg-[#f3f2ee] text-left px-3 py-1.5 border-b-2 border-r-2 border-[#c3c2b7]" style={{ width: 78 }}>
+                  <th className="sticky top-0 z-10 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-r border-[#d8d6ce]" style={{ width: 78 }}>
                     Time
                   </th>
-                  <th className="sticky top-0 z-10 bg-[#f3f2ee] text-left px-3 py-1.5 border-b-2 border-[#c3c2b7]" style={{ width: 300 }}>
+                  <th className="sticky top-0 z-10 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-[#d8d6ce]" style={{ width: 300 }}>
                     {days[0].dayLabel}
                   </th>
                 </tr>
@@ -575,7 +573,7 @@ export default function TimesheetGrid({
               <tbody>
                 {slots.map((s) => (
                   <tr key={s}>
-                    <td className="px-3 h-[26px] border-r-2 border-[#c3c2b7] bg-[#fcfcfb] text-[#52514e] tabular-nums whitespace-nowrap">
+                    <td className="px-3 h-[26px] border-r border-[#d8d6ce] bg-[#fcfcfb] text-[#52514e] tabular-nums whitespace-nowrap">
                       {slotTime(s)}
                     </td>
                     {renderSlotCell(days[0].date, s, 300, 26)}
@@ -585,19 +583,19 @@ export default function TimesheetGrid({
             </table>
           </div>
 
-          <div className="border border-[#e1e0d9] rounded-lg overflow-hidden min-w-[260px]">
+          <div className="border border-[#e7e6df] rounded-lg overflow-hidden min-w-[260px]">
             <table className="w-full text-[12.5px] border-collapse">
               <thead className="bg-[#f3f2ee]">
                 <tr>
-                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Project</th>
-                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Hours</th>
+                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
+                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
                 </tr>
               </thead>
               <tbody>
                 {projects.map((p) => {
                   const hh = dayByProject.get(p.id) ?? 0;
                   return (
-                    <tr key={p.id} className={`border-t border-[#e1e0d9] ${hh === 0 ? "text-[#898781]" : ""}`}>
+                    <tr key={p.id} className={`border-t border-[#e7e6df] ${hh === 0 ? "text-[#77756f]" : ""}`}>
                       <td className="px-2.5 py-1">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
@@ -609,7 +607,7 @@ export default function TimesheetGrid({
                   );
                 })}
                 {historyInRange.map((p) => (
-                  <tr key={p.id} className="border-t border-[#e1e0d9] text-[#898781]">
+                  <tr key={p.id} className="border-t border-[#e7e6df] text-[#77756f]">
                     <td className="px-2.5 py-1">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
@@ -620,7 +618,7 @@ export default function TimesheetGrid({
                     <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours((dayByProject.get(p.id) ?? 0) * 0.5)}</td>
                   </tr>
                 ))}
-                <tr className="border-t border-[#e1e0d9] bg-[#f3f2ee]">
+                <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
                   <td className="px-2.5 py-1 font-semibold">Day total</td>
                   <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
                 </tr>
@@ -629,7 +627,7 @@ export default function TimesheetGrid({
           </div>
         </div>
       ) : (
-      <div className="border border-[#e1e0d9] rounded-lg overflow-auto max-h-[70vh]">
+      <div className="card overflow-auto max-h-[70vh]">
         <table
           className="border-separate border-spacing-0 text-[11.5px] select-none"
           style={{ tableLayout: "fixed", width: tableWidth }}
@@ -637,7 +635,7 @@ export default function TimesheetGrid({
           <thead>
             <tr>
               <th
-                className="sticky top-0 left-0 z-20 bg-[#f3f2ee] text-left px-3 py-1.5 border-b-2 border-r-2 border-[#c3c2b7]"
+                className="sticky top-0 left-0 z-20 bg-[#f6f5f1] text-left px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52514e] border-b border-r border-[#d8d6ce]"
                 style={{ width: dayColWidth }}
               >
                 Day
@@ -645,7 +643,7 @@ export default function TimesheetGrid({
               {slots.map((s) => (
                 <th
                   key={s}
-                  className="sticky top-0 z-10 bg-[#f3f2ee] text-[9.5px] font-normal text-[#898781] text-center px-0 py-1 border-b-2 border-r border-[#e1e0d9]"
+                  className="sticky top-0 z-10 bg-[#f6f5f1] text-[9.5px] font-normal text-[#77756f] text-center px-0 py-1.5 border-b border-r border-[#e7e6df] tabular-nums"
                   style={{ width: slotColWidth }}
                 >
                   {slotRangeLabel(s)}
@@ -657,8 +655,8 @@ export default function TimesheetGrid({
             {days.map(({ date, dayLabel, isWeekend }) => (
               <tr key={date} className={isWeekend ? "bg-[#f3f2ee]" : ""}>
                 <td
-                  className={`sticky left-0 z-10 px-3 whitespace-nowrap border-r-2 border-[#c3c2b7] h-[22px] text-[12px] ${
-                    isWeekend ? "bg-[#f3f2ee] text-[#898781]" : "bg-[#fcfcfb] text-[#52514e]"
+                  className={`sticky left-0 z-10 px-3 whitespace-nowrap border-r border-[#d8d6ce] h-[22px] text-[12px] ${
+                    isWeekend ? "bg-[#f3f2ee] text-[#77756f]" : "bg-[#fcfcfb] text-[#52514e]"
                   }`}
                   style={{ width: dayColWidth }}
                 >
@@ -678,20 +676,20 @@ export default function TimesheetGrid({
           block in normal document flow that appeared the instant you had a
           selection, pushing the whole table down by its own height). */}
       {selection.size > 0 && canEdit && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 flex-wrap bg-[#e8f0fb] border border-[#2a78d6] rounded-lg px-3 py-2 shadow-lg text-[12.5px]">
-          <span>{selection.size} slot(s) selected</span>
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 flex-wrap bg-white border border-[#d8d6ce] rounded-xl px-3.5 py-2.5 shadow-[0_12px_32px_rgba(11,11,11,0.18)] text-[12.5px]">
+          <span className="font-semibold tabular-nums text-[#1f5ea3]">{selection.size} selected</span>
           <div className="relative">
             <button
-              className="rounded-md bg-[#2a78d6] text-white px-2.5 py-1 text-[12.5px] font-semibold"
+              className="btn btn-primary btn-sm"
               onClick={() => setAssignOpen((v) => !v)}
               disabled={isPending}
             >
               Assign project ▾
             </button>
             {assignOpen && (
-              <div className="absolute z-10 bottom-full mb-1 bg-white border border-[#c3c2b7] rounded-lg p-1.5 min-w-[200px] shadow-lg">
+              <div className="absolute z-10 bottom-full mb-2 bg-white border border-[#e7e6df] rounded-xl p-1.5 min-w-[210px] shadow-[0_12px_32px_rgba(11,11,11,0.16)]">
                 {projects.length === 0 && (
-                  <p className="text-[12px] text-[#898781] px-2 py-1.5">
+                  <p className="text-[12px] text-[#77756f] px-2 py-1.5">
                     No projects assigned to this agent yet.
                   </p>
                 )}
@@ -709,7 +707,7 @@ export default function TimesheetGrid({
             )}
           </div>
           <button
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 text-[12.5px]"
+            className="btn btn-sm"
             onClick={handleClear}
             disabled={isPending}
           >
@@ -797,7 +795,7 @@ function ProjectsModal({
       onClose={onClose}
       footer={<ModalButton onClick={onClose}>Close</ModalButton>}
     >
-      <div className="max-h-[280px] overflow-y-auto border border-[#e1e0d9] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
         {projects.length ? (
           projects.map((p) => (
             <div key={p.id} className="flex items-center gap-2 px-2 py-1.5 text-[12.5px]">
@@ -818,7 +816,7 @@ function ProjectsModal({
             </div>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#898781] px-2 py-2">No projects assigned yet.</p>
+          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No projects assigned yet.</p>
         )}
       </div>
     </Modal>
@@ -921,37 +919,37 @@ function ProjectSummaryModal({
       footer={<ModalButton onClick={onClose}>Close</ModalButton>}
     >
       <div className="flex items-center gap-2 mb-3">
-        <button className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]" onClick={() => nav(-1)}>
+        <button className="btn btn-sm" onClick={() => nav(-1)}>
           ←
         </button>
         <strong className="min-w-[160px] text-center inline-block text-[13px]">{label}</strong>
-        <button className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px]" onClick={() => nav(1)}>
+        <button className="btn btn-sm" onClick={() => nav(1)}>
           →
         </button>
-        <button className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] text-[#898781]" onClick={() => nav(0)}>
+        <button className="btn btn-sm text-[#77756f]" onClick={() => nav(0)}>
           {view === "week" ? "This week" : "Today"}
         </button>
       </div>
       {loadError ? (
         <p className="text-[12.5px] text-[#d03b3b]">{loadError}</p>
       ) : isPending && !totals ? (
-        <p className="text-[12.5px] text-[#898781]">Loading…</p>
+        <p className="text-[12.5px] text-[#77756f]">Loading…</p>
       ) : (
-        <div className="border border-[#e1e0d9] rounded-lg overflow-hidden">
+        <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
           <table className="w-full text-[12.5px] border-collapse">
             <thead className="bg-[#f3f2ee]">
               <tr>
-                <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Project</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">1/2 hrs</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Hours</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">
+                <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
+                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">1/2 hrs</th>
+                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
+                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">
                   Days (÷{standardDayHours}h)
                 </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.project.id} className={`border-t border-[#e1e0d9] ${r.reason ? "text-[#898781]" : ""}`}>
+                <tr key={r.project.id} className={`border-t border-[#e7e6df] ${r.reason ? "text-[#77756f]" : ""}`}>
                   <td className="px-2.5 py-1">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: r.project.color }} />
@@ -966,7 +964,7 @@ function ProjectSummaryModal({
                   <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(r.days)}</td>
                 </tr>
               ))}
-              <tr className="border-t border-[#e1e0d9] bg-[#f3f2ee]">
+              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
                 <td className="px-2.5 py-1 font-semibold">Total</td>
                 <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{totHH}</td>
                 <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totHH * 0.5)}</td>
@@ -1045,7 +1043,7 @@ function WindowEditorModal({
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           Show from
           <select
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             value={start}
             onChange={(e) => setStart(Number(e.target.value))}
           >
@@ -1061,7 +1059,7 @@ function WindowEditorModal({
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           Show until
           <select
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             value={end}
             onChange={(e) => setEnd(Number(e.target.value))}
           >
@@ -1140,16 +1138,16 @@ function LeadsModal({
   return (
     <div className="fixed inset-0 bg-black/35 flex items-start justify-center z-50 pt-16 px-4" onClick={onClose}>
       <div
-        className="relative bg-[#fcfcfb] border border-[#c3c2b7] rounded-xl p-4.5 max-w-[560px] w-full max-h-[80vh] overflow-y-auto"
+        className="relative bg-[#fcfcfb] border border-[#d8d6ce] rounded-xl p-4.5 max-w-[560px] w-full max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="absolute top-2.5 right-2.5 w-7 h-7 text-[#898781]" onClick={onClose}>
+        <button className="absolute top-2.5 right-2.5 w-7 h-7 text-[#77756f]" onClick={onClose}>
           ×
         </button>
         <div className="flex items-center gap-2 mb-3">
           <span className="w-2.5 h-2.5 rounded-sm" style={{ background: project.color }} />
           <select
-            className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[13px] font-semibold"
+            className="input input-sm"
             value={project.id}
             onChange={(e) => {
               const p = projects.find((x) => x.id === e.target.value);
@@ -1162,15 +1160,15 @@ function LeadsModal({
               </option>
             ))}
           </select>
-          <span className="text-[12px] text-[#898781]">leads</span>
+          <span className="text-[12px] text-[#77756f]">leads</span>
         </div>
 
         <div className="flex flex-col gap-1 mb-3">
           {projectLeads.length === 0 && (
-            <p className="text-[12.5px] text-[#898781]">No leads logged for this project this month yet.</p>
+            <p className="text-[12.5px] text-[#77756f]">No leads logged for this project this month yet.</p>
           )}
           {projectLeads.map((l) => (
-            <div key={l.id} className="flex items-center gap-1.5 border border-[#e1e0d9] rounded-md px-2 py-1">
+            <div key={l.id} className="flex items-center gap-1.5 border border-[#e7e6df] rounded-md px-2 py-1">
               <input
                 className="flex-1 border-none bg-transparent text-[13px] focus:outline-none"
                 defaultValue={l.name}
@@ -1179,7 +1177,7 @@ function LeadsModal({
               />
               <input
                 type="date"
-                className="border-none bg-transparent text-[12px] text-[#898781] w-[112px]"
+                className="border-none bg-transparent text-[12px] text-[#77756f] w-[112px]"
                 defaultValue={l.lead_date ?? ""}
                 min={isAdmin ? undefined : first}
                 max={isAdmin ? undefined : last}
@@ -1194,7 +1192,7 @@ function LeadsModal({
                 }
               />
               <select
-                className="border-none bg-transparent text-[12px] text-[#898781]"
+                className="border-none bg-transparent text-[12px] text-[#77756f]"
                 defaultValue={l.type}
                 disabled={!canEdit}
                 onChange={(e) => handleUpdate(l.id, l.name, e.target.value)}
@@ -1215,11 +1213,11 @@ function LeadsModal({
         </div>
 
         {canEdit && (
-          <div className="flex gap-1.5 flex-wrap items-end border-t border-[#e1e0d9] pt-3">
+          <div className="flex gap-1.5 flex-wrap items-end border-t border-[#e7e6df] pt-3">
             <label className="flex flex-col gap-1 text-[12px] text-[#52514e] flex-1 min-w-[140px]">
               Name
               <input
-                className="rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]"
+                className="input input-sm"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Lead name"
@@ -1228,7 +1226,7 @@ function LeadsModal({
             <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
               Type
               <select
-                className="rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]"
+                className="input input-sm"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
               >
@@ -1243,7 +1241,7 @@ function LeadsModal({
               Date
               <input
                 type="date"
-                className="rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]"
+                className="input input-sm"
                 value={newDate}
                 min={first}
                 max={last}
@@ -1251,7 +1249,7 @@ function LeadsModal({
               />
             </label>
             <button
-              className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+              className="btn btn-primary"
               onClick={handleAdd}
               disabled={isPending}
             >

@@ -71,11 +71,11 @@ export default function ProjectsPanel({
     <div>
       <div className="flex items-baseline justify-between mb-4">
         <div>
-          <h2 className="text-[19px] font-semibold">Projects</h2>
-          <p className="text-[12.5px] text-[#898781] mt-0.5">{projects.length} projects</p>
+          <h2 className="page-title">Projects</h2>
+          <p className="text-[12.5px] text-[#77756f] mt-0.5">{projects.length} projects</p>
         </div>
         <button
-          className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+          className="btn btn-primary"
           onClick={() => {
             setShowAdd((v) => !v);
             setEditingId(null);
@@ -88,11 +88,11 @@ export default function ProjectsPanel({
       {groups}
 
       {showAdd && (
-        <div className="border border-[#e1e0d9] rounded-lg p-3.5 mb-4 bg-[#f3f2ee] flex items-end gap-2.5 flex-wrap">
+        <div className="border border-[#e7e6df] rounded-lg p-3.5 mb-4 bg-[#f3f2ee] flex items-end gap-2.5 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
             Name
             <input
-              className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+              className="input input-sm"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -107,7 +107,7 @@ export default function ProjectsPanel({
             />
           </label>
           <button
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+            className="btn btn-primary"
             disabled={isPending}
             onClick={handleAdd}
           >
@@ -120,39 +120,29 @@ export default function ProjectsPanel({
         <input
           type="text"
           placeholder="Search projects…"
-          className="rounded-md border border-[#c3c2b7] px-2.5 py-1.5 text-[13px] min-w-[200px]"
+          className="input min-w-[200px]"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="flex gap-1.5">
-          <button
-            className={`rounded-md px-2.5 py-1 text-[12.5px] ${
-              statusFilter === "active" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-            }`}
-            onClick={() => setStatusFilter("active")}
-          >
+        <div className="seg" role="group" aria-label="Status">
+          <button className={statusFilter === "active" ? "on" : ""} aria-pressed={statusFilter === "active"} onClick={() => setStatusFilter("active")}>
             Active
           </button>
-          <button
-            className={`rounded-md px-2.5 py-1 text-[12.5px] ${
-              statusFilter === "archived" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-            }`}
-            onClick={() => setStatusFilter("archived")}
-          >
+          <button className={statusFilter === "archived" ? "on" : ""} aria-pressed={statusFilter === "archived"} onClick={() => setStatusFilter("archived")}>
             Archived
           </button>
         </div>
       </div>
 
-      <div className="border border-[#e1e0d9] rounded-lg overflow-hidden">
+      <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
         <table className="w-full text-[12.5px] border-collapse">
           <thead>
-            <tr className="border-b border-[#c3c2b7] bg-[#f3f2ee]">
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Project</th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">
+            <tr className="border-b border-[#d8d6ce] bg-[#f3f2ee]">
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Project</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">
                 Assigned agents
               </th>
-              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#898781]">Actions</th>
+              <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#77756f]">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -164,7 +154,7 @@ export default function ProjectsPanel({
                 <Fragment key={p.id}>
                   <tr
                     data-proj-row={p.id}
-                    className="border-b border-[#e1e0d9] hover:bg-[#f3f2ee] cursor-pointer"
+                    className="border-b border-[#e7e6df] hover:bg-[#f3f2ee] cursor-pointer"
                     onClick={() => {
                       setEditingId(editingId === p.id ? null : p.id);
                       setShowAdd(false);
@@ -175,7 +165,7 @@ export default function ProjectsPanel({
                         <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: p.color }} />
                         {p.name}
                         {!p.active && (
-                          <span className="rounded-full bg-[#ececE6] text-[#898781] text-[11px] px-2 py-0.5">
+                          <span className="rounded-full bg-[#ececE6] text-[#77756f] text-[11px] px-2 py-0.5">
                             archived
                           </span>
                         )}
@@ -184,18 +174,18 @@ export default function ProjectsPanel({
                     <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
                       {assignedAgents.length ? (
                         <button
-                          className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px]"
+                          className="btn btn-sm"
                           onClick={() => setAssignedAgentsFor(p)}
                         >
                           View assigned agents
                         </button>
                       ) : (
-                        <span className="text-[#898781]">none</span>
+                        <span className="text-[#77756f]">none</span>
                       )}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <button
-                        className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] mr-1.5"
+                        className="btn btn-sm mr-1.5"
                         disabled={isPending}
                         onClick={() =>
                           startTransition(async () => {
@@ -207,7 +197,7 @@ export default function ProjectsPanel({
                         {p.active ? "Archive" : "Restore"}
                       </button>
                       <button
-                        className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] text-[#d03b3b]"
+                        className="btn btn-sm text-[#d03b3b]"
                         onClick={() => setDeleteTarget(p)}
                       >
                         Delete
@@ -215,7 +205,7 @@ export default function ProjectsPanel({
                     </td>
                   </tr>
                   {editingId === p.id && (
-                    <tr className="border-b border-[#e1e0d9] bg-[#f9f9f7]">
+                    <tr className="border-b border-[#e7e6df] bg-[#f9f9f7]">
                       <td colSpan={3} className="p-3.5">
                         <ProjectEditForm
                           project={p}
@@ -231,7 +221,7 @@ export default function ProjectsPanel({
             })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-6 text-center text-[#898781]">
+                <td colSpan={3} className="px-3 py-6 text-center text-[#77756f]">
                   No {statusFilter} projects{search ? " match your search" : ""}.
                 </td>
               </tr>
@@ -304,7 +294,7 @@ function ProjectEditForm({
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           Name
           <input
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -319,7 +309,7 @@ function ProjectEditForm({
           />
         </label>
         <button
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[12.5px]"
+          className="btn btn-sm"
           disabled={isPending}
           onClick={save}
         >
@@ -374,7 +364,7 @@ function AssignedAgentsModal({
 
   return (
     <Modal title={`Assigned to ${project.name}`} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e1e0d9] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
         {assigned.length ? (
           assigned.map((a) => (
             <ListRow key={a.id}>
@@ -399,7 +389,7 @@ function AssignedAgentsModal({
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#898781] px-2 py-2">No agents assigned yet.</p>
+          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No agents assigned yet.</p>
         )}
       </div>
     </Modal>

@@ -83,43 +83,43 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
   return (
     <div className="max-w-[1100px]">
       <MarkSeen changedAt={flag && !flag.seen_at ? (flag.changed_at as string) : null} />
-      <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold tracking-tight">
+      <h2 className="page-title mb-1 flex items-center gap-2">
         Schedule and Lead Summary <HelpLink to="schedule-view" />
       </h2>
-      <p className="text-[13px] text-[#898781] mb-1">Your hours for each campaign you&apos;re assigned to, week by week.</p>
+      <p className="text-[13px] text-[#77756f] mb-1">Your hours for each campaign you&apos;re assigned to, week by week.</p>
       <p className="text-[12.5px] text-[#52514e] mb-4">These numbers are subject to change - please review daily to stay up to date</p>
 
-      {campaigns.length === 0 && <p className="text-sm text-[#898781]">You have no assigned campaigns yet.</p>}
+      {campaigns.length === 0 && <p className="text-sm text-[#77756f]">You have no assigned campaigns yet.</p>}
       <div className="flex flex-col gap-4">
         {campaigns.map((p) => {
           const ws = weeksBy.get(p.id) ?? [];
           const total = ws.reduce((s, w) => s + (hoursOf.get(w.id) ?? 0), 0);
           const totalLogged = ws.reduce((s, w) => s + (loggedOf.get(w.id) ?? 0), 0);
           return (
-            <section key={p.id} className="rounded-lg border border-[#e1e0d9] bg-white">
-              <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e1e0d9]">
+            <section key={p.id} className="rounded-lg border border-[#e7e6df] bg-white">
+              <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e7e6df]">
                 <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: p.color }} />
                 <h3 className="text-[14px] font-semibold mr-auto">{p.name}</h3>
               </header>
               <div className="p-3 overflow-x-auto">
                 {ws.length === 0 ? (
-                  <p className="text-[13px] text-[#898781]">No weeks have been set up for this campaign yet.</p>
+                  <p className="text-[13px] text-[#77756f]">No weeks have been set up for this campaign yet.</p>
                 ) : (
                   <table className="text-[13px] border-separate border-spacing-0 min-w-full">
                     <thead>
                       <tr>
-                        <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[140px]">Agent</th>
+                        <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[140px]">Agent</th>
                         {ws.map((w) => (
                           <th
                             key={w.id}
-                            className={`px-2 py-1.5 border-b border-[#e1e0d9] text-[12px] font-semibold min-w-[120px] ${
+                            className={`px-2 py-1.5 border-b border-[#e7e6df] text-[12px] font-semibold min-w-[120px] ${
                               w.start_date <= today && today <= w.end_date ? "bg-[#e8f0fb] text-[#2a78d6]" : ""
                             }`}
                           >
                             {fmtRange(w.start_date, w.end_date)}
                           </th>
                         ))}
-                        <th className="px-2 py-1.5 border-b border-[#e1e0d9] text-right min-w-[70px]">Total</th>
+                        <th className="px-2 py-1.5 border-b border-[#e7e6df] text-right min-w-[70px]">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -128,12 +128,12 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
                         {ws.map((w) => (
                           <td key={w.id} className="px-2 py-1.5 text-center tabular-nums">
                             {hoursOf.has(w.id) ? fmtHrs(hoursOf.get(w.id)!) : "–"}
-                            <div className="text-[11px] text-[#898781]">logged {fmtHrs(loggedOf.get(w.id) ?? 0)}</div>
+                            <div className="text-[11px] text-[#77756f]">logged {fmtHrs(loggedOf.get(w.id) ?? 0)}</div>
                           </td>
                         ))}
                         <td className="px-2 py-1.5 text-right font-semibold tabular-nums">
                           {fmtHrs(total)}
-                          <div className="text-[11px] font-normal text-[#898781]">logged {fmtHrs(totalLogged)}</div>
+                          <div className="text-[11px] font-normal text-[#77756f]">logged {fmtHrs(totalLogged)}</div>
                         </td>
                       </tr>
                     </tbody>
@@ -146,12 +146,12 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
       </div>
 
       {bonusRows.length > 0 && (
-        <section className="mt-6 rounded-lg border border-[#e1e0d9] bg-white">
-          <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e1e0d9]">
+        <section className="mt-6 rounded-lg border border-[#e7e6df] bg-white">
+          <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e7e6df]">
             <h3 className="text-[14px] font-semibold mr-auto">Lead bonuses</h3>
             <Link
               href={`/assigned-hours?month=${addMonthsYm(month, -1)}`}
-              className="rounded-md border border-[#c3c2b7] px-2 py-0.5 text-[12.5px] hover:bg-[#f3f2ee]"
+              className="btn btn-sm"
               aria-label="Previous month"
             >
               ‹
@@ -159,7 +159,7 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
             <span className="text-[13px] font-medium min-w-[110px] text-center">{monthLabelLong(month)}</span>
             <Link
               href={`/assigned-hours?month=${addMonthsYm(month, 1)}`}
-              className="rounded-md border border-[#c3c2b7] px-2 py-0.5 text-[12.5px] hover:bg-[#f3f2ee]"
+              className="btn btn-sm"
               aria-label="Next month"
             >
               ›
@@ -169,10 +169,10 @@ export default async function AssignedHoursPage({ searchParams }: { searchParams
             <table className="text-[13px] border-separate border-spacing-0 min-w-full">
               <thead>
                 <tr>
-                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9]">Campaign</th>
-                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9]">Lead type</th>
-                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9]">Name</th>
-                  <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e1e0d9]">Bonus</th>
+                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df]">Campaign</th>
+                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df]">Lead type</th>
+                  <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df]">Name</th>
+                  <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e7e6df]">Bonus</th>
                 </tr>
               </thead>
               <tbody>

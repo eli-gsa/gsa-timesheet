@@ -15,7 +15,7 @@ export default function FormatPicker({
   return (
     <div className="flex items-center gap-2 text-[12px] text-[#52514e]">
       {label && <span>{label}</span>}
-      <div className="inline-flex rounded-md border border-[#c3c2b7] bg-white p-0.5 text-[12.5px]" role="radiogroup" aria-label={label}>
+      <div className="seg" role="radiogroup" aria-label={label}>
         {FORMAT_LABELS.map((f) => (
           <button
             key={f.key}
@@ -23,7 +23,7 @@ export default function FormatPicker({
             role="radio"
             aria-checked={value === f.key}
             onClick={() => onChange(f.key)}
-            className={`rounded px-2.5 py-1 ${value === f.key ? "bg-[#2a78d6] text-white font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+            className={value === f.key ? "on" : ""}
           >
             {f.label}
           </button>

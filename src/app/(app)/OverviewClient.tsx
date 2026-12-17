@@ -48,8 +48,8 @@ export default function OverviewClient({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="text-[19px] font-semibold">Overview</h2>
-        <p className="text-[12.5px] text-[#898781] mt-0.5">{monthLabel}</p>
+        <h2 className="page-title">Overview</h2>
+        <p className="text-[12.5px] text-[#77756f] mt-0.5">{monthLabel}</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6">
@@ -82,28 +82,18 @@ export default function OverviewClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div
-          className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4 cursor-pointer hover:border-[#c3c2b7]"
+          className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 cursor-pointer hover:border-[#d8d6ce]"
           title="Click to zoom in"
           onClick={() => byProject.length && setModal("project-chart")}
         >
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13.5px] font-semibold">Hours by Project: {monthLabel}</h3>
             {byProject.length > 0 && (
-              <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                <button
-                  className={`rounded-md px-2 py-0.5 text-[11.5px] ${
-                    chartType === "bar" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-                  }`}
-                  onClick={() => setChartType("bar")}
-                >
+              <div className="seg seg-sm" onClick={(e) => e.stopPropagation()}>
+                <button className={chartType === "bar" ? "on" : ""} aria-pressed={chartType === "bar"} onClick={() => setChartType("bar")}>
                   Bar
                 </button>
-                <button
-                  className={`rounded-md px-2 py-0.5 text-[11.5px] ${
-                    chartType === "pie" ? "bg-[#2a78d6] text-white" : "border border-[#c3c2b7] bg-white"
-                  }`}
-                  onClick={() => setChartType("pie")}
-                >
+                <button className={chartType === "pie" ? "on" : ""} aria-pressed={chartType === "pie"} onClick={() => setChartType("pie")}>
                   Pie
                 </button>
               </div>
@@ -116,12 +106,12 @@ export default function OverviewClient({
               <BarChartV data={byProject} fmt={fmtHours} xLabel="Project" yLabel="Hours" />
             )
           ) : (
-            <p className="text-[12.5px] text-[#898781]">No hours logged yet this month.</p>
+            <p className="text-[12.5px] text-[#77756f]">No hours logged yet this month.</p>
           )}
         </div>
 
         <div
-          className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4 cursor-pointer hover:border-[#c3c2b7]"
+          className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 cursor-pointer hover:border-[#d8d6ce]"
           title="Click to zoom in"
           onClick={() => setModal("daily-chart")}
         >
@@ -217,13 +207,13 @@ function StatTile({
 }) {
   return (
     <div
-      className={`bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg px-3.5 py-3 ${
-        onClick ? "cursor-pointer hover:border-[#c3c2b7]" : ""
+      className={`bg-[#fcfcfb] border border-[#e7e6df] rounded-lg px-3.5 py-3 ${
+        onClick ? "cursor-pointer hover:border-[#d8d6ce]" : ""
       }`}
       title={title}
       onClick={onClick}
     >
-      <div className="text-[11.5px] text-[#898781]">{label}</div>
+      <div className="text-[11.5px] text-[#77756f]">{label}</div>
       <div className="text-[24px] font-semibold mt-0.5 tabular-nums">{value}</div>
     </div>
   );
@@ -260,18 +250,18 @@ function HoursBreakdownModal({
       footer={<ModalButton onClick={onClose}>Close</ModalButton>}
     >
       <h4 className="text-[12.5px] font-semibold mb-1.5">Hours per caller</h4>
-      <div className="border border-[#e1e0d9] rounded-lg overflow-hidden mb-4">
+      <div className="border border-[#e7e6df] rounded-lg overflow-hidden mb-4">
         <table className="w-full text-[12.5px] border-collapse">
           <thead className="bg-[#f3f2ee]">
             <tr>
-              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Agent</th>
-              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Hours</th>
+              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Agent</th>
+              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
             </tr>
           </thead>
           <tbody>
             {byAgent.length ? (
               byAgent.map((a) => (
-                <tr key={a.id} className="border-t border-[#e1e0d9]">
+                <tr key={a.id} className="border-t border-[#e7e6df]">
                   <td className="px-2.5 py-1">
                     <button className="text-[#2a78d6] hover:underline" onClick={() => gotoAgent(a.id)}>
                       {a.label}
@@ -282,13 +272,13 @@ function HoursBreakdownModal({
               ))
             ) : (
               <tr>
-                <td colSpan={2} className="px-2.5 py-2 text-[#898781]">
+                <td colSpan={2} className="px-2.5 py-2 text-[#77756f]">
                   No hours logged yet.
                 </td>
               </tr>
             )}
             {byAgent.length > 0 && (
-              <tr className="border-t border-[#e1e0d9] bg-[#f3f2ee]">
+              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
                 <td className="px-2.5 py-1 font-semibold">Total</td>
                 <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
               </tr>
@@ -298,18 +288,18 @@ function HoursBreakdownModal({
       </div>
 
       <h4 className="text-[12.5px] font-semibold mb-1.5">Hours per project</h4>
-      <div className="border border-[#e1e0d9] rounded-lg overflow-hidden">
+      <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
         <table className="w-full text-[12.5px] border-collapse">
           <thead className="bg-[#f3f2ee]">
             <tr>
-              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Project</th>
-              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#898781]">Hours</th>
+              <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
+              <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
             </tr>
           </thead>
           <tbody>
             {byProject.length ? (
               byProject.map((p) => (
-                <tr key={p.id} className="border-t border-[#e1e0d9]">
+                <tr key={p.id} className="border-t border-[#e7e6df]">
                   <td className="px-2.5 py-1">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
@@ -323,13 +313,13 @@ function HoursBreakdownModal({
               ))
             ) : (
               <tr>
-                <td colSpan={2} className="px-2.5 py-2 text-[#898781]">
+                <td colSpan={2} className="px-2.5 py-2 text-[#77756f]">
                   No hours logged yet.
                 </td>
               </tr>
             )}
             {byProject.length > 0 && (
-              <tr className="border-t border-[#e1e0d9] bg-[#f3f2ee]">
+              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
                 <td className="px-2.5 py-1 font-semibold">Total</td>
                 <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totalHours)}</td>
               </tr>
@@ -361,7 +351,7 @@ function AgentListModal({
   }
   return (
     <Modal title={title} subtitle={subtitle} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e1e0d9] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
         {agents.length ? (
           agents.map((a) => (
             <ListRow key={a.id}>
@@ -371,11 +361,11 @@ function AgentListModal({
                   {a.name}
                 </button>
               </span>
-              {showHours && <span className="text-[#898781] tabular-nums">{fmtHours(a.hours ?? 0)} h</span>}
+              {showHours && <span className="text-[#77756f] tabular-nums">{fmtHours(a.hours ?? 0)} h</span>}
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#898781] px-2 py-2">No agents to show.</p>
+          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No agents to show.</p>
         )}
       </div>
     </Modal>
@@ -400,7 +390,7 @@ function ProjectListModal({
   }
   return (
     <Modal title={title} subtitle={subtitle} onClose={onClose} footer={<ModalButton onClick={onClose}>Close</ModalButton>}>
-      <div className="max-h-[280px] overflow-y-auto border border-[#e1e0d9] rounded-lg p-1">
+      <div className="max-h-[280px] overflow-y-auto border border-[#e7e6df] rounded-lg p-1">
         {projects.length ? (
           projects.map((p) => (
             <ListRow key={p.id}>
@@ -413,7 +403,7 @@ function ProjectListModal({
             </ListRow>
           ))
         ) : (
-          <p className="text-[12.5px] text-[#898781] px-2 py-2">No active projects.</p>
+          <p className="text-[12.5px] text-[#77756f] px-2 py-2">No active projects.</p>
         )}
       </div>
     </Modal>

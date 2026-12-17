@@ -265,17 +265,17 @@ export default function ReportsClient({
   return (
     <div>
       <div className="flex items-baseline justify-between mb-4 flex-wrap gap-2">
-        <h2 className="text-[19px] font-semibold">Reports</h2>
-        <span className="text-[12px] text-[#898781]">Dates and times are UK time</span>
+        <h2 className="page-title">Reports</h2>
+        <span className="text-[12px] text-[#77756f]">Dates and times are UK time</span>
       </div>
 
-      <div className="flex items-end gap-2.5 flex-wrap bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-3 mb-4">
+      <div className="flex items-end gap-2.5 flex-wrap bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-3 mb-4">
         <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           From
           <input
             type="date"
             defaultValue={from}
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             onChange={(e) => setParam("from", e.target.value)}
           />
         </label>
@@ -284,7 +284,7 @@ export default function ReportsClient({
           <input
             type="date"
             defaultValue={to}
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             onChange={(e) => setParam("to", e.target.value)}
           />
         </label>
@@ -292,7 +292,7 @@ export default function ReportsClient({
           Person
           <select
             defaultValue={agentFilter}
-            className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             onChange={(e) => setParam("agent", e.target.value)}
           >
             <option value="all">All agents</option>
@@ -317,7 +317,7 @@ export default function ReportsClient({
             {dirty && (
               <button
                 onClick={applySelection}
-                className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[12.5px] font-semibold"
+                className="btn btn-primary btn-sm"
               >
                 Apply
               </button>
@@ -326,12 +326,12 @@ export default function ReportsClient({
         </div>
         <div className="flex flex-col gap-1 text-[12px] text-[#52514e]">
           View
-          <div className="inline-flex rounded-md border border-[#c3c2b7] bg-white p-0.5 text-[12.5px]">
+          <div className="seg">
             {(["segmented", "combined"] as const).map((v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`rounded px-2.5 py-1 capitalize ${view === v ? "bg-[#2a78d6] text-white font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+                className={`capitalize ${view === v ? "on" : ""}`}
               >
                 {v}
               </button>
@@ -341,7 +341,7 @@ export default function ReportsClient({
         <div className="ml-auto flex items-center gap-2">
           <FormatPicker value={format} onChange={setFormat} />
           <button
-            className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] font-semibold disabled:opacity-60"
+            className="btn"
             onClick={doExport}
             disabled={exporting}
           >
@@ -358,43 +358,43 @@ export default function ReportsClient({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">
-        <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+        <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
           <h3 className="text-[13.5px] font-semibold mb-3">Hours by project</h3>
           {computed.byProjData.length ? (
             <BarChartH data={computed.byProjData} fmt={fmtHours} />
           ) : (
-            <p className="text-[12.5px] text-[#898781]">No data.</p>
+            <p className="text-[12.5px] text-[#77756f]">No data.</p>
           )}
         </div>
-        <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+        <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
           <h3 className="text-[13.5px] font-semibold mb-3">Per-person hours (utilization)</h3>
           {computed.byPersonData.length ? (
             <BarChartH data={computed.byPersonData} fmt={fmtHours} />
           ) : (
-            <p className="text-[12.5px] text-[#898781]">No data.</p>
+            <p className="text-[12.5px] text-[#77756f]">No data.</p>
           )}
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4 mb-5">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-5">
         <h3 className="text-[13.5px] font-semibold mb-3">Hours by person × project</h3>
         {computed.persons.length && computed.projs.length ? (
-          <div className="overflow-x-auto border border-[#e1e0d9] rounded-lg">
+          <div className="overflow-x-auto border border-[#e7e6df] rounded-lg">
             <table className="w-full text-[12.5px] border-collapse">
               <thead className="bg-[#f3f2ee]">
                 <tr>
-                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] border-b border-[#c3c2b7]">
+                  <th className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
                     Agent
                   </th>
                   {computed.projs.map((p) => (
                     <th
                       key={p.id}
-                      className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] border-b border-[#c3c2b7]"
+                      className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]"
                     >
                       {p.name}
                     </th>
                   ))}
-                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] border-b border-[#c3c2b7]">
+                  <th className="text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] border-b border-[#d8d6ce]">
                     Total
                   </th>
                 </tr>
@@ -403,7 +403,7 @@ export default function ReportsClient({
                 {computed.persons.map((u) => {
                   let rowTotal = 0;
                   return (
-                    <tr key={u.id} className="border-b border-[#e1e0d9]">
+                    <tr key={u.id} className="border-b border-[#e7e6df]">
                       <td className="px-2.5 py-1.5">{u.name}</td>
                       {computed.projs.map((p) => {
                         const v = computed.pivot.get(`${u.id}|${p.id}`) ?? 0;
@@ -437,13 +437,13 @@ export default function ReportsClient({
             </table>
           </div>
         ) : (
-          <p className="text-[12.5px] text-[#898781]">No entries in this range.</p>
+          <p className="text-[12.5px] text-[#77756f]">No entries in this range.</p>
         )}
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4 mb-5">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-5">
         <h3 className="text-[13.5px] font-semibold mb-3">
-          Hours by project over time <span className="font-normal text-[#898781]">(by {computed.bucket})</span>
+          Hours by project over time <span className="font-normal text-[#77756f]">(by {computed.bucket})</span>
         </h3>
         {computed.trendSeries.length ? (
           <>
@@ -451,14 +451,14 @@ export default function ReportsClient({
             <ChartLegend items={computed.trendSeries.map((s) => ({ name: s.name, color: s.color }))} />
           </>
         ) : (
-          <p className="text-[12.5px] text-[#898781]">No data.</p>
+          <p className="text-[12.5px] text-[#77756f]">No data.</p>
         )}
       </div>
 
       <h3 className="text-[14.5px] font-semibold mb-2.5 mt-5">Automatic monthly breakdown</h3>
       {computed.monthly.length ? (
         computed.monthly.map((m) => (
-          <div key={m.month} className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4 mb-2.5">
+          <div key={m.month} className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4 mb-2.5">
             <div className="flex justify-between items-baseline">
               <h4 className="text-[13.5px] font-semibold">{monthLabel(m.month)}</h4>
               <span className="tabular-nums font-semibold text-[13px]">{fmtHours(m.total)} h</span>
@@ -467,7 +467,7 @@ export default function ReportsClient({
           </div>
         ))
       ) : (
-        <p className="text-[12.5px] text-[#898781]">No entries in range.</p>
+        <p className="text-[12.5px] text-[#77756f]">No entries in range.</p>
       )}
     </div>
   );
@@ -475,8 +475,8 @@ export default function ReportsClient({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg px-3.5 py-3">
-      <div className="text-[11.5px] text-[#898781]">{label}</div>
+    <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg px-3.5 py-3">
+      <div className="text-[11.5px] text-[#77756f]">{label}</div>
       <div className="text-[22px] font-semibold mt-0.5 tabular-nums">{value}</div>
     </div>
   );

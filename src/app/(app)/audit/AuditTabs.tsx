@@ -19,7 +19,7 @@ export default function AuditTabs({ active, unreviewed }: { active: "changes" | 
     </Link>
   );
   return (
-    <div className="mb-4 flex gap-1 border-b border-[#e1e0d9]">
+    <div className="mb-4 flex gap-1 border-b border-[#e7e6df]">
       {tab("changes", "/audit", "Changes")}
       {tab("feedback", "/audit?view=feedback", "Feedback", unreviewed)}
     </div>

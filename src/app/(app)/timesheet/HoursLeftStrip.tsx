@@ -39,7 +39,7 @@ export default function HoursLeftStrip({ items }: { items: HoursLeftItem[] }) {
   return (
     <div className="mb-3 grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
       {items.map((it) => (
-        <div key={it.projectId} className="rounded-lg border border-[#e1e0d9] bg-white px-3 py-2.5">
+        <div key={it.projectId} className="rounded-lg border border-[#e7e6df] bg-white px-3 py-2.5">
           <div className="flex items-center gap-2 mb-1.5">
             <span className="inline-block w-2.5 h-2.5 rounded-full shrink-0" style={{ background: it.color }} />
             <span className="text-[13px] font-semibold truncate">{it.name}</span>

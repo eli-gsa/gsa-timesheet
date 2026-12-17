@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { submitGuideFeedback } from "@/lib/actions/guide";
 import { searchGuide, highlightRuns } from "@/lib/guide/search";
 import { guidePdfName } from "@/lib/guide/format";
+import GuideEditor from "./editor/GuideEditor";
 import {
   CONTACT_LABEL,
   type Block,
   type Callout,
   type Contact,
   type Guide,
+  type GuideImage,
   type GuideItem,
   type Section,
 } from "@/lib/guide/types";
@@ -48,7 +51,7 @@ function BlockView({ b }: { b: Block }) {
       </p>
     );
   if (b.t === "h")
-    return <h4 className="mt-1 text-[12px] font-bold uppercase tracking-wide text-[#898781]">{b.text}</h4>;
+    return <h4 className="mt-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{b.text}</h4>;
   if (b.t === "list") {
     const Tag = b.ordered ? "ol" : "ul";
     return (
@@ -65,14 +68,14 @@ function BlockView({ b }: { b: Block }) {
   }
   if (b.t === "code")
     return (
-      <pre className="overflow-x-auto rounded-md border border-[#e1e0d9] bg-[#f6f5f1] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#2c2b28]">
+      <pre className="overflow-x-auto rounded-md border border-[#e7e6df] bg-[#f6f5f1] px-3 py-2 font-mono text-[12px] leading-relaxed text-[#2c2b28]">
         {b.text}
       </pre>
     );
   if (b.t === "table") {
     const total = (b.widths ?? b.head.map(() => 1)).reduce((a, c) => a + c, 0);
     return (
-      <div className="overflow-x-auto rounded-md border border-[#e1e0d9]">
+      <div className="overflow-x-auto rounded-md border border-[#e7e6df]">
         <table className="w-full border-collapse text-[12.5px]">
           <thead className="bg-[#f3f2ee]">
             <tr>
@@ -80,7 +83,7 @@ function BlockView({ b }: { b: Block }) {
                 <th
                   key={i}
                   style={{ width: `${((b.widths?.[i] ?? 1) / total) * 100}%` }}
-                  className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-[#898781]"
+                  className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-[#77756f]"
                 >
                   {h}
                 </th>
@@ -104,10 +107,10 @@ function BlockView({ b }: { b: Block }) {
   }
   // layers: stacked rows of boxes joined by captioned arrows
   return (
-    <div className="flex flex-col items-center gap-0 rounded-lg border border-[#e1e0d9] bg-[#fcfcfb] p-4">
+    <div className="flex flex-col items-center gap-0 rounded-lg border border-[#e7e6df] bg-[#fcfcfb] p-4">
       {b.layers.map((l, i) => (
         <div key={i} className="flex w-full flex-col items-center">
-          {l.label && <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#898781]">{l.label}</div>}
+          {l.label && <div className="mb-1 text-[10.5px] font-bold uppercase tracking-wide text-[#77756f]">{l.label}</div>}
           <div className="flex w-full flex-wrap justify-center gap-3">
             {l.nodes.map((n, k) => (
               <div
@@ -120,7 +123,7 @@ function BlockView({ b }: { b: Block }) {
             ))}
           </div>
           {i < b.layers.length - 1 && (
-            <div className="my-1.5 flex flex-col items-center text-[11.5px] text-[#898781]">
+            <div className="my-1.5 flex flex-col items-center text-[11.5px] text-[#77756f]">
               <span aria-hidden className="text-[16px] leading-none text-[#2a78d6]">
                 ↓
               </span>
@@ -172,13 +175,13 @@ function Feedback({ guide, item }: { guide: Guide["id"]; item: GuideItem }) {
           <span>Was this helpful?</span>
           <button
             onClick={() => send(true)}
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-0.5 hover:bg-[#f3f2ee]"
+            className="btn btn-sm"
           >
             Yes
           </button>
           <button
             onClick={() => setState("no")}
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-0.5 hover:bg-[#f3f2ee]"
+            className="btn btn-sm"
           >
             No
           </button>
@@ -194,20 +197,20 @@ function Feedback({ guide, item }: { guide: Guide["id"]; item: GuideItem }) {
             maxLength={1000}
             onChange={(e) => setComment(e.target.value)}
             rows={3}
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px]"
+            className="input"
           />
           <div className="flex gap-2">
             <button
               disabled={state === "sending"}
               onClick={() => send(false, comment)}
-              className="rounded-md bg-[#2a78d6] px-3 py-1 font-semibold text-white hover:bg-[#2269bd] disabled:opacity-60"
+              className="btn btn-primary btn-sm"
             >
               {state === "sending" ? "Sending..." : "Send"}
             </button>
             <button
               disabled={state === "sending"}
               onClick={() => setState("idle")}
-              className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1 hover:bg-[#f3f2ee]"
+              className="btn btn-sm"
             >
               Cancel
             </button>
@@ -218,18 +221,39 @@ function Feedback({ guide, item }: { guide: Guide["id"]; item: GuideItem }) {
   );
 }
 
+// A screenshot: half width, rounded frame, soft shadow, caption below. Numbers drawn
+// on the picture (markers) are explained in the caption.
+function Figure({ im }: { im: GuideImage }) {
+  return (
+    <figure className="w-full sm:w-1/2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`/help/image/${im.id}`}
+        alt={im.caption || "Screenshot"}
+        width={im.w}
+        height={im.h}
+        loading="lazy"
+        className="h-auto w-full rounded-xl border border-[#d9d8d0] shadow-[0_4px_14px_rgba(11,11,11,0.12)]"
+      />
+      {im.caption && <figcaption className="mt-2 text-[12px] leading-snug text-[#52514e]">{im.caption}</figcaption>}
+    </figure>
+  );
+}
+
 function ItemCard({
   item,
   guide,
   open,
   onToggle,
   isNew,
+  onEdit,
 }: {
   item: GuideItem;
   guide: Guide["id"];
   open: boolean;
   onToggle: () => void;
   isNew: boolean;
+  onEdit?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   function copyLink() {
@@ -240,14 +264,14 @@ function ItemCard({
     });
   }
   return (
-    <div id={item.id} className="scroll-mt-4 rounded-lg border border-[#e1e0d9] bg-white">
+    <div id={item.id} className="scroll-mt-4 rounded-lg border border-[#e7e6df] bg-white">
       <button
         onClick={onToggle}
         aria-expanded={open}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#faf9f6]"
       >
         {item.num && (
-          <span className="w-9 shrink-0 text-[11.5px] font-semibold tabular-nums text-[#898781]">{item.num}</span>
+          <span className="w-9 shrink-0 text-[11.5px] font-semibold tabular-nums text-[#77756f]">{item.num}</span>
         )}
         <span className="flex-1 text-[14.5px] font-semibold text-[#0b0b0b]">{item.title}</span>
         {isNew && (
@@ -255,7 +279,7 @@ function ItemCard({
             New
           </span>
         )}
-        <span className="text-[#898781]" aria-hidden>
+        <span className="text-[#77756f]" aria-hidden>
           {open ? "−" : "+"}
         </span>
       </button>
@@ -265,9 +289,9 @@ function ItemCard({
             <Rich text={item.summary} />
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px]">
-            <dt className="font-semibold text-[#898781]">Who</dt>
+            <dt className="font-semibold text-[#77756f]">Who</dt>
             <dd>{item.who}</dd>
-            <dt className="font-semibold text-[#898781]">Where</dt>
+            <dt className="font-semibold text-[#77756f]">Where</dt>
             <dd>{item.where}</dd>
           </dl>
           {(item.intro ?? []).map((p, i) => (
@@ -277,7 +301,7 @@ function ItemCard({
           ))}
           {item.steps.length > 0 && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#898781]">Steps</h4>
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">Steps</h4>
               <ol className="list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-[#2a78d6]">
                 {item.steps.map((s, i) => (
                   <li key={i}>
@@ -287,12 +311,15 @@ function ItemCard({
               </ol>
             </div>
           )}
+          {(item.images ?? []).map((im) => (
+            <Figure key={im.id} im={im} />
+          ))}
           {(item.blocks ?? []).map((b, i) => (
             <BlockView key={i} b={b} />
           ))}
           {item.see && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#898781]">What you should see</h4>
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">What you should see</h4>
               <p>
                 <Rich text={item.see} />
               </p>
@@ -300,7 +327,7 @@ function ItemCard({
           )}
           {item.mistakes && item.mistakes.length > 0 && (
             <div>
-              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#898781]">Common mistakes</h4>
+              <h4 className="mb-1 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">Common mistakes</h4>
               <ul className="list-disc space-y-1 pl-5">
                 {item.mistakes.map((m, i) => (
                   <li key={i}>
@@ -315,9 +342,19 @@ function ItemCard({
           ))}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#efeee9] pt-3">
             <Feedback guide={guide} item={item} />
-            <button onClick={copyLink} className="text-[12.5px] text-[#2a78d6] hover:underline">
-              {copied ? "Link copied" : "Copy link to this task"}
-            </button>
+            <div className="flex items-center gap-3">
+              {onEdit && (
+                <button
+                  onClick={onEdit}
+                  className="btn btn-sm"
+                >
+                  Edit this task
+                </button>
+              )}
+              <button onClick={copyLink} className="text-[12.5px] text-[#2a78d6] hover:underline">
+                {copied ? "Link copied" : "Copy link to this task"}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -349,13 +386,25 @@ function GuideView({
   pdfName,
   downloadUrl,
   headerExtra,
+  editGuide,
 }: {
   guide: Guide;
   contacts: Contact[];
   pdfName: string;
   downloadUrl: string;
   headerExtra?: React.ReactNode;
+  // Admins only: the full-text version of this guide, so tasks can be edited from any edition.
+  editGuide?: Guide;
 }) {
+  const router = useRouter();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editingItem = useMemo(() => {
+    if (!editGuide || !editingId) return null;
+    for (const s of editGuide.sections) {
+      for (const it of [...(s.items ?? []), ...(s.groups ?? []).flatMap((g) => g.items)]) if (it.id === editingId) return it;
+    }
+    return null;
+  }, [editGuide, editingId]);
   const sectionItems = useCallback(
     (s: Section): GuideItem[] => [...(s.items ?? []), ...(s.groups ?? []).flatMap((g) => g.items)],
     []
@@ -495,7 +544,7 @@ function GuideView({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-[24px] font-semibold tracking-tight text-[#0b0b0b]">{guide.title}</h2>
-          <p className="mt-1 text-[12.5px] text-[#898781]">
+          <p className="mt-1 text-[12.5px] text-[#77756f]">
             {guide.edition ? `${guide.edition} edition · ` : ""}
             {guide.version} · Last updated {fmtDate(guide.updated)}
           </p>
@@ -505,7 +554,7 @@ function GuideView({
           <button
             onClick={download}
             disabled={downloading}
-            className="rounded-md bg-[#2a78d6] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#2269bd] disabled:opacity-60"
+            className="btn btn-primary"
           >
             {downloading ? "Preparing..." : "Download PDF"}
           </button>
@@ -525,10 +574,10 @@ function GuideView({
           onKeyDown={onKey}
           placeholder="Search this guide (for example: time zone, delete a lead, weekly limit)"
           aria-label="Search this guide"
-          className="w-full rounded-lg border border-[#c3c2b7] bg-white px-4 py-2.5 text-[14px] shadow-sm focus:border-[#2a78d6] focus:outline-none"
+          className="input w-full !rounded-xl !px-4 !py-2.5 !text-[14px] shadow-sm"
         />
         {showDropdown && (
-          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[420px] overflow-y-auto rounded-lg border border-[#e1e0d9] bg-white shadow-lg">
+          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[420px] overflow-y-auto rounded-lg border border-[#e7e6df] bg-white shadow-lg">
             {hits.length === 0 ? (
               <p className="px-4 py-3 text-[13px] text-[#52514e]">
                 Nothing found for &ldquo;{query.trim()}&rdquo;. Try a different word, or see Who to contact.
@@ -547,9 +596,9 @@ function GuideView({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    {h.item.num && <span className="text-[11px] font-semibold text-[#898781]">{h.item.num}</span>}
+                    {h.item.num && <span className="text-[11px] font-semibold text-[#77756f]">{h.item.num}</span>}
                     <span className="text-[13.5px] font-semibold text-[#0b0b0b]">{h.item.title}</span>
-                    <span className="ml-auto text-[11.5px] text-[#898781]">{h.group ?? h.section.title}</span>
+                    <span className="ml-auto text-[11.5px] text-[#77756f]">{h.group ?? h.section.title}</span>
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-[12.5px] text-[#52514e]">
                     {highlightRuns(h.snippet, h.matched).map((r, k) =>
@@ -578,16 +627,16 @@ function GuideView({
         ))}
       </section>
 
-      <section className="rounded-xl border border-[#e1e0d9] bg-[#fcfcfb] p-5">
+      <section className="rounded-xl border border-[#e7e6df] bg-[#fcfcfb] p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[16px] font-semibold text-[#0b0b0b]">
-            What do you want to do? <span className="ml-1 text-[12.5px] font-normal text-[#898781]">{taskCount} tasks</span>
+            What do you want to do? <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
           </h3>
           <div className="flex gap-2 text-[12.5px]">
-            <button onClick={expandAll} className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]">
+            <button onClick={expandAll} className="btn btn-sm">
               Expand all
             </button>
-            <button onClick={collapseAll} className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]">
+            <button onClick={collapseAll} className="btn btn-sm">
               Collapse all
             </button>
           </div>
@@ -595,7 +644,7 @@ function GuideView({
         <div className="flex flex-col gap-5">
           {contents.map((s) => (
             <div key={s.id}>
-              <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#898781]">{s.title}</h4>
+              <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{s.title}</h4>
               <div className="grid gap-2 sm:grid-cols-2">
                 {sectionItems(s).map((it) => (
                   <a
@@ -605,13 +654,13 @@ function GuideView({
                       e.preventDefault();
                       goTo(it.id);
                     }}
-                    className="group flex flex-col gap-0.5 rounded-lg border border-[#e1e0d9] bg-white px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
+                    className="group flex flex-col gap-0.5 rounded-lg border border-[#e7e6df] bg-white px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
                   >
                     <span className="flex items-baseline gap-2">
-                      {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#898781]">{it.num}</span>}
+                      {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#77756f]">{it.num}</span>}
                       <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2a78d6]">{it.title}</span>
                     </span>
-                    <span className="text-[12px] text-[#898781]">{it.where}</span>
+                    <span className="text-[12px] text-[#77756f]">{it.where}</span>
                   </a>
                 ))}
               </div>
@@ -630,7 +679,7 @@ function GuideView({
               className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
             >
               <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">{s.title}</h3>
-              <span className="text-[#898781]" aria-hidden>
+              <span className="text-[#77756f]" aria-hidden>
                 {open ? "−" : "+"}
               </span>
             </button>
@@ -647,6 +696,7 @@ function GuideView({
                       open={openItems.has(it.id)}
                       onToggle={() => toggleItem(it.id)}
                       isNew={isRecent(it.addedOn)}
+                      onEdit={editGuide ? () => setEditingId(it.id) : undefined}
                     />
                   ))}
 
@@ -662,13 +712,14 @@ function GuideView({
                           open={openItems.has(it.id)}
                           onToggle={() => toggleItem(it.id)}
                           isNew={isRecent(it.addedOn)}
+                          onEdit={editGuide ? () => setEditingId(it.id) : undefined}
                         />
                       ))}
                     </div>
                   ))}
 
                 {s.kind === "glossary" && (
-                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-[#e1e0d9] bg-white p-4 sm:grid-cols-[200px_1fr]">
+                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-lg border border-[#e7e6df] bg-white p-4 sm:grid-cols-[200px_1fr]">
                     {(s.terms ?? []).map((t) => (
                       <div key={t.term} className="contents">
                         <dt className="text-[13.5px] font-semibold text-[#0b0b0b]">{t.term}</dt>
@@ -683,13 +734,13 @@ function GuideView({
                     {(["head_admin", "head_technical"] as const).map((role) => {
                       const people = contacts.filter((c) => c.contact_role === role);
                       return (
-                        <div key={role} className="rounded-lg border border-[#e1e0d9] bg-white p-4">
-                          <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#898781]">
+                        <div key={role} className="rounded-lg border border-[#e7e6df] bg-white p-4">
+                          <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#77756f]">
                             {CONTACT_LABEL[role]}
                           </div>
                           <p className="mt-1 text-[13px] text-[#52514e]">{CONTACT_FOR[role]}</p>
                           {people.length === 0 ? (
-                            <p className="mt-2 text-[13px] text-[#898781]">Not assigned yet. Ask an admin.</p>
+                            <p className="mt-2 text-[13px] text-[#77756f]">Not assigned yet. Ask an admin.</p>
                           ) : (
                             people.map((p) => (
                               <p key={p.email} className="mt-2 text-[13.5px]">
@@ -704,17 +755,17 @@ function GuideView({
                         </div>
                       );
                     })}
-                    <p className="text-[12.5px] text-[#898781] sm:col-span-2">
+                    <p className="text-[12.5px] text-[#77756f] sm:col-span-2">
                       Can&apos;t sign in at all? Double-check your details and try again; if it still fails, contact an admin.
                     </p>
                   </div>
                 )}
 
                 {s.kind === "news" && (
-                  <ul className="flex flex-col gap-2 rounded-lg border border-[#e1e0d9] bg-white p-4">
+                  <ul className="flex flex-col gap-2 rounded-lg border border-[#e7e6df] bg-white p-4">
                     {guide.news.map((n, i) => (
                       <li key={i} className="flex gap-3 text-[13.5px]">
-                        <span className="w-[110px] shrink-0 text-[12.5px] text-[#898781]">{fmtDate(n.date)}</span>
+                        <span className="w-[110px] shrink-0 text-[12.5px] text-[#77756f]">{fmtDate(n.date)}</span>
                         <span className="flex-1">
                           {n.text}{" "}
                           {n.itemId && (
@@ -739,6 +790,15 @@ function GuideView({
           </section>
         );
       })}
+      {editingItem && editGuide && (
+        <GuideEditor
+          key={editingItem.id}
+          guide={editGuide.id}
+          item={editingItem}
+          onClose={() => setEditingId(null)}
+          onChanged={() => router.refresh()}
+        />
+      )}
     </div>
   );
 }
@@ -751,7 +811,7 @@ function GuideView({
 type View = "agent" | "admin-simple" | "admin-detailed";
 export type HelpGuides = { agent: Guide; adminSimple?: Guide; adminDetailed?: Guide };
 
-const SELECT = "rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12.5px] text-[#0b0b0b]";
+const SELECT = "input input-sm";
 
 export default function HelpClient({
   guides,
@@ -860,6 +920,7 @@ export default function HelpClient({
       pdfName={guidePdfName(pdfGuide)}
       downloadUrl={downloadUrl}
       headerExtra={extra}
+      editGuide={isAdmin ? (family === "admin" ? guides.adminDetailed : guides.agent) : undefined}
     />
   );
 }

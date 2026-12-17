@@ -48,15 +48,15 @@ export function BarChartV({
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
-      <line className="axisline" x1={padL} x2={padL} y1={padT} y2={baseline} stroke="var(--border-strong,#c3c2b7)" />
-      <line className="axisline" x1={padL} x2={w - padR} y1={baseline} y2={baseline} stroke="var(--border-strong,#c3c2b7)" />
+      <line className="axisline" x1={padL} x2={padL} y1={padT} y2={baseline} stroke="var(--border-strong,#d8d6ce)" />
+      <line className="axisline" x1={padL} x2={w - padR} y1={baseline} y2={baseline} stroke="var(--border-strong,#d8d6ce)" />
       {[0, 1, 2, 3, 4].map((g) => {
         const gv = (nMax * g) / 4;
         const gy = Y(gv);
         return (
           <g key={g}>
-            <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e1e0d9" strokeWidth={1} />
-            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#898781">
+            <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e7e6df" strokeWidth={1} />
+            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#77756f">
               {Math.round(gv)}
             </text>
           </g>
@@ -92,14 +92,14 @@ export function BarChartV({
           y={padT + plotH / 2}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#898781"
+          fill="#77756f"
           transform={`rotate(-90 12 ${padT + plotH / 2})`}
         >
           {yLabel}
         </text>
       )}
       {showXLabel && (
-        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#898781">
+        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#77756f">
           {xLabel}
         </text>
       )}
@@ -146,7 +146,7 @@ export function BarChartH({
         );
       })}
       {data.length === 0 && (
-        <text x={leftLabelW} y={16} fontSize={12} fill="#898781">
+        <text x={leftLabelW} y={16} fontSize={12} fill="#77756f">
           No data.
         </text>
       )}
@@ -210,7 +210,7 @@ export function PieChartWithLegend({
             <span key={i} className="flex items-center gap-1.5 text-[12px]">
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: d.color }} />
               {d.label} · <span className="tabular-nums">{d.value.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1")}h</span>{" "}
-              <span className="text-[#898781]">({pct.toFixed(0)}%)</span>
+              <span className="text-[#77756f]">({pct.toFixed(0)}%)</span>
             </span>
           );
         })}
@@ -257,15 +257,15 @@ export function LineChartMulti({
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
-      <line x1={padL} x2={padL} y1={padT} y2={h - padB} stroke="var(--border-strong,#c3c2b7)" />
-      <line x1={padL} x2={w - padR} y1={h - padB} y2={h - padB} stroke="var(--border-strong,#c3c2b7)" />
+      <line x1={padL} x2={padL} y1={padT} y2={h - padB} stroke="var(--border-strong,#d8d6ce)" />
+      <line x1={padL} x2={w - padR} y1={h - padB} y2={h - padB} stroke="var(--border-strong,#d8d6ce)" />
       {[0, 1, 2, 3, 4].map((g) => {
         const gv = (nMax * g) / 4;
         const gy = Y(gv);
         return (
           <g key={g}>
-            <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e1e0d9" strokeWidth={1} />
-            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#898781">
+            <line x1={padL} x2={w - padR} y1={gy} y2={gy} stroke="#e7e6df" strokeWidth={1} />
+            <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize={10} fill="#77756f">
               {Math.round(gv)}
             </text>
           </g>
@@ -273,13 +273,13 @@ export function LineChartMulti({
       })}
       {labels.map((lbl, i) =>
         i % step === 0 ? (
-          <text key={i} x={X(i)} y={xTickY} textAnchor="middle" fontSize={10} fill="#898781">
+          <text key={i} x={X(i)} y={xTickY} textAnchor="middle" fontSize={10} fill="#77756f">
             {lbl}
           </text>
         ) : null
       )}
       {showXLabel && (
-        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#898781">
+        <text x={padL + plotW / 2} y={h - 6} textAnchor="middle" fontSize={10.5} fill="#77756f">
           {xLabel}
         </text>
       )}
@@ -289,7 +289,7 @@ export function LineChartMulti({
           y={padT + plotH / 2}
           textAnchor="middle"
           fontSize={10.5}
-          fill="#898781"
+          fill="#77756f"
           transform={`rotate(-90 12 ${padT + plotH / 2})`}
         >
           {yLabel}

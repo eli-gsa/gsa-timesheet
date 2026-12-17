@@ -49,10 +49,10 @@ export default function FillDialog({
             inputMode="decimal"
             onChange={(e) => setText(e.target.value)}
             placeholder={kind === "hours" ? "e.g. 20" : "e.g. 5.00"}
-            className="mt-1 w-full rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px] text-[#0b0b0b]"
+            className="mt-1 w-full rounded-md border border-[#d8d6ce] px-2 py-1.5 text-[13px] text-[#0b0b0b]"
           />
         </label>
-        <p className="text-[11.5px] text-[#898781] mb-2">
+        <p className="text-[11.5px] text-[#77756f] mb-2">
           {kind === "hours" ? "Leave blank to clear the cells." : "Leave blank or 0 to clear (no bonus). Positive amounts only."}
         </p>
         <label className={`flex items-center gap-1.5 text-[12.5px] mb-3 ${clearing ? "opacity-40" : ""}`}>
@@ -67,13 +67,13 @@ export default function FillDialog({
         </p>
 
         <div className="flex items-center gap-2 justify-end">
-          <button onClick={onClose} className="rounded-md border border-[#c3c2b7] px-3 py-1.5 text-[12.5px]">
+          <button onClick={onClose} className="btn btn-sm">
             Cancel
           </button>
           <button
             disabled={!valid || chosen.length === 0 || chosen.length > 5000}
             onClick={() => onApply(chosen, value)}
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             Apply
           </button>

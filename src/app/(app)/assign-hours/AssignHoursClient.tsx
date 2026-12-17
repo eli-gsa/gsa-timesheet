@@ -170,29 +170,29 @@ export default function AssignHoursClient({
   return (
     <div className="max-w-[1400px]">
       <div className="flex items-center gap-3 flex-wrap mb-3">
-        <h2 className="text-lg font-semibold tracking-tight mr-auto">Assign Hours and Lead Bonuses</h2>
+        <h2 className="page-title mr-auto">Assign Hours and Lead Bonuses</h2>
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search campaigns…"
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] w-56"
+          className="input w-56"
         />
         <label className="flex items-center gap-1.5 text-[12.5px] text-[#52514e]">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
           Show inactive campaigns
         </label>
-        <span className="text-[12px] text-[#898781] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
+        <span className="text-[12px] text-[#77756f] w-16 text-right">{saving > 0 ? "Saving…" : "Saved"}</span>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap mb-3">
-        <div className="inline-flex rounded-md border border-[#c3c2b7] bg-white p-0.5 text-[12.5px]" role="tablist">
+        <div className="seg" role="tablist">
           {VIEWS.map((v) => (
             <button
               key={v.key}
               role="tab"
               aria-selected={view === v.key}
               onClick={() => setView(v.key)}
-              className={`rounded px-3 py-1 ${view === v.key ? "bg-[#2a78d6] text-white font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
+              className={view === v.key ? "on" : ""}
             >
               {v.label}
             </button>
@@ -201,12 +201,12 @@ export default function AssignHoursClient({
         {view !== "restrictions" && (
           <button
             onClick={() => setExportOpen(true)}
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 text-[12.5px] hover:bg-[#f3f2ee]"
+            className="btn btn-sm"
           >
             Export…
           </button>
         )}
-        <span className="text-[12px] text-[#898781]">
+        <span className="text-[12px] text-[#77756f]">
           {view === "hours" && "Hours assigned per agent per week."}
           {view === "bonus" && "Bonus paid per lead, per agent per week. 0 or blank = no bonus."}
           {view === "leads" && "Leads counted automatically from agents' timesheets (by lead date). Read-only."}
@@ -219,7 +219,7 @@ export default function AssignHoursClient({
         <span className="text-[#52514e] mr-1">Colour brush:</span>
         <button
           onClick={() => setBrush(undefined)}
-          className={`rounded-md border px-2 py-1 ${brush === undefined ? "border-[#2a78d6] bg-[#e8f0fb] text-[#2a78d6] font-semibold" : "border-[#c3c2b7] bg-white"}`}
+          className={`btn btn-sm ${brush === undefined ? "!border-[#2a78d6] !bg-[#e8f0fb] !text-[#1f5ea3] font-semibold" : ""}`}
         >
           Off (type hours)
         </button>
@@ -236,11 +236,11 @@ export default function AssignHoursClient({
         ))}
         <button
           onClick={() => setBrush(null)}
-          className={`rounded-md border px-2 py-1 ${brush === null ? "border-[#0b0b0b] font-semibold" : "border-[#c3c2b7]"} bg-white`}
+          className={`btn btn-sm ${brush === null ? "!border-[#0b0b0b] font-semibold" : ""}`}
         >
           Clear colour
         </button>
-        {brush !== undefined && <span className="text-[#898781] ml-2">Click cells to paint. Colours are only visible to admins.</span>}
+        {brush !== undefined && <span className="text-[#77756f] ml-2">Click cells to paint. Colours are only visible to admins.</span>}
       </div>
       )}
 
@@ -250,7 +250,7 @@ export default function AssignHoursClient({
         </div>
       )}
 
-      {visible.length === 0 && <p className="text-sm text-[#898781]">No campaigns match.</p>}
+      {visible.length === 0 && <p className="text-sm text-[#77756f]">No campaigns match.</p>}
       <div className="flex flex-col gap-4">
         {visible.map((p) => (
           <CampaignTable
@@ -466,15 +466,15 @@ function CampaignTable({
         : String(grandLeads);
 
   return (
-    <section className="rounded-lg border border-[#e1e0d9] bg-white">
-      <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e1e0d9] flex-wrap">
+    <section className="rounded-lg border border-[#e7e6df] bg-white">
+      <header className="flex items-center gap-2 px-3 py-2 border-b border-[#e7e6df] flex-wrap">
         <button onClick={() => setOpen(!isOpen)} className="text-[12px] w-4 text-[#52514e]" aria-label="Toggle">
           {isOpen ? "▾" : "▸"}
         </button>
         <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: project.color }} />
         <h3 className="text-[14px] font-semibold mr-auto">
           {project.name}
-          {!project.active && <span className="ml-2 text-[11px] text-[#898781] font-normal">inactive</span>}
+          {!project.active && <span className="ml-2 text-[11px] text-[#77756f] font-normal">inactive</span>}
         </h3>
         {bonusView && (
           <label className="flex items-center gap-1.5 text-[12px] text-[#52514e]">
@@ -487,7 +487,7 @@ function CampaignTable({
                   onCurrency(e.target.value);
                 })
               }
-              className="rounded-md border border-[#c3c2b7] bg-white px-1.5 py-1 text-[12.5px] text-[#0b0b0b]"
+              className="input input-sm text-[#0b0b0b]"
             >
               {(COMMON_CURRENCIES.includes(currency) ? COMMON_CURRENCIES : [currency, ...COMMON_CURRENCIES]).map((c) => (
                 <option key={c} value={c}>
@@ -500,13 +500,13 @@ function CampaignTable({
         {(view === "hours" || view === "bonus") && weeks.length > 0 && (
           <button
             onClick={() => openFill(`${project.name}: all weeks, all agents`, `${project.name} (campaign)`, weeks, active)}
-            className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1 text-[12px] hover:bg-[#f3f2ee]"
+            className="btn btn-sm"
             title="Fill the whole campaign"
           >
             Autofill campaign
           </button>
         )}
-        <span className="text-[12px] text-[#898781]">
+        <span className="text-[12px] text-[#77756f]">
           {weeks.length} week{weeks.length === 1 ? "" : "s"} · {headline} {unit}
         </span>
       </header>
@@ -537,12 +537,12 @@ function CampaignTable({
                 max={26}
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
-                className="w-16 rounded-md border border-[#c3c2b7] px-2 py-1"
+                className="input input-sm w-16"
               />
               weeks (Mon–Fri, from the next Monday)
               <button
                 onClick={() => add(count)}
-                className="rounded-md bg-[#2a78d6] text-white px-3 py-1 text-[12.5px] font-semibold"
+                className="btn btn-primary btn-sm"
               >
                 Create
               </button>
@@ -552,9 +552,9 @@ function CampaignTable({
               <table className="text-[13px] border-separate border-spacing-0 min-w-full">
                 <thead>
                   <tr>
-                    <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[160px]">Agent</th>
+                    <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
                     {weeks.map((w) => (
-                      <th key={w.id} className="px-1 py-1.5 border-b border-[#e1e0d9] min-w-[120px]">
+                      <th key={w.id} className="px-1 py-1.5 border-b border-[#e7e6df] min-w-[120px]">
                         <div className="flex items-center gap-0.5">
                           <button
                             onClick={() => setEditWeek(w)}
@@ -582,13 +582,13 @@ function CampaignTable({
                         </div>
                       </th>
                     ))}
-                    <th className="px-2 py-1.5 border-b border-[#e1e0d9] min-w-[70px] text-right">Total</th>
+                    <th className="px-2 py-1.5 border-b border-[#e7e6df] min-w-[70px] text-right">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={weeks.length + 2} className="px-2 py-3 text-[#898781]">
+                      <td colSpan={weeks.length + 2} className="px-2 py-3 text-[#77756f]">
                         No agents are assigned to this campaign.
                       </td>
                     </tr>
@@ -655,7 +655,7 @@ function CampaignTable({
                           />
                         ) : (
                           <td key={w.id} className="px-2 py-1 border-b border-[#f0efe9] text-center tabular-nums">
-                            {leads(w.id, r.id) || <span className="text-[#c3c2b7]">0</span>}
+                            {leads(w.id, r.id) || <span className="text-[#d8d6ce]">0</span>}
                           </td>
                         )
                       )}
@@ -702,10 +702,10 @@ function CampaignTable({
                 </tfoot>
               </table>
               <div className="mt-2 flex items-center gap-2 text-[12.5px]">
-                <button onClick={() => add(1)} className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]">
+                <button onClick={() => add(1)} className="btn btn-sm">
                   + Add week
                 </button>
-                <span className="text-[#898781]">
+                <span className="text-[#77756f]">
                   Next default: {fmtRange(nextMonday(weeks[weeks.length - 1].end_date), addDaysStr(nextMonday(weeks[weeks.length - 1].end_date), 4))}
                 </span>
               </div>
@@ -804,30 +804,30 @@ function RestrictionsBody({
     });
   }
 
-  if (rows.length === 0) return <p className="text-[13px] text-[#898781]">No agents are assigned to this campaign.</p>;
+  if (rows.length === 0) return <p className="text-[13px] text-[#77756f]">No agents are assigned to this campaign.</p>;
   return (
     <>
       <div className="flex items-center gap-2 mb-2 text-[12.5px]">
         <button
           onClick={() => set(editable.filter((r) => !isBlocked(r.id)).map((r) => r.id), true)}
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]"
+          className="btn btn-sm"
         >
           Block all
         </button>
         <button
           onClick={() => set(editable.filter((r) => isBlocked(r.id)).map((r) => r.id), false)}
-          className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1 hover:bg-[#f3f2ee]"
+          className="btn btn-sm"
         >
           Allow all
         </button>
-        <span className="text-[#898781]">Applies to assigned, active agents.</span>
+        <span className="text-[#77756f]">Applies to assigned, active agents.</span>
       </div>
       <table className="text-[13px] border-separate border-spacing-0 min-w-full">
         <thead>
           <tr>
-            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[160px]">Agent</th>
-            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[220px]">Logging over schedule</th>
-            <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e1e0d9] min-w-[190px]">
+            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[160px]">Agent</th>
+            <th className="text-left font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[220px]">Logging over schedule</th>
+            <th className="text-right font-semibold px-2 py-1.5 border-b border-[#e7e6df] min-w-[190px]">
               {wk ? `${current ? "This week" : "Next week"} · ${fmtRange(wk.start_date, wk.end_date)}` : "This week"}
             </th>
           </tr>
@@ -847,7 +847,7 @@ function RestrictionsBody({
                   )}
                 </td>
                 <td className="px-2 py-1.5 border-b border-[#f0efe9]">
-                  <div className="inline-flex rounded-md border border-[#c3c2b7] bg-white p-0.5 text-[12px]">
+                  <div className="inline-flex rounded-md border border-[#d8d6ce] bg-white p-0.5 text-[12px]">
                     <button
                       onClick={() => blocked && set([r.id], false)}
                       className={`rounded px-2.5 py-0.5 ${!blocked ? "bg-[#e6f4ea] text-[#1e6b34] font-semibold" : "text-[#52514e] hover:bg-[#f3f2ee]"}`}
@@ -869,7 +869,7 @@ function RestrictionsBody({
                       {fmtHrs(l)} logged / {a === undefined ? "–" : `${fmtHrs(a)}h`} assigned
                     </>
                   ) : (
-                    <span className="text-[#898781]">no current week</span>
+                    <span className="text-[#77756f]">no current week</span>
                   )}
                 </td>
               </tr>
@@ -877,7 +877,7 @@ function RestrictionsBody({
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-[11.5px] text-[#898781]">
+      <p className="mt-2 text-[11.5px] text-[#77756f]">
         Not enforced for dates outside a scheduled week, or for weeks where no hours have been entered for the agent. Hours already logged are never removed.
       </p>
     </>
@@ -929,9 +929,9 @@ function BonusCell({
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
-        className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums placeholder:text-[#c3c2b7] hover:border-[#c3c2b7] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
+        className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums placeholder:text-[#d8d6ce] hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
       />
-      <div className="text-center text-[10.5px] leading-tight tabular-nums text-[#898781]" title="Leads in this week = total bonus">
+      <div className="text-center text-[10.5px] leading-tight tabular-nums text-[#77756f]" title="Leads in this week = total bonus">
         ({leads} lead{leads === 1 ? "" : "s"}{value !== undefined ? ` = ${formatNumber(total)}` : ""})
       </div>
     </td>
@@ -989,11 +989,11 @@ function Cell({
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
-        className={`w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums hover:border-[#c3c2b7] focus:border-[#2a78d6] focus:bg-white focus:outline-none ${painting ? "cursor-pointer" : ""}`}
+        className={`w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none ${painting ? "cursor-pointer" : ""}`}
         style={c ? { color: c.fg } : undefined}
       />
       <div
-        className="text-center text-[10.5px] leading-tight tabular-nums text-[#898781]"
+        className="text-center text-[10.5px] leading-tight tabular-nums text-[#77756f]"
         title="Hours logged so far in this week (UK dates)"
         style={c ? { color: c.fg, opacity: 0.75 } : undefined}
       >
@@ -1025,14 +1025,14 @@ function WeekEditor({
         <div className="flex gap-3 mb-2">
           <label className="flex-1 text-[12px] text-[#52514e]">
             Starts
-            <input type="date" value={s} onChange={(ev) => setS(ev.target.value)} className="mt-1 w-full rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]" />
+            <input type="date" value={s} onChange={(ev) => setS(ev.target.value)} className="mt-1 w-full rounded-md border border-[#d8d6ce] px-2 py-1 text-[13px]" />
           </label>
           <label className="flex-1 text-[12px] text-[#52514e]">
             Ends
-            <input type="date" value={e} onChange={(ev) => setE(ev.target.value)} className="mt-1 w-full rounded-md border border-[#c3c2b7] px-2 py-1 text-[13px]" />
+            <input type="date" value={e} onChange={(ev) => setE(ev.target.value)} className="mt-1 w-full rounded-md border border-[#d8d6ce] px-2 py-1 text-[13px]" />
           </label>
         </div>
-        {!bad && <p className="text-[12px] text-[#898781] mb-3">{fmtRange(s, e)}</p>}
+        {!bad && <p className="text-[12px] text-[#77756f] mb-3">{fmtRange(s, e)}</p>}
         {bad && <p className="text-[12px] text-[#8a1f17] mb-3">A week can&apos;t end before it starts.</p>}
         <div className="flex items-center gap-2">
           {confirm ? (
@@ -1045,13 +1045,13 @@ function WeekEditor({
             </button>
           )}
           <span className="mr-auto" />
-          <button onClick={onClose} className="rounded-md border border-[#c3c2b7] px-3 py-1.5 text-[12.5px]">
+          <button onClick={onClose} className="btn btn-sm">
             Cancel
           </button>
           <button
             disabled={bad}
             onClick={() => onSave(s, e)}
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             Save
           </button>

@@ -38,9 +38,9 @@ export default function SettingsClient({
 
   return (
     <div className="max-w-2xl flex flex-col gap-5">
-      <h2 className="text-[19px] font-semibold">Settings</h2>
+      <h2 className="page-title">Settings</h2>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
         <h3 className="text-[13.5px] font-semibold mb-2.5">Standard work day</h3>
         <div className="flex items-end gap-2 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
@@ -51,7 +51,7 @@ export default function SettingsClient({
               max={47}
               value={start}
               onChange={(e) => setStart(Number(e.target.value))}
-              className="w-24 rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+              className="input input-sm w-24"
             />
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
@@ -62,14 +62,14 @@ export default function SettingsClient({
               max={48}
               value={end}
               onChange={(e) => setEnd(Number(e.target.value))}
-              className="w-24 rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+              className="input input-sm w-24"
             />
           </label>
-          <span className="text-[12px] text-[#898781] pb-2">
+          <span className="text-[12px] text-[#77756f] pb-2">
             = {slotToTime(start)}–{slotToTime(end)}
           </span>
           <button
-            className="rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[12.5px]"
+            className="btn btn-sm"
             disabled={isPending}
             onClick={() =>
               startTransition(async () => {
@@ -83,11 +83,11 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
         <h3 className="text-[13.5px] font-semibold mb-2.5">Configure Lead Types</h3>
         <div className="flex flex-col gap-1 mb-3">
           {leadTypes.map((t) => (
-            <div key={t.id} className="flex items-center justify-between border border-[#e1e0d9] rounded-md px-2.5 py-1.5">
+            <div key={t.id} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{t.name}</span>
               <button
                 className="text-[#d03b3b] text-[12px]"
@@ -103,17 +103,17 @@ export default function SettingsClient({
               </button>
             </div>
           ))}
-          {leadTypes.length === 0 && <p className="text-[12.5px] text-[#898781]">No lead types yet.</p>}
+          {leadTypes.length === 0 && <p className="text-[12.5px] text-[#77756f]">No lead types yet.</p>}
         </div>
         <div className="flex gap-2">
           <input
-            className="flex-1 rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm flex-1"
             placeholder="New lead type"
             value={newType}
             onChange={(e) => setNewType(e.target.value)}
           />
           <button
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+            className="btn btn-primary"
             disabled={isPending || !newType.trim()}
             onClick={() =>
               startTransition(async () => {
@@ -128,15 +128,15 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Allowed sign-in domains</h3>
-        <p className="text-[12px] text-[#898781] mb-2.5">
+        <p className="text-[12px] text-[#77756f] mb-2.5">
           Only Google accounts on these domains can sign in — enforced server-side, not just in the
           Google account picker.
         </p>
         <div className="flex flex-col gap-1 mb-3">
           {domains.map((d) => (
-            <div key={d} className="flex items-center justify-between border border-[#e1e0d9] rounded-md px-2.5 py-1.5">
+            <div key={d} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{d}</span>
               <button
                 className="text-[#d03b3b] text-[12px]"
@@ -160,13 +160,13 @@ export default function SettingsClient({
         </div>
         <div className="flex gap-2">
           <input
-            className="flex-1 rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm flex-1"
             placeholder="yourcompany.com"
             value={newDomain}
             onChange={(e) => setNewDomain(e.target.value)}
           />
           <button
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+            className="btn btn-primary"
             disabled={isPending || !newDomain.trim()}
             onClick={() =>
               startTransition(async () => {
@@ -181,15 +181,15 @@ export default function SettingsClient({
         </div>
       </div>
 
-      <div className="bg-[#fcfcfb] border border-[#e1e0d9] rounded-lg p-4">
+      <div className="bg-[#fcfcfb] border border-[#e7e6df] rounded-lg p-4">
         <h3 className="text-[13.5px] font-semibold mb-1">Pre-approved admins</h3>
-        <p className="text-[12px] text-[#898781] mb-2.5">
+        <p className="text-[12px] text-[#77756f] mb-2.5">
           Emails listed here become role=admin automatically the first time they sign in. You can
           also promote/demote anyone after the fact from the Agents page.
         </p>
         <div className="flex flex-col gap-1 mb-3">
           {adminEmails.map((e) => (
-            <div key={e} className="flex items-center justify-between border border-[#e1e0d9] rounded-md px-2.5 py-1.5">
+            <div key={e} className="flex items-center justify-between border border-[#e7e6df] rounded-md px-2.5 py-1.5">
               <span className="text-[13px]">{e}</span>
               <button
                 className="text-[#d03b3b] text-[12px]"
@@ -205,17 +205,17 @@ export default function SettingsClient({
               </button>
             </div>
           ))}
-          {adminEmails.length === 0 && <p className="text-[12.5px] text-[#898781]">None listed.</p>}
+          {adminEmails.length === 0 && <p className="text-[12.5px] text-[#77756f]">None listed.</p>}
         </div>
         <div className="flex gap-2">
           <input
-            className="flex-1 rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+            className="input input-sm flex-1"
             placeholder="person@yourcompany.com"
             value={newAdminEmail}
             onChange={(e) => setNewAdminEmail(e.target.value)}
           />
           <button
-            className="rounded-md bg-[#2a78d6] text-white px-3 py-1.5 text-[13px] font-semibold"
+            className="btn btn-primary"
             disabled={isPending || !newAdminEmail.trim()}
             onClick={() =>
               startTransition(async () => {

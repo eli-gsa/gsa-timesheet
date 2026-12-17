@@ -31,23 +31,23 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/35 flex items-start justify-center z-50 pt-16 px-4 overflow-y-auto"
+      className="fixed inset-0 bg-[#0b0b0b]/40 backdrop-blur-[2px] flex items-start justify-center z-50 pt-16 px-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="relative bg-[#fcfcfb] border border-[#c3c2b7] rounded-xl p-4.5 w-full my-auto"
+        className="relative bg-white border border-[#e7e6df] rounded-2xl p-5 w-full my-auto shadow-[0_12px_32px_rgba(11,11,11,0.16)]"
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
       >
         <button
-          className="absolute top-2.5 right-2.5 w-7 h-7 text-[#898781] text-lg leading-none hover:text-[#0b0b0b]"
+          className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none text-[#77756f] transition-colors hover:bg-[#f1f0ec] hover:text-[#0b0b0b]"
           onClick={onClose}
           aria-label="Close"
         >
           ×
         </button>
-        <h3 className="text-[15px] font-semibold mb-1 pr-6">{title}</h3>
-        {subtitle && <p className="text-[12px] text-[#898781] mb-3">{subtitle}</p>}
+        <h3 className="mb-1 pr-8 text-[16px] font-semibold tracking-tight">{title}</h3>
+        {subtitle && <p className="mb-3 text-[12.5px] text-[#77756f]">{subtitle}</p>}
         <div>{children}</div>
         {footer && <div className="flex justify-end gap-2 mt-3.5">{footer}</div>}
       </div>
@@ -66,16 +66,11 @@ export function ModalButton({
   variant?: "primary" | "subtle" | "danger";
   disabled?: boolean;
 }) {
-  const cls =
-    variant === "primary"
-      ? "bg-[#2a78d6] text-white"
-      : variant === "danger"
-      ? "bg-white border border-[#c3c2b7] text-[#d03b3b]"
-      : "bg-white border border-[#c3c2b7] text-[#0b0b0b]";
+  const cls = variant === "primary" ? "btn-primary" : variant === "danger" ? "btn-danger" : "";
   return (
     <button
       type="button"
-      className={`rounded-md px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-50 ${cls}`}
+      className={`btn ${cls} ${variant === "primary" ? "" : "font-semibold"}`}
       onClick={onClick}
       disabled={disabled}
     >

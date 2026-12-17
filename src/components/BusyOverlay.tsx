@@ -34,7 +34,7 @@ export function BusyProvider({ children }: { children: React.ReactNode }) {
           aria-busy="true"
         >
           <div
-            className="w-8 h-8 rounded-full border-[3px] border-[#c3c2b7] border-t-[#2a78d6] animate-spin"
+            className="w-8 h-8 rounded-full border-[3px] border-[#d8d6ce] border-t-[#2a78d6] animate-spin"
             role="status"
             aria-label="Working…"
           />

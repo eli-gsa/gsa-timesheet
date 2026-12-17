@@ -25,7 +25,7 @@ type ProjectCol = { id: string; name: string; color: string };
 
 const key = (a: string, p: string) => `${a}|${p}`;
 const btn =
-  "rounded-md border border-[#c3c2b7] bg-white px-2.5 py-1.5 text-[13px] hover:bg-[#f3f2ee] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white";
+  "btn";
 
 // "" -> null (no rate); "12.5" -> 12.5; garbage -> undefined (invalid).
 function parseRate(s: string): number | null | undefined {
@@ -165,9 +165,9 @@ export default function InvoicingClient({
     }
   }
 
-  const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] font-medium whitespace-nowrap";
-  const nameTh = "text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#898781] font-medium sticky left-0 bg-[#f3f2ee]";
-  const nameTd = "px-2.5 py-1 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e1e0d9]";
+  const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium whitespace-nowrap";
+  const nameTh = "text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium sticky left-0 bg-[#f3f2ee]";
+  const nameTd = "px-2.5 py-1 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e7e6df]";
   const projHead = (p: ProjectCol) => (
     <span className="inline-flex items-center gap-1.5 justify-end">
       <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: p.color }} />
@@ -179,8 +179,8 @@ export default function InvoicingClient({
     <div>
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
-          <h2 className="text-[19px] font-semibold">Invoicing</h2>
-          <p className="text-[12.5px] text-[#898781]">
+          <h2 className="page-title">Invoicing</h2>
+          <p className="text-[12.5px] text-[#77756f]">
             {monthLabelLong(month)} (UK time) · {fmtHours(grandHH * 0.5)}h · {currency} {formatNumber(r2(grandAmt))}
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function InvoicingClient({
           </button>
           <input
             type="month"
-            className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1.5 text-[13px]"
+            className="input input-sm"
             value={month}
             onChange={(e) => e.target.value && go({ month: e.target.value })}
           />
@@ -198,7 +198,7 @@ export default function InvoicingClient({
             →
           </button>
           <select
-            className="rounded-md border border-[#c3c2b7] bg-white px-2 py-1.5 text-[13px] max-w-[200px]"
+            className="input input-sm max-w-[200px]"
             value={currency}
             onChange={(e) => go({ currency: e.target.value })}
             aria-label="Currency"
@@ -228,7 +228,7 @@ export default function InvoicingClient({
             {invalidCount > 0 && <span className="text-[#d03b3b]"> · {invalidCount} invalid (must be a number, 0 or more)</span>}
           </span>
           <button
-            className="rounded-md bg-[#2a78d6] text-white px-2.5 py-1 text-[12.5px] font-semibold disabled:opacity-50"
+            className="btn btn-primary btn-sm"
             disabled={isPending || invalidCount > 0 || changes.length === 0}
             onClick={save}
           >
@@ -242,7 +242,7 @@ export default function InvoicingClient({
       {error && <p className="text-[12.5px] text-[#d03b3b] mb-3">{error}</p>}
 
       {shownAgents.length === 0 || shownProjects.length === 0 ? (
-        <p className="text-[13px] text-[#898781] border border-[#e1e0d9] rounded-lg p-6 text-center">
+        <p className="text-[13px] text-[#77756f] border border-[#e7e6df] rounded-lg p-6 text-center">
           {agents.length === 0 || projects.length === 0
             ? "No agents or projects yet."
             : "No hours logged in this month. Untick “Hide all-zero rows/columns” to see everyone."}
@@ -252,7 +252,7 @@ export default function InvoicingClient({
           {/* 1. Monthly hours --------------------------------------------- */}
           <section>
             <h3 className="text-[13.5px] font-semibold mb-1.5">Monthly hours</h3>
-            <div className="border border-[#e1e0d9] rounded-lg overflow-auto">
+            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
                 <thead className="bg-[#f3f2ee]">
                   <tr>
@@ -262,37 +262,37 @@ export default function InvoicingClient({
                         {projHead(p)}
                       </th>
                     ))}
-                    <th className={`${th} border-l border-[#e1e0d9]`}>Total</th>
+                    <th className={`${th} border-l border-[#e7e6df]`}>Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   {shownAgents.map((a) => (
-                    <tr key={a.id} className="border-t border-[#e1e0d9]">
+                    <tr key={a.id} className="border-t border-[#e7e6df]">
                       <td className={nameTd}>{a.name}</td>
                       {shownProjects.map((p) => {
                         const v = hh(a.id, p.id);
                         return (
                           <td
                             key={p.id}
-                            className={`px-2.5 py-1 text-right tabular-nums ${v === 0 ? "bg-[#f3f2ee] text-[#c3c2b7]" : ""}`}
+                            className={`px-2.5 py-1 text-right tabular-nums ${v === 0 ? "bg-[#f3f2ee] text-[#d8d6ce]" : ""}`}
                           >
                             {fmtHours(v * 0.5)}
                           </td>
                         );
                       })}
-                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e1e0d9]">
+                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
                         {fmtHours(shownProjects.reduce((s, p) => s + hh(a.id, p.id), 0) * 0.5)}
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-[#c3c2b7] bg-[#f3f2ee] font-semibold">
+                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f3f2ee] font-semibold">
                     <td className={`${nameTd} bg-[#f3f2ee]`}>Total</td>
                     {shownProjects.map((p) => (
                       <td key={p.id} className="px-2.5 py-1 text-right tabular-nums">
                         {fmtHours(shownAgents.reduce((s, a) => s + hh(a.id, p.id), 0) * 0.5)}
                       </td>
                     ))}
-                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e1e0d9]">
+                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e7e6df]">
                       {fmtHours(grandHH * 0.5)}
                     </td>
                   </tr>
@@ -305,13 +305,13 @@ export default function InvoicingClient({
           <section>
             <div className="flex items-baseline justify-between gap-2 flex-wrap mb-1.5">
               <h3 className="text-[13.5px] font-semibold">Hourly rates ({currency})</h3>
-              <p className="text-[11.5px] text-[#898781]">
+              <p className="text-[11.5px] text-[#77756f]">
                 Only you can see these. A rate carries forward to later months until you change it;{" "}
                 <em>italic</em> = carried forward. Type a number in a project’s “fill” box and press Enter to
                 apply it to every agent in that column.
               </p>
             </div>
-            <div className="border border-[#e1e0d9] rounded-lg overflow-auto">
+            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
                 <thead className="bg-[#f3f2ee]">
                   <tr>
@@ -324,7 +324,7 @@ export default function InvoicingClient({
                           inputMode="decimal"
                           placeholder="fill ↓"
                           aria-label={`Fill ${p.name} rate for all agents`}
-                          className="mt-1 w-[78px] rounded border border-[#c3c2b7] bg-white px-1.5 py-0.5 text-[11.5px] text-right normal-case tracking-normal"
+                          className="mt-1 w-[78px] rounded border border-[#d8d6ce] bg-white px-1.5 py-0.5 text-[11.5px] text-right normal-case tracking-normal"
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               fillColumn(p.id, e.currentTarget.value);
@@ -338,7 +338,7 @@ export default function InvoicingClient({
                 </thead>
                 <tbody>
                   {shownAgents.map((a) => (
-                    <tr key={a.id} className="border-t border-[#e1e0d9]">
+                    <tr key={a.id} className="border-t border-[#e7e6df]">
                       <td className={nameTd}>{a.name}</td>
                       {shownProjects.map((p) => {
                         const k = key(a.id, p.id);
@@ -355,7 +355,7 @@ export default function InvoicingClient({
                               value={shown}
                               onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
                               className={`w-[78px] rounded border px-1.5 py-0.5 text-right tabular-nums bg-white ${
-                                invalid ? "border-[#d03b3b]" : "border-[#c3c2b7]"
+                                invalid ? "border-[#d03b3b]" : "border-[#d8d6ce]"
                               } ${inherited ? "italic text-[#52514e]" : ""}`}
                               aria-label={`${a.name} rate on ${p.name}`}
                             />
@@ -372,9 +372,9 @@ export default function InvoicingClient({
           {/* 3. Amount due ------------------------------------------------ */}
           <section>
             <h3 className="text-[13.5px] font-semibold mb-1.5">
-              Amount due ({currency}) <span className="font-normal text-[#898781]">= hours × rate</span>
+              Amount due ({currency}) <span className="font-normal text-[#77756f]">= hours × rate</span>
             </h3>
-            <div className="border border-[#e1e0d9] rounded-lg overflow-auto">
+            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
                 <thead className="bg-[#f3f2ee]">
                   <tr>
@@ -384,13 +384,13 @@ export default function InvoicingClient({
                         {projHead(p)}
                       </th>
                     ))}
-                    <th className={`${th} border-l border-[#e1e0d9]`}>Total</th>
+                    <th className={`${th} border-l border-[#e7e6df]`}>Total</th>
                     <th className={th}>Invoice</th>
                   </tr>
                 </thead>
                 <tbody>
                   {shownAgents.map((a) => (
-                    <tr key={a.id} className="border-t border-[#e1e0d9]">
+                    <tr key={a.id} className="border-t border-[#e7e6df]">
                       <td className={nameTd}>{a.name}</td>
                       {shownProjects.map((p) => {
                         const v = amount(a.id, p.id);
@@ -403,7 +403,7 @@ export default function InvoicingClient({
                               noRate
                                 ? "text-[#b87400]"
                                 : v === 0
-                                ? "bg-[#f3f2ee] text-[#c3c2b7]"
+                                ? "bg-[#f3f2ee] text-[#d8d6ce]"
                                 : ""
                             }`}
                           >
@@ -411,13 +411,13 @@ export default function InvoicingClient({
                           </td>
                         );
                       })}
-                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e1e0d9]">
+                      <td className="px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e7e6df]">
                         {formatNumber(r2(rowAmt(a.id)))}
                       </td>
                       <td className="px-2.5 py-1 text-right whitespace-nowrap">
-                        {invoiced[a.id] && <span className="text-[11px] text-[#898781] mr-1.5">{invoiced[a.id]}</span>}
+                        {invoiced[a.id] && <span className="text-[11px] text-[#77756f] mr-1.5">{invoiced[a.id]}</span>}
                         <button
-                          className="rounded-md border border-[#c3c2b7] bg-white px-2 py-0.5 text-[12px] hover:bg-[#f3f2ee] disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="btn btn-sm"
                           disabled={rowHH[a.id] === 0 || dirty}
                           title={dirty ? "Save your rate changes first" : rowHH[a.id] === 0 ? "No hours this month" : undefined}
                           onClick={() => setExportFor(a)}
@@ -427,14 +427,14 @@ export default function InvoicingClient({
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-[#c3c2b7] bg-[#f3f2ee] font-semibold">
+                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f3f2ee] font-semibold">
                     <td className={`${nameTd} bg-[#f3f2ee]`}>Total</td>
                     {shownProjects.map((p) => (
                       <td key={p.id} className="px-2.5 py-1 text-right tabular-nums">
                         {formatNumber(r2(colAmt(p.id)))}
                       </td>
                     ))}
-                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e1e0d9]">
+                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e7e6df]">
                       {formatNumber(r2(grandAmt))}
                     </td>
                     <td />
@@ -540,14 +540,14 @@ function InvoiceModal({
       <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
         Invoice number
         <input
-          className="rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px] bg-white"
+          className="input input-sm"
           value={number}
           onChange={(e) => setNumber(e.target.value)}
           disabled={isPending && !number}
           maxLength={40}
         />
       </label>
-      <p className="text-[11.5px] text-[#898781] mt-1.5">
+      <p className="text-[11.5px] text-[#77756f] mt-1.5">
         {existing
           ? "This agent already has an invoice for this month; exporting again re-uses (and can change) its number."
           : "Suggested as the next number in sequence. Edit it if you need a different one."}

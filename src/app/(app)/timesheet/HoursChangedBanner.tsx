@@ -24,7 +24,7 @@ export default function HoursChangedBanner({ changedAt }: { changedAt: string })
       <Link
         href="/assigned-hours"
         onClick={dismiss}
-        className="ml-auto rounded-md bg-[#2a78d6] px-3 py-1 text-[12.5px] font-semibold text-white hover:bg-[#2269bd]"
+        className="btn btn-primary btn-sm ml-auto"
       >
         View
       </Link>

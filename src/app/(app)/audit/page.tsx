@@ -57,7 +57,7 @@ export default async function AuditPage({
     }));
     return (
       <div>
-        <h2 className="mb-3 text-[19px] font-semibold">Audit log</h2>
+        <h2 className="page-title mb-3">Audit log</h2>
         <AuditTabs active="feedback" unreviewed={unreviewed ?? 0} />
         <AuditFeedback rows={rows} showAll={showAll} error={fbErr ? "Feedback isn't available yet. Run the latest database update (0017) first." : undefined} />
       </div>

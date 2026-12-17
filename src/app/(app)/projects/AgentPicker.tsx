@@ -52,7 +52,7 @@ export default function AgentPicker({
     <div className="relative inline-block" ref={rootRef}>
       <button
         type="button"
-        className="rounded-md border border-[#c3c2b7] bg-white px-3 py-1.5 text-[13px] hover:bg-[#f3f2ee] inline-flex items-center gap-2 min-w-[240px] justify-between"
+        className="btn min-w-[240px] !justify-between"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -62,19 +62,19 @@ export default function AgentPicker({
             ? "No agents assigned"
             : `${assignedIds.size} of ${agents.length} agent${agents.length === 1 ? "" : "s"} assigned`}
         </span>
-        <span className="text-[#898781]">▾</span>
+        <span className="text-[#77756f]">▾</span>
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-30 w-[320px] bg-white border border-[#c3c2b7] rounded-lg shadow-lg">
-          <div className="p-2 border-b border-[#e1e0d9]">
+        <div className="absolute left-0 top-full mt-1.5 z-30 w-[320px] bg-white border border-[#e7e6df] rounded-xl shadow-[0_12px_32px_rgba(11,11,11,0.16)]">
+          <div className="p-2 border-b border-[#e7e6df]">
             <input
               ref={searchRef}
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search agents…"
-              className="w-full rounded-md border border-[#c3c2b7] px-2 py-1.5 text-[13px]"
+              className="input w-full"
             />
             <div className="flex items-center justify-between mt-1.5 text-[11.5px] text-[#52514e]">
               <span>
@@ -102,7 +102,7 @@ export default function AgentPicker({
           </div>
           <div className="max-h-[260px] overflow-y-auto py-1" role="listbox" aria-multiselectable="true">
             {shown.length === 0 ? (
-              <p className="px-3 py-3 text-[12.5px] text-[#898781]">No agents match “{q}”.</p>
+              <p className="px-3 py-3 text-[12.5px] text-[#77756f]">No agents match “{q}”.</p>
             ) : (
               shown.map((a) => (
                 <label
@@ -116,12 +116,12 @@ export default function AgentPicker({
                     onChange={(e) => onToggle(a.id, e.target.checked)}
                   />
                   <span className="flex-1 truncate">{a.name}</span>
-                  {!a.active && <span className="text-[10.5px] text-[#898781]">archived</span>}
+                  {!a.active && <span className="text-[10.5px] text-[#77756f]">archived</span>}
                 </label>
               ))
             )}
           </div>
-          <p className="px-3 py-2 border-t border-[#e1e0d9] text-[11px] text-[#898781]">
+          <p className="px-3 py-2 border-t border-[#e7e6df] text-[11px] text-[#77756f]">
             Unticking only removes the project from the agent&apos;s paint list. Their logged hours stay on record, and
             they can still see (not edit) those hours.
           </p>

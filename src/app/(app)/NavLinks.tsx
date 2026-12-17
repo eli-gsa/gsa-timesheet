@@ -4,81 +4,164 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/types";
 
-const ADMIN_LINKS = [
-  { href: "/", label: "Overview" },
-  { href: "/team", label: "Agents" },
-  { href: "/projects", label: "Projects" },
-  { href: "/assign-hours", label: "Assign Hours and Lead Bonuses" },
-  { href: "/reports", label: "Reports" },
-  { href: "/invoicing", label: "Invoicing" },
-  { href: "/audit", label: "Audit log" },
-  { href: "/settings", label: "Settings" },
-  { href: "/help", label: "Help" },
+type IconName =
+  | "clock"
+  | "bars"
+  | "calendar"
+  | "overview"
+  | "users"
+  | "folder"
+  | "sliders"
+  | "report"
+  | "receipt"
+  | "shield"
+  | "gear"
+  | "help";
+
+// Small 24x24 line icons (drawn here so the app needs no icon library).
+const ICONS: Record<IconName, React.ReactNode> = {
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  bars: <path d="M5 20V10M12 20V4M19 20v-7" />,
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  overview: (
+    <>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+      <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.8 3 2.7 3 5.6" />
+    </>
+  ),
+  folder: <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />,
+  sliders: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  ),
+  report: (
+    <>
+      <path d="M6 3h8l5 5v13H6z" />
+      <path d="M14 3v5h5M9 13h7M9 17h7" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z" />
+      <path d="m9 12 2.2 2.2L15.5 10" />
+    </>
+  ),
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01" />
+    </>
+  ),
+};
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="mt-px shrink-0"
+    >
+      {ICONS[name]}
+    </svg>
+  );
+}
+
+type NavItem = { href: string; label: string; icon: IconName };
+
+const MY_WORK: NavItem[] = [
+  { href: "/timesheet", label: "My Timesheet", icon: "clock" },
+  { href: "/summary", label: "My Summary", icon: "bars" },
+  { href: "/assigned-hours", label: "Schedule and Lead Summary", icon: "calendar" },
 ];
 
-const SUMMARY_LINK = { href: "/summary", label: "My Summary" };
-const AGENT_LINKS = [
-  { href: "/timesheet", label: "My Timesheet" },
-  SUMMARY_LINK,
-  { href: "/assigned-hours", label: "Schedule and Lead Summary" },
-  { href: "/help", label: "Help" },
+const ADMIN: NavItem[] = [
+  { href: "/", label: "Overview", icon: "overview" },
+  { href: "/team", label: "Agents", icon: "users" },
+  { href: "/projects", label: "Projects", icon: "folder" },
+  { href: "/assign-hours", label: "Assign Hours and Lead Bonuses", icon: "sliders" },
+  { href: "/reports", label: "Reports", icon: "report" },
+  { href: "/invoicing", label: "Invoicing", icon: "receipt" },
+  { href: "/audit", label: "Audit log", icon: "shield" },
+  { href: "/settings", label: "Settings", icon: "gear" },
 ];
+
+const HELP: NavItem = { href: "/help", label: "Help", icon: "help" };
 
 export default function NavLinks({ role }: { role: Role }) {
   const pathname = usePathname();
-  const links = role === "admin" ? ADMIN_LINKS : AGENT_LINKS;
+
+  const link = (l: NavItem) => {
+    const on = pathname === l.href;
+    return (
+      <Link
+        key={l.href}
+        href={l.href}
+        aria-current={on ? "page" : undefined}
+        className={`group relative flex items-start gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] leading-snug transition-colors ${
+          on ? "bg-[#e8f0fb] font-semibold text-[#1f5ea3]" : "text-[#52514e] hover:bg-[#f1f0ec] hover:text-[#0b0b0b]"
+        }`}
+      >
+        {on && <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#2a78d6]" />}
+        <span className={on ? "text-[#2a78d6]" : "text-[#77756f] group-hover:text-[#2c2b28]"}>
+          <Icon name={l.icon} />
+        </span>
+        <span>{l.label}</span>
+      </Link>
+    );
+  };
 
   return (
-    <>
+    <div className="flex min-h-full flex-col gap-0.5">
+      {role === "admin" && <div className="eyebrow px-2.5 pb-1 pt-1">My work</div>}
+      {MY_WORK.map(link)}
       {role === "admin" && (
-        <Link
-          href="/timesheet"
-          className={`text-left rounded-md px-2.5 py-2 text-[13.5px] ${
-            pathname === "/timesheet"
-              ? "bg-[#e8f0fb] text-[#2a78d6] font-semibold"
-              : "text-[#52514e] hover:bg-[#f3f2ee] hover:text-[#0b0b0b]"
-          }`}
-        >
-          My Timesheet
-        </Link>
+        <>
+          <div className="eyebrow px-2.5 pb-1 pt-5">Administration</div>
+          {ADMIN.map(link)}
+        </>
       )}
-      {role === "admin" && (
-        <Link
-          href={SUMMARY_LINK.href}
-          className={`text-left rounded-md px-2.5 py-2 text-[13.5px] ${
-            pathname === SUMMARY_LINK.href
-              ? "bg-[#e8f0fb] text-[#2a78d6] font-semibold"
-              : "text-[#52514e] hover:bg-[#f3f2ee] hover:text-[#0b0b0b]"
-          }`}
-        >
-          {SUMMARY_LINK.label}
-        </Link>
-      )}
-      {role === "admin" && (
-        <Link
-          href="/assigned-hours"
-          className={`text-left rounded-md px-2.5 py-2 text-[13.5px] ${
-            pathname === "/assigned-hours"
-              ? "bg-[#e8f0fb] text-[#2a78d6] font-semibold"
-              : "text-[#52514e] hover:bg-[#f3f2ee] hover:text-[#0b0b0b]"
-          }`}
-        >
-          Schedule and Lead Summary
-        </Link>
-      )}
-      {links.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          className={`text-left rounded-md px-2.5 py-2 text-[13.5px] ${
-            pathname === l.href
-              ? "bg-[#e8f0fb] text-[#2a78d6] font-semibold"
-              : "text-[#52514e] hover:bg-[#f3f2ee] hover:text-[#0b0b0b]"
-          }`}
-        >
-          {l.label}
-        </Link>
-      ))}
-    </>
+      <div className="mt-auto pt-4">{link(HELP)}</div>
+    </div>
   );
 }

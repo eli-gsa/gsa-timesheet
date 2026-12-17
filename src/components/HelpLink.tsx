@@ -7,7 +7,7 @@ export default function HelpLink({ to, label = "Help for this page" }: { to: str
       href={`/help#${to}`}
       title={label}
       aria-label={label}
-      className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#c3c2b7] text-[11.5px] font-semibold text-[#52514e] hover:border-[#2a78d6] hover:bg-[#e8f0fb] hover:text-[#2a78d6]"
+      className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#d8d6ce] bg-white text-[11px] font-semibold text-[#77756f] transition-colors hover:border-[#2a78d6] hover:bg-[#e8f0fb] hover:text-[#2a78d6]"
     >
       ?
     </Link>

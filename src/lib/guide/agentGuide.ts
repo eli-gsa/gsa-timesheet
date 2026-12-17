@@ -42,12 +42,12 @@ const gettingStarted: GuideItem[] = [
     keywords: ["start", "begin", "new", "setup", "set up", "onboarding", "first"],
     steps: [
       "Open **My Timesheet** and click the **projects** button (for example **3 projects**) to check that every campaign you work on is listed.",
-      "Look at the line above the grid that says **Times shown in...** and check it is your time zone. If it is wrong, tell an admin.",
+      "Check that the times down the left of the grid match your own clock. If they look an hour or more out, tell an admin.",
       "Click **View window** and set the hours of the day you actually work, so the grid only shows those (see Choose which hours of the day you see).",
       "Log a few half-hours to get the feel of it (see Log your hours).",
       "Open **Schedule and Lead Summary** to see the hours you have been scheduled for, week by week.",
     ],
-    see: "Your campaigns listed, the correct time zone, a grid showing your working hours, and your scheduled hours on the Schedule page.",
+    see: "Your campaigns listed, times that match your own clock, a grid showing your working hours, and your scheduled hours on the Schedule page.",
     callouts: [
       {
         kind: "note",
@@ -160,15 +160,15 @@ const timesheet: GuideItem[] = [
   {
     ...blank,
     id: "time-zone",
-    title: "Check which time zone you are looking at",
-    where: "My Timesheet (line above the grid)",
+    title: "Check the times match your clock",
+    where: "My Timesheet",
     summary: "Times are shown on your own clock and saved as UK time.",
     keywords: ["timezone", "time zone", "utc", "gmt", "bst", "uk time", "clock", "offset", "daylight", "hour off"],
     steps: [
-      "Look just above the grid for **Times shown in** followed by a place name and its offset, for example **Africa/Johannesburg (UTC+2)**.",
-      "If it is not your time zone, tell an admin. Only an admin can change it for you.",
+      "Look at the times down the left of the grid and compare them with the clock where you work.",
+      "If they look an hour or more out, tell an admin. Only an admin can change your time zone.",
     ],
-    see: "When your zone is not the UK you will also see **saved as UK time**.",
+    see: "Times that match your own clock.",
     callouts: [
       {
         kind: "note",
@@ -369,7 +369,7 @@ const summary: GuideItem[] = [
     keywords: ["summary", "my summary", "monthly", "hours worked", "total", "report", "by project", "week by week", "month total"],
     steps: [
       "Click **My Summary** in the sidebar.",
-      "The top shows the month, the hours worked, and the time zone the numbers use.",
+      "The top shows the month and the hours worked.",
       "Read **By project** for your total hours on each campaign.",
       "Read **Week by week** for each week of the month, one column per campaign, with a **Total** column and a **Month** row at the bottom.",
     ],
@@ -500,11 +500,11 @@ const trouble = {
       id: "tr-hour-off",
       title: "My times look an hour or more out",
       where: "My Timesheet",
-      summary: "Check the time zone line above the grid.",
+      summary: "Your time zone is set by an admin.",
       keywords: ["wrong time", "time off", "an hour out", "time zone wrong", "bst", "gmt", "daylight saving", "clock"],
       steps: [
-        "Read **Times shown in** above the grid. It should be your own time zone.",
-        "If it is wrong, ask an admin to correct your time zone.",
+        "Compare the times down the left of the grid with your own clock.",
+        "If they are out, ask an admin to correct your time zone.",
         "Remember the clocks changing (BST and GMT) can shift UK times by an hour at certain times of year; the timesheet handles this for you.",
       ],
     },
@@ -639,8 +639,8 @@ export function buildAgentGuide(): Guide {
     {
       id: "agent",
       title: "GSA Timesheet: Agent Guide",
-      version: "Version 1.2 · December 2026",
-      updated: "2026-12-16",
+      version: "Version 1.3 · December 2026",
+      updated: "2026-12-17",
       intro: [
         "This guide shows you how to use the GSA Timesheet as an agent: how to log your hours and leads, check your scheduled hours, and see what you have worked.",
         "It is written to be read in any order. Use the search box to jump straight to what you need, or browse the task list below. Everything has the same layout: what the task is, where to do it, the steps, what you should see, and the mistakes people commonly make.",
@@ -692,6 +692,7 @@ export function buildAgentGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "The time zone line above the timesheet grid was removed. If your times look out, ask an admin.", itemId: "time-zone" },
         { date: "2026-12-16", text: "You can now change the language of the app from the top bar.", itemId: "language" },
         { date: "2026-12-15", text: "Added a UK-time example, a note for new agents with an empty timesheet, and what admins can see about you.", itemId: "rule-admin-view" },
         { date: "2026-12-09", text: "The Help guide was added to the timesheet, with search and a PDF download.", itemId: "download-guide" },

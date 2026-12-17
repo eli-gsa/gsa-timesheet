@@ -5,6 +5,12 @@
 import type { Row } from "./dictA";
 
 export const DICT_C: Row[] = [
+  ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],
+
+  // Sidebar section headings
+  ["My work", "Mon travail", "Meine Arbeit", "Mi trabajo", "Il mio lavoro", "O meu trabalho", "Mijn werk"],
+  ["Administration", "Administration", "Verwaltung", "Administración", "Amministrazione", "Administração", "Beheer"],
+
   // Assign hours leftovers
   ["Enter a number between 0 and", "Saisissez un nombre entre 0 et", "Geben Sie eine Zahl zwischen 0 und", "Introduzca un número entre 0 y", "Inserisci un numero tra 0 e", "Introduza um número entre 0 e", "Voer een getal in tussen 0 en"],
   ["cell", "cellule", "Zelle", "celda", "cella", "célula", "cel"],

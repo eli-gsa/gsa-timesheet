@@ -693,6 +693,7 @@ export function buildAgentGuide(): Guide {
       ],
       news: [
         { date: "2026-12-17", text: "Schedule and Lead Summary now has a month selector, so you can look at previous months.", itemId: "schedule-view" },
+        { date: "2026-12-17", text: "A small spinner now replaces the icon in the left menu while a page is loading, so you know your click registered.", itemId: "view-window" },
         { date: "2026-12-17", text: "The View window button moved to the top-left corner of the timesheet grid.", itemId: "view-window" },
         { date: "2026-12-17", text: "The time zone line above the timesheet grid was removed. If your times look out, ask an admin.", itemId: "time-zone" },
         { date: "2026-12-16", text: "You can now change the language of the app from the top bar.", itemId: "language" },

@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/types";
+import Spinner from "@/components/Spinner";
 
 type IconName =
   | "clock"
@@ -107,6 +108,19 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
+// Swaps the icon for a spinner while this link's page is loading, so a click
+// is acknowledged straight away even when the page takes a moment to appear.
+function NavIcon({ name }: { name: IconName }) {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span className="mt-px flex h-[17px] w-[17px] shrink-0 items-center justify-center text-[#2a78d6]" role="status" aria-label="Loading">
+      <Spinner size={16} />
+    </span>
+  ) : (
+    <Icon name={name} />
+  );
+}
+
 type NavItem = { href: string; label: string; icon: IconName };
 
 const MY_WORK: NavItem[] = [
@@ -144,7 +158,7 @@ export default function NavLinks({ role }: { role: Role }) {
       >
         {on && <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#2a78d6]" />}
         <span className={on ? "text-[#2a78d6]" : "text-[#77756f] group-hover:text-[#2c2b28]"}>
-          <Icon name={l.icon} />
+          <NavIcon name={l.icon} />
         </span>
         <span>{l.label}</span>
       </Link>

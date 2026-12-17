@@ -1026,6 +1026,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "A small spinner now replaces the icon in the left menu while a page is loading, so you know your click registered.", itemId: "a-map" },
         { date: "2026-12-17", text: "Settings: the Standard work day was split into Hours per working day (used for day counts) and Default timesheet view (the window agents see by default).", itemId: "a-default-view" },
         { date: "2026-12-17", text: "Invoicing: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-invoice-grid" },
         { date: "2026-12-17", text: "Reports: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-report" },

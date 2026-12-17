@@ -15,6 +15,7 @@ import Modal, { ListRow, ModalButton, RoleBadge } from "@/components/Modal";
 import { useRowHighlight } from "@/components/useRowHighlight";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import AgentPicker from "./AgentPicker";
+import HelpLink from "@/components/HelpLink";
 
 const DEFAULT_PALETTE = ["#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948", "#2a78d6"];
 
@@ -71,7 +72,9 @@ export default function ProjectsPanel({
     <div>
       <div className="flex items-baseline justify-between mb-4">
         <div>
-          <h2 className="page-title">Projects</h2>
+          <h2 className="page-title flex items-center gap-2">
+          Projects <HelpLink to="projects" />
+        </h2>
           <p className="page-sub">{projects.length} projects</p>
         </div>
         <button

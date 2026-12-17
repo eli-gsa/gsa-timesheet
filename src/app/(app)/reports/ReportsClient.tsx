@@ -12,6 +12,7 @@ import { deliverFiles } from "@/lib/clientExport";
 import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
 import FormatPicker from "@/components/FormatPicker";
 import { resolveSelection, type GroupLite } from "@/lib/groups";
+import HelpLink from "@/components/HelpLink";
 
 const COMBINED = "combined";
 
@@ -265,7 +266,9 @@ export default function ReportsClient({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="page-title">Reports</h2>
+        <h2 className="page-title flex items-center gap-2">
+          Reports <HelpLink to="reports" />
+        </h2>
         <p className="page-sub">Dates and times are UK time</p>
       </div>
 

@@ -6,6 +6,7 @@ import type { LeadType, StandardWorkDay } from "@/lib/types";
 import { addLeadType, removeLeadType, updateStandardWorkDay } from "@/lib/actions/settings";
 import { addAdminEmail, addAllowedDomain, removeAdminEmail, removeAllowedDomain } from "@/lib/actions/agents";
 import { useBusyTransition } from "@/components/BusyOverlay";
+import HelpLink from "@/components/HelpLink";
 
 function slotToTime(slot: number) {
   const h = Math.floor(slot / 2);
@@ -38,7 +39,9 @@ export default function SettingsClient({
 
   return (
     <div className="max-w-2xl flex flex-col gap-5">
-      <h2 className="page-title -mb-1">Settings</h2>
+      <h2 className="page-title flex items-center gap-2 -mb-1">
+          Settings <HelpLink to="settings" />
+        </h2>
 
       <div className="card p-4">
         <h3 className="text-[13.5px] font-semibold mb-2.5">Standard work day</h3>

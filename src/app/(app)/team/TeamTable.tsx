@@ -10,6 +10,7 @@ import { allTimeZones } from "@/lib/timezones";
 import Modal, { ListRow, ModalButton } from "@/components/Modal";
 import { useRowHighlight } from "@/components/useRowHighlight";
 import { useBusyTransition } from "@/components/BusyOverlay";
+import HelpLink from "@/components/HelpLink";
 
 export default function TeamTable({
   agents,
@@ -45,7 +46,9 @@ export default function TeamTable({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="page-title">Agents</h2>
+        <h2 className="page-title flex items-center gap-2">
+          Agents <HelpLink to="agents" />
+        </h2>
       </div>
 
       <div className="flex items-center justify-between gap-2.5 flex-wrap mb-3">

@@ -6,6 +6,7 @@ import AuditTabs from "./AuditTabs";
 import AuditFeedback, { type FeedbackRow } from "./AuditFeedback";
 import { buildAgentGuide } from "@/lib/guide/agentGuide";
 import { allItems } from "@/lib/guide/types";
+import HelpLink from "@/components/HelpLink";
 
 const PAGE_SIZE = 50;
 
@@ -57,7 +58,9 @@ export default async function AuditPage({
     }));
     return (
       <div>
-        <h2 className="page-title mb-3">Audit log</h2>
+        <h2 className="page-title flex items-center gap-2 mb-3">
+          Audit log <HelpLink to="a-feedback" />
+        </h2>
         <AuditTabs active="feedback" unreviewed={unreviewed ?? 0} />
         <AuditFeedback rows={rows} showAll={showAll} error={fbErr ? "Feedback isn't available yet. Run the latest database update (0017) first." : undefined} />
       </div>
@@ -81,7 +84,9 @@ export default async function AuditPage({
 
   return (
     <div>
-      <h2 className="page-title mb-3">Audit log</h2>
+      <h2 className="page-title flex items-center gap-2 mb-3">
+        Audit log <HelpLink to="audit-log" />
+      </h2>
       <AuditTabs active="changes" unreviewed={unreviewed ?? 0} />
       <AuditClient
       rows={(rows as AuditLogRow[]) ?? []}

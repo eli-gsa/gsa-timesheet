@@ -6,6 +6,7 @@ import { fmtHours } from "@/lib/types";
 import { BarChartV, ChartDatum, LineChartMulti, PieChartWithLegend } from "@/components/charts";
 import Modal, { ListRow, ModalButton, RoleBadge } from "@/components/Modal";
 import MonthNav from "./summary/MonthNav";
+import HelpLink from "@/components/HelpLink";
 
 type ProjectDatum = ChartDatum & { id: string };
 type AgentDatum = { id: string; label: string; value: number };
@@ -54,7 +55,9 @@ export default function OverviewClient({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="page-title mb-3">Overview</h2>
+        <h2 className="page-title flex items-center gap-2 mb-3">
+          Overview <HelpLink to="overview" />
+        </h2>
         <MonthNav month={nav.month} label={monthLabel} prev={nav.prev} next={nav.next} current={nav.current} basePath="/" />
       </div>
 

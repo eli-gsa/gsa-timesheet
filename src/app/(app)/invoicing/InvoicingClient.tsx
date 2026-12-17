@@ -19,6 +19,7 @@ import { deliverFiles } from "@/lib/clientExport";
 import { wantsPdf, wantsXlsx, type ExportFormat } from "@/lib/exportFormat";
 import FormatPicker from "@/components/FormatPicker";
 import { saveInvoiceRates, suggestInvoiceNumber, type RateChange } from "@/lib/actions/invoicing";
+import HelpLink from "@/components/HelpLink";
 
 type AgentRow = { id: string; name: string };
 type ProjectCol = { id: string; name: string; color: string };
@@ -172,7 +173,9 @@ export default function InvoicingClient({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="page-title">Invoicing</h2>
+        <h2 className="page-title flex items-center gap-2">
+          Invoicing <HelpLink to="invoicing" />
+        </h2>
         <p className="page-sub mb-3">
           {monthLabelLong(month)} (UK time) · {fmtHours(grandHH * 0.5)}h · {currency} {formatNumber(r2(grandAmt))}
         </p>

@@ -30,6 +30,7 @@ import {
 import ExportDialog from "./ExportDialog";
 import FillDialog, { type FillTarget } from "./FillDialog";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
+import HelpLink from "@/components/HelpLink";
 
 type P = { id: string; name: string; color: string; active: boolean };
 type A = { id: string; name: string; active: boolean };
@@ -169,7 +170,9 @@ export default function AssignHoursClient({
 
   return (
     <div className="max-w-[1400px]">
-      <h2 className="page-title mb-3">Assign Hours and Lead Bonuses</h2>
+      <h2 className="page-title flex items-center gap-2 mb-3">
+          Assign Hours and Lead Bonuses <HelpLink to="assign-hours" />
+        </h2>
 
       <div className="flex items-center gap-2.5 flex-wrap mb-2">
         <div className="seg ctl" role="tablist">

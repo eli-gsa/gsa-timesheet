@@ -418,6 +418,7 @@ function GuideView({
   );
   const [openItems, setOpenItems] = useState<Set<string>>(() => new Set());
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [focus, setFocus] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -648,46 +649,57 @@ function GuideView({
         )}
       </section>
 
-      <section className="card p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[16px] font-semibold text-[#0b0b0b]">
+      <section id="what-do-you-want-to-do" className="scroll-mt-4">
+        <button
+          onClick={() => setTasksOpen(!tasksOpen)}
+          aria-expanded={tasksOpen}
+          className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
+        >
+          <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">
             What do you want to do? <span className="ml-1 text-[12.5px] font-normal text-[#77756f]">{taskCount} tasks</span>
           </h3>
-          <div className="flex gap-2 text-[12.5px]">
-            <button onClick={expandAll} className="btn btn-sm">
-              Expand all
-            </button>
-            <button onClick={collapseAll} className="btn btn-sm">
-              Collapse all
-            </button>
-          </div>
-        </div>
-        <div className="flex flex-col gap-5">
-          {contents.map((s) => (
-            <div key={s.id}>
-              <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{s.title}</h4>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {sectionItems(s).map((it) => (
-                  <a
-                    key={it.id}
-                    href={`#${it.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goTo(it.id);
-                    }}
-                    className="group flex flex-col gap-0.5 card px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
-                  >
-                    <span className="flex items-baseline gap-2">
-                      {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#77756f]">{it.num}</span>}
-                      <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2a78d6]">{it.title}</span>
-                    </span>
-                    <span className="text-[12px] text-[#77756f]">{it.where}</span>
-                  </a>
-                ))}
-              </div>
+          <span className="text-[#77756f]" aria-hidden>
+            {tasksOpen ? "−" : "+"}
+          </span>
+        </button>
+        {tasksOpen && (
+          <div className="mt-3">
+            <div className="mb-3 flex justify-end gap-2 text-[12.5px]">
+              <button onClick={expandAll} className="btn btn-sm">
+                Expand all
+              </button>
+              <button onClick={collapseAll} className="btn btn-sm">
+                Collapse all
+              </button>
             </div>
-          ))}
-        </div>
+            <div className="flex flex-col gap-5">
+            {contents.map((s) => (
+              <div key={s.id}>
+                <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{s.title}</h4>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {sectionItems(s).map((it) => (
+                    <a
+                      key={it.id}
+                      href={`#${it.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        goTo(it.id);
+                      }}
+                      className="group flex flex-col gap-0.5 card px-3.5 py-2.5 shadow-sm transition hover:border-[#2a78d6] hover:shadow"
+                    >
+                      <span className="flex items-baseline gap-2">
+                        {it.num && <span className="text-[11px] font-semibold tabular-nums text-[#77756f]">{it.num}</span>}
+                        <span className="text-[13.5px] font-semibold text-[#0b0b0b] group-hover:text-[#2a78d6]">{it.title}</span>
+                      </span>
+                      <span className="text-[12px] text-[#77756f]">{it.where}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          </div>
+        )}
       </section>
 
       {guide.sections.map((s) => {

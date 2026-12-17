@@ -46,11 +46,6 @@ export default function TeamTable({
     <div>
       <div className="mb-4">
         <h2 className="page-title">Agents</h2>
-        <p className="page-sub max-w-[62ch]">
-          Anyone who has signed in with a Workspace Google account appears here automatically. To add
-          someone new, create their email on Google Workspace — they&rsquo;ll show up the first time
-          they sign in.
-        </p>
       </div>
 
       <div className="flex items-center justify-between gap-2.5 flex-wrap mb-3">

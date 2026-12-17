@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import OverviewClient from "./OverviewClient";
 import { hoursByAgent, hoursByDay, hoursByProject } from "@/lib/aggregates";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
+import { addMonthsYm, isMonth } from "@/lib/invoicing";
 
 function monthLabel(ym: string) {
   const [y, m] = ym.split("-").map(Number);
@@ -13,7 +14,7 @@ function dkey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const me = await getCurrentAgent();
   if (!me) redirect("/login");
   if (me.role !== "admin") redirect("/timesheet");
@@ -21,14 +22,21 @@ export default async function OverviewPage() {
   const supabase = await createClient();
   // Everything is stored in UK time, so "this month" and "today" are UK's.
   const ukToday = todayIn(UK_ZONE);
-  const month = ukToday.slice(0, 7);
+  const nowMonth = ukToday.slice(0, 7);
+  const sp = await searchParams;
+  const month = isMonth(sp.month) ? sp.month : nowMonth;
+  const isCurrentMonth = month === nowMonth;
   const [y, m] = month.split("-").map(Number);
   const monthStart = `${month}-01`;
   const monthEnd = `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
 
   const today = new Date(`${ukToday}T12:00:00`);
-  const trendStart = new Date(today);
-  trendStart.setDate(trendStart.getDate() - 29);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  // Current month: a rolling 30 days. Any other month: every day of that month.
+  const trendEnd = isCurrentMonth ? today : new Date(y, m - 1, daysInMonth, 12);
+  const trendStart = isCurrentMonth ? new Date(today) : new Date(y, m - 1, 1, 12);
+  if (isCurrentMonth) trendStart.setDate(trendStart.getDate() - 29);
+  const trendDays = isCurrentMonth ? 30 : daysInMonth;
 
   // Totals are counted in the database: reading every entry would hit the
   // API's 1000-row cap and quietly under-count a busy month.
@@ -37,7 +45,7 @@ export default async function OverviewPage() {
     supabase.from("projects").select("id, name, color, active"),
     hoursByAgent(supabase, monthStart, monthEnd),
     hoursByProject(supabase, monthStart, monthEnd),
-    hoursByDay(supabase, dkey(trendStart), dkey(today)),
+    hoursByDay(supabase, dkey(trendStart), dkey(trendEnd)),
   ]);
 
   const agentList = agents ?? [];
@@ -47,7 +55,7 @@ export default async function OverviewPage() {
 
   const agentsLogged = new Set(byAgentHH.keys());
   const totalHours = Array.from(byAgentHH.values()).reduce((s, n) => s + n, 0) * 0.5;
-  const elapsedDays = today.getDate();
+  const elapsedDays = isCurrentMonth ? today.getDate() : daysInMonth;
   const avgHoursPerDay = elapsedDays ? totalHours / elapsedDays : 0;
   const activeProjects = projectList.filter((p) => p.active);
 
@@ -87,8 +95,8 @@ export default async function OverviewPage() {
   for (const [date, hh] of dailyHH) dailyMap.set(date, hh * 0.5);
   const trendLabels: string[] = [];
   const trendValues: number[] = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(today);
+  for (let i = trendDays - 1; i >= 0; i--) {
+    const d = new Date(trendEnd);
     d.setDate(d.getDate() - i);
     const key = dkey(d);
     trendLabels.push(d.toLocaleDateString(undefined, { day: "numeric", month: "short" }));
@@ -98,6 +106,8 @@ export default async function OverviewPage() {
   return (
     <OverviewClient
       monthLabel={monthLabel(month)}
+      isCurrentMonth={isCurrentMonth}
+      nav={{ month, prev: addMonthsYm(month, -1), next: addMonthsYm(month, 1), current: nowMonth }}
       totalHoursThisMonth={totalHours}
       activeAgentsCount={agentsLogged.size}
       totalAgentsCount={agentList.length}

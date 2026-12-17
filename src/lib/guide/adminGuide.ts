@@ -109,7 +109,7 @@ const overview: GuideItem[] = [
     "Overview",
     "Cards and charts for the current month.",
     [
-      "Open **Overview**.",
+      "Open **Overview**. It opens on the current month. Use the month selector under the heading to look at an earlier month (arrows, or click the month name).",
       "Read the cards across the top: **Hours logged this month**, **Agents active this month**, **Total agents**, **Active projects** and **Avg hours / day so far**.",
       "Click a card for a breakdown. For example, **Hours logged this month** opens **Hours per caller** and **Hours per project**.",
       "Check **Hours by Project** for how this month's hours are split between campaigns. Click it to zoom in.",
@@ -117,12 +117,12 @@ const overview: GuideItem[] = [
     ],
     {
       simple: [
-        "Open **Overview**.",
+        "Open **Overview**, and use the month selector under the heading to switch month.",
         "Read the cards: **Hours logged this month**, **Agents active this month**, **Active projects**, **Avg hours / day so far** and **Total agents**.",
         "Click a card for a breakdown (for example **Hours per caller** or **Hours per project**).",
         "Check **Daily Hours: Last 30 Days** for dips or spikes. Click it to zoom in.",
       ],
-      see: "The figures cover the current calendar month on UK dates.",
+      see: "The figures cover the month you picked (the current one by default), on UK dates. For other months the daily chart shows every day of that month.",
       keywords: ["dashboard", "home", "totals", "hours this month", "chart"],
     }
   ),
@@ -940,9 +940,9 @@ export function buildAdminGuide(): Guide {
     {
       id: "admin",
       title: "GSA Timesheet: Admin Guide",
-      version: "Version 1.2 · December 2026",
+      version: "Version 1.3 · December 2026",
       edition: "Detailed",
-      updated: "2026-12-16",
+      updated: "2026-12-17",
       intro: [
         "This guide shows admins how to run the GSA Timesheet: setting up people and campaigns, planning hours, reporting, invoicing and keeping the records right.",
         "Tasks are listed in the order of the sidebar. Each one says where to find it, what to do, what you should see, and what to watch out for. Names of buttons and menus are in **bold**, exactly as they appear on screen.",
@@ -1010,6 +1010,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Overview now has a month selector, so you can look at earlier months.", itemId: "a-overview" },
         { date: "2026-12-16", text: "Admins can now edit guide wording and add annotated screenshots inside the app, with history and restore.", itemId: "a-edit-guide" },
         { date: "2026-12-16", text: "The Admin guide was added, in Simple and Detailed editions, with a developer handover section.", itemId: "a-map" },
         { date: "2026-12-16", text: "Admins can now change the date of an agent's lead to any date, including a past month. The lead moves to that month.", itemId: "a-lead-date" },

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { fmtHours } from "@/lib/types";
 import { BarChartV, ChartDatum, LineChartMulti, PieChartWithLegend } from "@/components/charts";
 import Modal, { ListRow, ModalButton, RoleBadge } from "@/components/Modal";
+import MonthNav from "./summary/MonthNav";
 
 type ProjectDatum = ChartDatum & { id: string };
 type AgentDatum = { id: string; label: string; value: number };
@@ -13,6 +14,8 @@ type ProjectListEntry = { id: string; name: string; color: string };
 
 export default function OverviewClient({
   monthLabel,
+  isCurrentMonth,
+  nav,
   totalHoursThisMonth,
   activeAgentsCount,
   totalAgentsCount,
@@ -27,6 +30,8 @@ export default function OverviewClient({
   dailyTrendValues,
 }: {
   monthLabel: string;
+  isCurrentMonth: boolean;
+  nav: { month: string; prev: string; next: string; current: string };
   totalHoursThisMonth: number;
   activeAgentsCount: number;
   totalAgentsCount: number;
@@ -40,6 +45,7 @@ export default function OverviewClient({
   dailyTrendLabels: string[];
   dailyTrendValues: number[];
 }) {
+  const dailyTitle = isCurrentMonth ? "Daily Hours: Last 30 Days" : `Daily Hours: ${monthLabel}`;
   const [chartType, setChartType] = useState<"bar" | "pie">("bar");
   const [modal, setModal] = useState<
     "hours-breakdown" | "active-agents" | "all-agents" | "active-projects" | "project-chart" | "daily-chart" | null
@@ -48,19 +54,19 @@ export default function OverviewClient({
   return (
     <div>
       <div className="mb-4">
-        <h2 className="page-title">Overview</h2>
-        <p className="page-sub">{monthLabel}</p>
+        <h2 className="page-title mb-3">Overview</h2>
+        <MonthNav month={nav.month} label={monthLabel} prev={nav.prev} next={nav.next} current={nav.current} basePath="/" />
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6">
         <StatTile
-          label="Hours logged this month"
+          label={isCurrentMonth ? "Hours logged this month" : "Hours logged"}
           value={fmtHours(totalHoursThisMonth)}
           title="Click for a breakdown by agent and project"
           onClick={() => setModal("hours-breakdown")}
         />
         <StatTile
-          label="Agents active this month"
+          label={isCurrentMonth ? "Agents active this month" : "Agents active"}
           value={String(activeAgentsCount)}
           title="Click to see who's active"
           onClick={() => setModal("active-agents")}
@@ -77,7 +83,7 @@ export default function OverviewClient({
           title="Click to see active projects"
           onClick={() => setModal("active-projects")}
         />
-        <StatTile label="Avg hours / day so far" value={fmtHours(avgHoursPerDay)} />
+        <StatTile label={isCurrentMonth ? "Avg hours / day so far" : "Avg hours / day"} value={fmtHours(avgHoursPerDay)} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -106,7 +112,7 @@ export default function OverviewClient({
               <BarChartV data={byProject} fmt={fmtHours} xLabel="Project" yLabel="Hours" />
             )
           ) : (
-            <p className="text-[12.5px] text-[#77756f]">No hours logged yet this month.</p>
+            <p className="text-[12.5px] text-[#77756f]">{isCurrentMonth ? "No hours logged yet this month." : "No hours logged this month."}</p>
           )}
         </div>
 
@@ -115,7 +121,7 @@ export default function OverviewClient({
           title="Click to zoom in"
           onClick={() => setModal("daily-chart")}
         >
-          <h3 className="text-[13.5px] font-semibold mb-3">Daily Hours: Last 30 Days</h3>
+          <h3 className="text-[13.5px] font-semibold mb-3">{dailyTitle}</h3>
           <LineChartMulti
             series={[{ name: "All agents", color: "#2a78d6", values: dailyTrendValues }]}
             labels={dailyTrendLabels}
@@ -128,6 +134,7 @@ export default function OverviewClient({
       {modal === "hours-breakdown" && (
         <HoursBreakdownModal
           monthLabel={monthLabel}
+          isCurrentMonth={isCurrentMonth}
           totalHours={totalHoursThisMonth}
           byAgent={byAgent}
           byProject={byProject}
@@ -136,7 +143,7 @@ export default function OverviewClient({
       )}
       {modal === "active-agents" && (
         <AgentListModal
-          title="Agents active this month"
+          title={isCurrentMonth ? "Agents active this month" : "Agents active"}
           subtitle={`${monthLabel} · ${activeAgentsList.length} of ${totalAgentsCount} agents logged hours`}
           agents={activeAgentsList}
           showHours
@@ -175,7 +182,7 @@ export default function OverviewClient({
       )}
       {modal === "daily-chart" && (
         <Modal
-          title="Daily Hours: Last 30 Days"
+          title={dailyTitle}
           onClose={() => setModal(null)}
           maxWidth={820}
           footer={<ModalButton onClick={() => setModal(null)}>Close</ModalButton>}
@@ -221,12 +228,14 @@ function StatTile({
 
 function HoursBreakdownModal({
   monthLabel,
+  isCurrentMonth,
   totalHours,
   byAgent,
   byProject,
   onClose,
 }: {
   monthLabel: string;
+  isCurrentMonth: boolean;
   totalHours: number;
   byAgent: AgentDatum[];
   byProject: ProjectDatum[];
@@ -243,7 +252,7 @@ function HoursBreakdownModal({
   }
   return (
     <Modal
-      title="Hours logged this month"
+      title={isCurrentMonth ? "Hours logged this month" : "Hours logged"}
       subtitle={`${monthLabel} · total ${fmtHours(totalHours)} h`}
       onClose={onClose}
       maxWidth={480}

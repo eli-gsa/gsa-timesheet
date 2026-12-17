@@ -11,6 +11,7 @@ export const DICT_C: Row[] = [
   ["Pick a date", "Choisir une date", "Datum wählen", "Elegir una fecha", "Scegli una data", "Escolher uma data", "Kies een datum"],
   ["Week total", "Total de la semaine", "Wochensumme", "Total de la semana", "Totale settimana", "Total da semana", "Weektotaal"],
   ["Month total", "Total du mois", "Monatssumme", "Total del mes", "Totale mese", "Total do mês", "Maandtotaal"],
+  ["Pick a month", "Choisir un mois", "Monat wählen", "Elegir un mes", "Scegli un mese", "Escolher um mês", "Kies een maand"],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],

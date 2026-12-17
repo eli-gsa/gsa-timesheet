@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgent } from "@/lib/data";
 import { todayIn, zoneOf, zoneOffsetLabel } from "@/lib/timezones";
 import { addMonthsYm, isMonth, monthLabelLong } from "@/lib/invoicing";
 import { fmtHours } from "@/lib/types";
 import HelpLink from "@/components/HelpLink";
+import MonthNav from "./MonthNav";
 
 type Day = { entry_date: string; project_id: string; half_hours: number };
 
@@ -83,79 +83,73 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
       .filter((r) => r.project_id === projectId && r.entry_date >= w.start && r.entry_date <= w.end)
       .reduce((s, r) => s + Number(r.half_hours), 0);
 
-  const nav = "btn";
-  const th = "text-right px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium whitespace-nowrap";
+  const th = "text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold whitespace-nowrap";
+  const thLeft = "text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold whitespace-nowrap";
+  const hairline = "border-t border-[#e7e6df]";
 
   return (
     <div className="max-w-[900px]">
-      <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
-        <div>
+      <div className="mb-4">
+        <div className="mb-3">
           <h2 className="page-title flex items-center gap-2">
-            My summary <HelpLink to="my-summary-month" />
+            My Summary <HelpLink to="my-summary-month" />
           </h2>
-          <p className="text-[12.5px] text-[#77756f]">
-            {monthLabelLong(month)} · <span className="tabular-nums">{fmtHours(monthTotalHH * 0.5)}h</span> worked ·{" "}
+        </div>
+        {me.role === "admin" && (
+          <p className="mb-3 text-[12.5px] text-[#77756f]">
             {zone.replace(/_/g, " ")} time ({zoneOffsetLabel(zone)})
           </p>
-        </div>
-        <form method="get" className="flex items-center gap-2">
-          <Link className={nav} href={`/summary?month=${addMonthsYm(month, -1)}`}>
-            ←
-          </Link>
-          <input
-            type="month"
-            name="month"
-            defaultValue={month}
-            className="input input-sm"
+        )}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <MonthNav
+            month={month}
+            label={monthLabelLong(month)}
+            prev={addMonthsYm(month, -1)}
+            next={addMonthsYm(month, 1)}
+            current={today.slice(0, 7)}
           />
-          <button className={nav} type="submit">
-            Go
-          </button>
-          <Link className={nav} href={`/summary?month=${addMonthsYm(month, 1)}`}>
-            →
-          </Link>
-          <Link className={nav} href="/summary">
-            This month
-          </Link>
-        </form>
+          <div className="ml-auto text-right leading-none">
+            <div className="eyebrow">Month total</div>
+            <div className="mt-1 text-[20px] font-semibold tracking-tight tabular-nums text-[#1c1b19]">
+              {fmtHours(monthTotalHH * 0.5)}
+              <span className="ml-0.5 text-[13px] font-medium text-[#77756f]">h</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       {cols.length === 0 ? (
-        <p className="text-[13px] text-[#77756f] border border-[#e7e6df] rounded-lg p-6 text-center">
-          No hours logged in {monthLabelLong(month)}.
-        </p>
+        <div className="card p-8 text-center text-[13px] text-[#77756f]">No hours logged in {monthLabelLong(month)}.</div>
       ) : (
         <div className="flex flex-col gap-6">
           <section>
-            <h3 className="text-[13.5px] font-semibold mb-1.5">By project</h3>
-            <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
+            <h3 className="eyebrow mb-2">By project</h3>
+            <div className="card overflow-hidden">
               <table className="w-full text-[12.5px] border-collapse">
-                <thead className="bg-[#f3f2ee]">
+                <thead className="bg-[#f6f5f1]">
                   <tr>
-                    <th className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium">Project</th>
+                    <th className={thLeft}>Project</th>
                     <th className={th}>Hours</th>
                     <th className={th}>Days (÷{standardDayHours}h)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {cols.map((c) => (
-                    <tr key={c.id} className="border-t border-[#e7e6df]">
-                      <td className="px-2.5 py-1">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: c.color }} />
+                    <tr key={c.id} className={hairline}>
+                      <td className="px-3 py-1.5">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: c.color }} />
                           {c.name}
                         </span>
                       </td>
-                      <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(c.hh * 0.5)}</td>
-                      <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours((c.hh * 0.5) / standardDayHours)}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(c.hh * 0.5)}</td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours((c.hh * 0.5) / standardDayHours)}</td>
                     </tr>
                   ))}
-                  <tr className="border-t border-[#e7e6df] bg-[#f3f2ee] font-semibold">
-                    <td className="px-2.5 py-1">Total</td>
-                    <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(monthTotalHH * 0.5)}</td>
-                    <td className="px-2.5 py-1 text-right tabular-nums">
-                      {fmtHours((monthTotalHH * 0.5) / standardDayHours)}
-                    </td>
+                  <tr className={`${hairline} bg-[#f6f5f1] font-semibold`}>
+                    <td className="px-3 py-2">Total</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{fmtHours(monthTotalHH * 0.5)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{fmtHours((monthTotalHH * 0.5) / standardDayHours)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -163,18 +157,16 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
           </section>
 
           <section>
-            <h3 className="text-[13.5px] font-semibold mb-1.5">Week by week</h3>
-            <div className="border border-[#e7e6df] rounded-lg overflow-auto">
+            <h3 className="eyebrow mb-2">Week by week</h3>
+            <div className="card overflow-auto">
               <table className="w-full text-[12.5px] border-collapse">
-                <thead className="bg-[#f3f2ee]">
+                <thead className="bg-[#f6f5f1]">
                   <tr>
-                    <th className="text-left px-2.5 py-1.5 text-[11px] uppercase tracking-wide text-[#77756f] font-medium sticky left-0 bg-[#f3f2ee]">
-                      Week
-                    </th>
+                    <th className={`${thLeft} sticky left-0 bg-[#f6f5f1]`}>Week</th>
                     {cols.map((c) => (
                       <th key={c.id} className={th}>
                         <span className="inline-flex items-center gap-1.5 justify-end">
-                          <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: c.color }} />
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: c.color }} />
                           {c.name}
                         </span>
                       </th>
@@ -187,42 +179,36 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
                     const vals = cols.map((c) => weekHH(w, c.id));
                     const tot = vals.reduce((s, v) => s + v, 0);
                     return (
-                      <tr key={w.start} className="border-t border-[#e7e6df]">
-                        <td className="px-2.5 py-1 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e7e6df]">
+                      <tr key={w.start} className={hairline}>
+                        <td className="px-3 py-1.5 whitespace-nowrap sticky left-0 bg-[#fcfcfb] border-r border-[#e7e6df]">
                           {w.label}
                         </td>
                         {vals.map((v, i) => (
                           <td
                             key={cols[i].id}
-                            className={`px-2.5 py-1 text-right tabular-nums ${v === 0 ? "bg-[#f3f2ee] text-[#d8d6ce]" : ""}`}
+                            className={`px-3 py-1.5 text-right tabular-nums ${v === 0 ? "bg-[#f6f5f1] text-[#d8d6ce]" : ""}`}
                           >
                             {fmtHours(v * 0.5)}
                           </td>
                         ))}
-                        <td className={`px-2.5 py-1 text-right tabular-nums font-semibold border-l border-[#e7e6df] ${tot === 0 ? "text-[#d8d6ce]" : ""}`}>
+                        <td className={`px-3 py-1.5 text-right tabular-nums font-semibold border-l border-[#e7e6df] ${tot === 0 ? "text-[#d8d6ce]" : ""}`}>
                           {fmtHours(tot * 0.5)}
                         </td>
                       </tr>
                     );
                   })}
-                  <tr className="border-t-2 border-[#d8d6ce] bg-[#f3f2ee] font-semibold">
-                    <td className="px-2.5 py-1 sticky left-0 bg-[#f3f2ee]">Month</td>
+                  <tr className="border-t border-[#d8d6ce] bg-[#f6f5f1] font-semibold">
+                    <td className="px-3 py-2 sticky left-0 bg-[#f6f5f1]">Month</td>
                     {cols.map((c) => (
-                      <td key={c.id} className="px-2.5 py-1 text-right tabular-nums">
+                      <td key={c.id} className="px-3 py-2 text-right tabular-nums">
                         {fmtHours(c.hh * 0.5)}
                       </td>
                     ))}
-                    <td className="px-2.5 py-1 text-right tabular-nums border-l border-[#e7e6df]">
-                      {fmtHours(monthTotalHH * 0.5)}
-                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums border-l border-[#e7e6df]">{fmtHours(monthTotalHH * 0.5)}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="text-[11.5px] text-[#77756f] mt-1.5">
-              Weeks run Monday to Sunday; the first and last are cut at the month’s edges so the rows add up to the
-              month total.
-            </p>
           </section>
         </div>
       )}

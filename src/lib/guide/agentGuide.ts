@@ -368,7 +368,7 @@ const summary: GuideItem[] = [
     keywords: ["summary", "my summary", "monthly", "hours worked", "total", "report", "by project", "week by week", "month total"],
     steps: [
       "Click **My Summary** in the sidebar.",
-      "The top shows the month and the hours worked.",
+      "The month you are looking at is in the middle of the top bar, and your **Month total** hours are at the right.",
       "Read **By project** for your total hours on each campaign.",
       "Read **Week by week** for each week of the month, one column per campaign, with a **Total** column and a **Month** row at the bottom.",
     ],
@@ -384,8 +384,8 @@ const summary: GuideItem[] = [
     keywords: ["previous month", "last month", "next month", "month picker", "go to month", "this month", "history"],
     steps: [
       "On **My Summary**, use the arrows to go one month back or forward.",
-      "Or pick a month in the month box and click **Go**.",
-      "Click **This month** to come back to now.",
+      "Or click the month name in the middle and pick a month from the calendar.",
+      "When you are not on the current month, a **This month** button appears. Click it to come back to now.",
     ],
     see: "A new month and its totals. If you logged nothing you will see **No hours logged in** that month.",
   },

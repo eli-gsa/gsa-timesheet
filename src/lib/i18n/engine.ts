@@ -90,7 +90,13 @@ export function makeTranslator(lang: LangCode): Translator {
     if (hit) return lead + hit + trail;
     for (const t of tpls) {
       const mt = core.match(t.re);
-      if (mt) return lead + t.to.replace(/\{(\d)\}/g, (_, i) => mt[Number(i) + 1] ?? "") + trail;
+      if (mt) {
+        const out = t.to.replace(/\{(\d)\}/g, (_, i) => mt[Number(i) + 1] ?? "");
+        // A month name inside a filled-in value ("December 2026") is localised too.
+        const dated = /\d/.test(out) ? out.replace(dateRe, (w) => wordMap.get(w) ?? w) : out;
+        dateRe.lastIndex = 0;
+        return lead + dated + trail;
+      }
     }
     if (/\d/.test(core) && dateRe.test(raw)) {
       dateRe.lastIndex = 0;

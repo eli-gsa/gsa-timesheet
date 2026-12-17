@@ -454,7 +454,7 @@ function CampaignTable({
           </button>
         )}
         <span className="text-[12px] text-[#6b6963]">
-          {weeks.length} week{weeks.length === 1 ? "" : "s"} · {headline} {unit}
+          {`${weeks.length} ${weeks.length === 1 ? "week" : "weeks"}`} · {headline} {unit}
         </span>
       </header>
 
@@ -868,7 +868,7 @@ function BonusCell({
         className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums placeholder:text-[#d8d6ce] hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
       />
       <div className="text-center text-[10.5px] leading-tight tabular-nums text-[#6b6963]" title="Leads in this week = total bonus">
-        ({leads} lead{leads === 1 ? "" : "s"}{value !== undefined ? ` = ${formatNumber(total)}` : ""})
+        ({`${leads} ${leads === 1 ? "lead" : "leads"}`}{value !== undefined ? ` = ${formatNumber(total)}` : ""})
       </div>
     </td>
   );

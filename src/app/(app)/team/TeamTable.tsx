@@ -233,7 +233,7 @@ export default function TeamTable({
             {list.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-3 py-6 text-center text-[#6b6963]">
-                  No {statusFilter} agents{search ? " match your search" : ""}.
+                  {`No ${statusFilter} agents${search ? " match your search" : ""}.`}
                 </td>
               </tr>
             )}

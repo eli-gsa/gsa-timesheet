@@ -224,7 +224,7 @@ export default function ProjectsPanel({
             {list.length === 0 && (
               <tr>
                 <td colSpan={3} className="px-3 py-6 text-center text-[#6b6963]">
-                  No {statusFilter} projects{search ? " match your search" : ""}.
+                  {`No ${statusFilter} projects${search ? " match your search" : ""}.`}
                 </td>
               </tr>
             )}

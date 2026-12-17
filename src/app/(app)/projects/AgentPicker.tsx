@@ -122,8 +122,8 @@ export default function AgentPicker({
             )}
           </div>
           <p className="px-3 py-2 border-t border-[#e7e6df] text-[11px] text-[#6b6963]">
-            Unticking only removes the project from the agent&apos;s paint list. Their logged hours stay on record, and
-            they can still see (not edit) those hours.
+            Unticking only removes the project from the agent&apos;s list of projects to log hours to. Their logged hours stay on
+            record, and they can still see (not edit) those hours.
           </p>
         </div>
       )}

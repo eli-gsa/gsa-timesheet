@@ -247,7 +247,7 @@ export default function InvoicingClient({
       {dirty && (
         <div className="sticky top-0 z-30 mb-3 flex items-center gap-2.5 flex-wrap bg-[#e8f0fb] border border-[#2a78d6] rounded-lg px-3 py-2 text-[12.5px]">
           <span>
-            {changes.length} unsaved rate change{changes.length === 1 ? "" : "s"}
+            {`${changes.length} unsaved rate ${changes.length === 1 ? "change" : "changes"}`}
             {invalidCount > 0 && <span className="text-[#d03b3b]"> · {invalidCount} invalid (must be a number, 0 or more)</span>}
           </span>
           <button
@@ -602,8 +602,9 @@ function InvoiceModal({
       </p>
       {unpriced > 0 && (
         <p className="text-[12px] text-[#b87400] mt-2">
-          {unpriced} project{unpriced === 1 ? " has" : "s have"} hours but no rate; {unpriced === 1 ? "it" : "they"} will
-          show on the invoice without an amount and won’t be in the total.
+          {unpriced === 1
+            ? "1 project has hours but no rate; it will show on the invoice without an amount and won’t be in the total."
+            : `${unpriced} projects have hours but no rate; they will show on the invoice without an amount and won’t be in the total.`}
         </p>
       )}
       {err && <p className="text-[12.5px] text-[#d03b3b] mt-2">{err}</p>}

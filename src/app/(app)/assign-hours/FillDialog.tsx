@@ -62,8 +62,8 @@ export default function FillDialog({
 
         {!valid && <p className="text-[12px] text-[#8a1f17] mb-2">Enter a number between 0 and {max}.</p>}
         <p className="text-[12px] text-[#52514e] mb-3">
-          {clearing ? "Will clear" : "Will set"} <b>{chosen.length}</b> cell{chosen.length === 1 ? "" : "s"}
-          {targets.length !== chosen.length ? ` (of ${targets.length})` : ""}. Unassigned agents are skipped.
+          {clearing ? "Will clear" : "Will set"} <b>{chosen.length}</b> {chosen.length === 1 ? "cell" : "cells"}
+          {targets.length !== chosen.length ? ` (of ${targets.length})` : ""}. <span>Unassigned agents are skipped.</span>
         </p>
 
         <div className="flex items-center gap-2 justify-end">

@@ -689,7 +689,7 @@ function GuideView({
             {contents.map((s) => (
               <div key={s.id}>
                 <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wide text-[#77756f]">{s.title}</h4>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
                   {sectionItems(s).map((it) => (
                     <a
                       key={it.id}

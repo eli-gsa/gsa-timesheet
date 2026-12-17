@@ -5,7 +5,62 @@
 // charts look and behave exactly like hours-ledger.html's. No charting
 // library — the prototype didn't use one either.
 
+import { useRef, useState } from "react";
+
 export type ChartDatum = { label: string; value: number; color: string };
+
+// ---------------------------------------------------------------- hover tooltip
+type Tip = { x: number; y: number; boxW: number; title: string; rows: string[] };
+
+function useTip() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
+  const at = (e: { clientX: number; clientY: number }, title: string, rows: string[]) => {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    setTip({ x: e.clientX - r.left, y: e.clientY - r.top, boxW: r.width, title, rows });
+  };
+  const hide = () => setTip(null);
+  return { ref, tip, at, hide };
+}
+
+function TipBox({ tip }: { tip: Tip | null }) {
+  if (!tip) return null;
+  const flip = tip.x > tip.boxW * 0.6;
+  return (
+    <div
+      className="pointer-events-none absolute z-20 whitespace-nowrap rounded-lg bg-[#1c1b19] px-2.5 py-1.5 text-[12px] leading-snug text-white shadow-[0_6px_18px_rgba(11,11,11,0.28)]"
+      style={{
+        left: tip.x,
+        top: tip.y,
+        transform: `translate(${flip ? "calc(-100% - 12px)" : "12px"}, calc(-100% - 10px))`,
+      }}
+      role="status"
+    >
+      <div className="font-semibold">{tip.title}</div>
+      {tip.rows.map((r, i) => (
+        <div key={i} className="tabular-nums text-white/85">
+          {r}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Pointer position in the SVG's own coordinate system (the SVG scales to fit).
+function svgPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }) {
+  const m = svg.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const p = pt.matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function hoursText(v: number) {
+  return `${v.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1")} h`;
+}
 
 function niceMax(max: number) {
   return Math.ceil(max / 5) * 5 || 1;
@@ -45,8 +100,11 @@ export function BarChartV({
   const baseline = padT + plotH;
   const Y = (v: number) => padT + plotH - (v / nMax) * plotH;
   const fmtFn = fmt ?? ((v: number) => String(v));
+  const { ref, tip, at, hide } = useTip();
+  const [hover, setHover] = useState<number | null>(null);
 
   return (
+    <div ref={ref} className="relative" style={{ maxWidth: w }}>
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
       <line className="axisline" x1={padL} x2={padL} y1={padT} y2={baseline} stroke="var(--border-strong,#d8d6ce)" />
       <line className="axisline" x1={padL} x2={w - padR} y1={baseline} y2={baseline} stroke="var(--border-strong,#d8d6ce)" />
@@ -69,7 +127,8 @@ export function BarChartV({
         const lY = baseline + 14;
         return (
           <g key={i}>
-            <rect x={cx - barW / 2} y={by} width={barW} height={bh} rx={4} fill={d.color} />
+            {hover === i && <rect x={padL + slot * i} y={padT} width={slot} height={plotH} fill="rgba(11,11,11,0.04)" />}
+            <rect x={cx - barW / 2} y={by} width={barW} height={bh} rx={4} fill={d.color} opacity={hover === null || hover === i ? 1 : 0.55} />
             <text x={cx} y={by - 6} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="#0b0b0b">
               {fmtFn(d.value)}
             </text>
@@ -83,6 +142,20 @@ export function BarChartV({
             >
               {d.label}
             </text>
+            <rect
+              x={padL + slot * i}
+              y={padT}
+              width={slot}
+              height={plotH + 4}
+              fill="transparent"
+              style={{ cursor: "default" }}
+              onMouseEnter={() => setHover(i)}
+              onMouseMove={(e) => at(e, d.label, [hoursText(d.value)])}
+              onMouseLeave={() => {
+                setHover(null);
+                hide();
+              }}
+            />
           </g>
         );
       })}
@@ -104,6 +177,8 @@ export function BarChartV({
         </text>
       )}
     </svg>
+    <TipBox tip={tip} />
+    </div>
   );
 }
 
@@ -127,21 +202,38 @@ export function BarChartH({
   const h = data.length * (barH + gap) + 10;
   const plotW = w - leftLabelW - rightPad;
   const fmtFn = fmt ?? ((v: number) => String(v));
+  const { ref, tip, at, hide } = useTip();
+  const [hover, setHover] = useState<number | null>(null);
 
   return (
+    <div ref={ref} className="relative" style={{ maxWidth: w }}>
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
       {data.map((d, i) => {
         const y = i * (barH + gap) + 6;
         const bw = Math.max(2, (d.value / max) * plotW);
         return (
           <g key={i}>
+            {hover === i && <rect x={0} y={y - gap / 2} width={w} height={barH + gap} rx={4} fill="rgba(11,11,11,0.04)" />}
             <text x={leftLabelW - 8} y={y + barH * 0.7} textAnchor="end" fontSize={11} fill="#52514e">
               {d.label}
             </text>
-            <rect x={leftLabelW} y={y} width={bw} height={barH} rx={4} fill={d.color} />
+            <rect x={leftLabelW} y={y} width={bw} height={barH} rx={4} fill={d.color} opacity={hover === null || hover === i ? 1 : 0.55} />
             <text x={leftLabelW + bw + 8} y={y + barH * 0.7} fontSize={11} fontWeight={600} fill="#0b0b0b">
               {fmtFn(d.value)}
             </text>
+            <rect
+              x={0}
+              y={y - gap / 2}
+              width={w}
+              height={barH + gap}
+              fill="transparent"
+              onMouseEnter={() => setHover(i)}
+              onMouseMove={(e) => at(e, d.label, [hoursText(d.value)])}
+              onMouseLeave={() => {
+                setHover(null);
+                hide();
+              }}
+            />
           </g>
         );
       })}
@@ -151,6 +243,8 @@ export function BarChartH({
         </text>
       )}
     </svg>
+    <TipBox tip={tip} />
+    </div>
   );
 }
 
@@ -172,11 +266,22 @@ export function PieChartWithLegend({
   const total = data.reduce((a, d) => a + d.value, 0) || 1;
   let angle = -Math.PI / 2;
   const slices: React.ReactNode[] = [];
+  const { ref, tip, at, hide } = useTip();
+  const [hover, setHover] = useState<number | null>(null);
+  const hoverProps = (i: number, d: ChartDatum) => ({
+    onMouseEnter: () => setHover(i),
+    onMouseMove: (e: React.MouseEvent) => at(e, d.label, [hoursText(d.value), `${((d.value / total) * 100).toFixed(1).replace(/\.0$/, "")}%`]),
+    onMouseLeave: () => {
+      setHover(null);
+      hide();
+    },
+    opacity: hover === null || hover === i ? 1 : 0.55,
+  });
   data.forEach((d, i) => {
     const frac = d.value / total;
     if (frac <= 0) return;
     if (frac >= 0.99995) {
-      slices.push(<circle key={i} cx={cx} cy={cy} r={r} fill={d.color} />);
+      slices.push(<circle key={i} cx={cx} cy={cy} r={r} fill={d.color} {...hoverProps(i, d)} />);
       return;
     }
     const a0 = angle,
@@ -194,20 +299,29 @@ export function PieChartWithLegend({
         fill={d.color}
         stroke="#fcfcfb"
         strokeWidth={1.5}
+        {...hoverProps(i, d)}
       />
     );
   });
 
   return (
     <div className="flex gap-5 flex-wrap items-start">
-      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ flex: "0 0 auto" }}>
-        {slices}
-      </svg>
+      <div ref={ref} className="relative" style={{ flex: "0 0 auto" }}>
+        <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h}>
+          {slices}
+        </svg>
+        <TipBox tip={tip} />
+      </div>
       <div className="flex flex-col items-start gap-1.5 overflow-y-auto pr-1" style={{ maxHeight: h }}>
         {data.map((d, i) => {
           const pct = total ? (d.value / total) * 100 : 0;
           return (
-            <span key={i} className="flex items-center gap-1.5 text-[12px]">
+            <span
+              key={i}
+              className={`flex items-center gap-1.5 text-[12px] ${hover === null || hover === i ? "" : "opacity-55"}`}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(null)}
+            >
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: d.color }} />
               {d.label} · <span className="tabular-nums">{d.value.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1")}h</span>{" "}
               <span className="text-[#77756f]">({pct.toFixed(0)}%)</span>
@@ -254,9 +368,25 @@ export function LineChartMulti({
   const Y = (v: number) => padT + plotH - (v / nMax) * plotH;
   const step = Math.max(1, Math.ceil(n / 7));
   const xTickY = h - 6 - (showXLabel ? 14 : 0);
+  const { ref, tip, at, hide } = useTip();
+  const [hover, setHover] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  function onMove(e: React.MouseEvent) {
+    if (!svgRef.current || n === 0) return;
+    const { x } = svgPoint(svgRef.current, e);
+    const i = Math.max(0, Math.min(n - 1, n <= 1 ? 0 : Math.round(((x - padL) / plotW) * (n - 1))));
+    setHover(i);
+    at(
+      e,
+      labels[i],
+      series.map((s) => (series.length > 1 ? `${s.name}: ${hoursText(s.values[i] ?? 0)}` : hoursText(s.values[i] ?? 0)))
+    );
+  }
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
+    <div ref={ref} className="relative" style={{ maxWidth: w }}>
+    <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} height={h}>
       <line x1={padL} x2={padL} y1={padT} y2={h - padB} stroke="var(--border-strong,#d8d6ce)" />
       <line x1={padL} x2={w - padR} y1={h - padB} y2={h - padB} stroke="var(--border-strong,#d8d6ce)" />
       {[0, 1, 2, 3, 4].map((g) => {
@@ -301,11 +431,31 @@ export function LineChartMulti({
         return (
           <g key={si}>
             <polyline points={pts} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            {last >= 0 && <circle cx={X(last)} cy={Y(s.values[last])} r={4} fill={s.color} stroke="#fcfcfb" strokeWidth={2} />}
+            {last >= 0 && hover === null && <circle cx={X(last)} cy={Y(s.values[last])} r={4} fill={s.color} stroke="#fcfcfb" strokeWidth={2} />}
+            {hover !== null && s.values[hover] !== undefined && (
+              <circle cx={X(hover)} cy={Y(s.values[hover])} r={4.5} fill={s.color} stroke="#fcfcfb" strokeWidth={2} />
+            )}
           </g>
         );
       })}
+      {hover !== null && (
+        <line x1={X(hover)} x2={X(hover)} y1={padT} y2={h - padB} stroke="#77756f" strokeWidth={1} strokeDasharray="3 3" />
+      )}
+      <rect
+        x={padL}
+        y={padT}
+        width={plotW}
+        height={plotH}
+        fill="transparent"
+        onMouseMove={onMove}
+        onMouseLeave={() => {
+          setHover(null);
+          hide();
+        }}
+      />
     </svg>
+    <TipBox tip={tip} />
+    </div>
   );
 }
 

@@ -556,6 +556,21 @@ function GuideView({
       </header>
 
       <div ref={boxRef} className="relative">
+        <svg
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77756f]"
+        >
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4-4" />
+        </svg>
         <input
           type="search"
           value={query}
@@ -565,9 +580,8 @@ function GuideView({
           }}
           onFocus={() => setFocus(true)}
           onKeyDown={onKey}
-          placeholder="Search this guide (for example: time zone, delete a lead, weekly limit)"
           aria-label="Search this guide"
-          className="input w-full !rounded-xl !px-4 !py-2.5 !text-[14px] shadow-sm"
+          className="input w-full !rounded-xl !py-2.5 !pl-10 !pr-4 !text-[14px] shadow-sm"
         />
         {showDropdown && (
           <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[420px] overflow-y-auto card shadow-lg">

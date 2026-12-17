@@ -965,7 +965,7 @@ export function buildAdminGuide(): Guide {
         "Admins also see the Agent guide, so you can check what your agents are told. Use the version switch at the top to move between the Simple and Detailed editions. The Detailed edition adds the technical handover section for whoever looks after the app.",
       ],
       sections: [
-        { id: "getting-started", title: "Getting started", kind: "task", defaultOpen: true, items: start },
+        { id: "getting-started", title: "Getting started", kind: "task", defaultOpen: false, items: start },
         { id: "overview", title: "Overview", kind: "task", defaultOpen: false, items: overview },
         { id: "agents", title: "Agents", kind: "task", defaultOpen: false, items: agents },
         { id: "projects", title: "Projects", kind: "task", defaultOpen: false, items: projects },
@@ -975,7 +975,7 @@ export function buildAdminGuide(): Guide {
         { id: "audit-log", title: "Audit log", kind: "task", defaultOpen: false, items: audit },
         { id: "settings", title: "Settings", kind: "task", defaultOpen: false, items: settings },
         { id: "help-tab", title: "Help and the guides", kind: "task", defaultOpen: false, items: helpTab },
-        { id: "month-end", title: "Month-end routine", kind: "task", defaultOpen: true, items: monthEnd },
+        { id: "month-end", title: "Month-end routine", kind: "task", defaultOpen: false, items: monthEnd },
         {
           id: "troubleshooting",
           title: "Troubleshooting",
@@ -989,7 +989,7 @@ export function buildAdminGuide(): Guide {
             { id: "tr-signin", title: "Signing in", items: trouble.signin },
           ],
         },
-        { id: "good-to-know", title: "Good to know", kind: "rules", defaultOpen: true, items: rules },
+        { id: "good-to-know", title: "Good to know", kind: "rules", defaultOpen: false, items: rules },
         {
           id: "developer",
           title: "Developer handover",
@@ -1022,10 +1022,11 @@ export function buildAdminGuide(): Guide {
             { term: "Row level security", def: "Rules inside the database that decide which rows each person may see, so the pages cannot show more than they should." },
           ],
         },
-        { id: "contacts", title: "Who to contact", kind: "contacts", defaultOpen: true },
-        { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
+        { id: "contacts", title: "Who to contact", kind: "contacts", defaultOpen: false },
+        { id: "whats-new", title: "What's new", kind: "news", defaultOpen: false },
       ],
       news: [
+        { date: "2026-12-17", text: "Help: About this guide is now a collapsible section, and every section starts collapsed.", itemId: "a-map" },
         { date: "2026-12-17", text: "Help: Download PDF now sits beside the Edition selector and downloads the edition you are viewing. The separate PDF edition selector was removed.", itemId: "a-map" },
         { date: "2026-12-17", text: "A small spinner now replaces the icon in the left menu while a page is loading, so you know your click registered.", itemId: "a-map" },
         { date: "2026-12-17", text: "Settings: the Standard work day was split into Hours per working day (used for day counts) and Default timesheet view (the window agents see by default).", itemId: "a-default-view" },

@@ -417,6 +417,7 @@ function GuideView({
     () => new Set(guide.sections.filter((s) => s.defaultOpen).map((s) => s.id))
   );
   const [openItems, setOpenItems] = useState<Set<string>>(() => new Set());
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [focus, setFocus] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -625,13 +626,26 @@ function GuideView({
         )}
       </div>
 
-      <section className="flex flex-col gap-2 text-[14px] leading-relaxed text-[#2c2b28]">
-        <h3 className="text-[16px] font-semibold text-[#0b0b0b]">About this guide</h3>
-        {guide.intro.map((p, i) => (
-          <p key={i}>
-            <Rich text={p} />
-          </p>
-        ))}
+      <section id="about-this-guide" className="scroll-mt-4">
+        <button
+          onClick={() => setAboutOpen(!aboutOpen)}
+          aria-expanded={aboutOpen}
+          className="flex w-full items-center justify-between border-b-2 border-[#0b0b0b] pb-1.5 text-left"
+        >
+          <h3 className="text-[18px] font-semibold tracking-tight text-[#0b0b0b]">About this guide</h3>
+          <span className="text-[#77756f]" aria-hidden>
+            {aboutOpen ? "−" : "+"}
+          </span>
+        </button>
+        {aboutOpen && (
+          <div className="mt-3 flex flex-col gap-2 text-[14px] leading-relaxed text-[#2c2b28]">
+            {guide.intro.map((p, i) => (
+              <p key={i}>
+                <Rich text={p} />
+              </p>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="card p-5">

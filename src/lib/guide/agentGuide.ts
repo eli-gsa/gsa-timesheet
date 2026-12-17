@@ -647,7 +647,7 @@ export function buildAgentGuide(): Guide {
         "You only use three pages: **My Timesheet**, **My Summary** and **Schedule and Lead Summary**. If something is not covered here, see Who to contact.",
       ],
       sections: [
-        { id: "getting-started", title: "Getting started", kind: "task", defaultOpen: true, items: gettingStarted },
+        { id: "getting-started", title: "Getting started", kind: "task", defaultOpen: false, items: gettingStarted },
         { id: "my-timesheet", title: "My Timesheet", kind: "task", defaultOpen: false, items: timesheet },
         { id: "my-summary", title: "My Summary", kind: "task", defaultOpen: false, items: summary },
         { id: "schedule", title: "Schedule and Lead Summary", kind: "task", defaultOpen: false, items: schedule },
@@ -665,7 +665,7 @@ export function buildAgentGuide(): Guide {
             { id: "tr-in", title: "Signing in", items: trouble.signIn },
           ],
         },
-        { id: "good-to-know", title: "Good to know", kind: "rules", defaultOpen: true, items: rules },
+        { id: "good-to-know", title: "Good to know", kind: "rules", defaultOpen: false, items: rules },
         {
           id: "glossary",
           title: "Glossary",
@@ -688,11 +688,12 @@ export function buildAgentGuide(): Guide {
             { term: "Audit trail", def: "The automatic record of every change made to a timesheet." },
           ],
         },
-        { id: "contacts", title: "Who to contact", kind: "contacts", defaultOpen: true },
-        { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
+        { id: "contacts", title: "Who to contact", kind: "contacts", defaultOpen: false },
+        { id: "whats-new", title: "What's new", kind: "news", defaultOpen: false },
       ],
       news: [
         { date: "2026-12-17", text: "Schedule and Lead Summary now has a month selector, so you can look at previous months.", itemId: "schedule-view" },
+        { date: "2026-12-17", text: "Help: About this guide is now a collapsible section, and every section starts collapsed.", itemId: "download-guide" },
         { date: "2026-12-17", text: "A small spinner now replaces the icon in the left menu while a page is loading, so you know your click registered.", itemId: "view-window" },
         { date: "2026-12-17", text: "The View window button moved to the top-left corner of the timesheet grid.", itemId: "view-window" },
         { date: "2026-12-17", text: "The time zone line above the timesheet grid was removed. If your times look out, ask an admin.", itemId: "time-zone" },

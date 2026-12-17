@@ -146,7 +146,7 @@ const timesheet: GuideItem[] = [
     keywords: ["month", "week", "day", "view", "calendar", "navigate", "arrows", "today", "date picker", "go to date"],
     steps: [
       "Open **My Timesheet**.",
-      "Top right, click **Month** (every day of the month), **Week** (seven days, Monday to Sunday) or **Day** (a single day).",
+      "Under the **My Timesheet** heading, click **Month** (every day of the month), **Week** (seven days, Monday to Sunday) or **Day** (a single day).",
       "Use the arrows to move back or forward by a month, week or day.",
       "Click the middle button to jump back to now: it shows the month and year in Month view (for example **December 2026**), the week's dates in Week view (for example **14 Dec – 20 Dec 2026**) and the date in Day view (click it to pick another date).",
       "In Day view the middle button shows the date. Click it to pick any date from the calendar.",

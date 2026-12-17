@@ -63,14 +63,6 @@ function dayShort(date: string) {
   });
 }
 
-function dayLong(date: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 function weekLabel(weekStart: string) {
   const start = new Date(`${weekStart}T00:00:00`);
   const end = new Date(start);
@@ -435,14 +427,13 @@ export default function TimesheetGrid({
           </div>
         </div>
       )}
-      <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
-        <div>
+      <div className="mb-4">
+        <div className="mb-3">
           <h2 className="page-title flex items-center gap-2">
             {isAdminViewingOther ? `${viewing.name}’s timesheet` : "My Timesheet"}
             <HelpLink to="log-hours" />
           </h2>
           <p className="page-sub">
-            {view === "day" ? dayLong(day) : view === "week" ? weekLabel(weekStart) : monthLabel(month)} ·{" "}
             <span className="tabular-nums">{fmtHours(totalHours)}h</span> logged
           </p>
         </div>

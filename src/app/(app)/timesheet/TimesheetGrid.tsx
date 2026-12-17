@@ -381,6 +381,50 @@ export default function TimesheetGrid({
           </button>
         </div>
       )}
+      {me.role === "admin" && (
+        <div className="flex items-center gap-x-4 gap-y-2.5 mb-5 flex-wrap rounded-xl border border-[#e7e6df] bg-white px-3 py-2 shadow-[0_1px_2px_rgba(11,11,11,0.04)]">
+          <select
+            className="input ctl min-w-[170px]"
+            value={viewing.id}
+            onChange={(e) => {
+              setSelection(new Set());
+              pushParams({ agent: e.target.value });
+            }}
+          >
+            {agents.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <div className="flex items-center gap-2.5 flex-wrap text-[12.5px] text-[#52514e] sm:border-l sm:border-[#e7e6df] sm:pl-4">
+            <span>
+              Times shown in <strong>{zone.replace(/_/g, " ")}</strong> ({zoneOffsetLabel(zone)})
+              {zone !== UK_ZONE && <span className="text-[#77756f]"> · saved as UK time</span>}
+            </span>
+            {me.role === "admin" && agentZone !== UK_ZONE && (
+              <span className="seg seg-sm">
+                {(["local", "uk"] as const).map((m2) => (
+                  <button
+                    key={m2}
+                    type="button"
+                    disabled={isPending}
+                    className={zoneMode === m2 ? "on" : ""}
+                    aria-pressed={zoneMode === m2}
+                    onClick={() => {
+                      if (m2 === zoneMode) return;
+                      setSelection(new Set());
+                      pushParams({ mode: m2 });
+                    }}
+                  >
+                    {m2 === "uk" ? "UK time" : "Agent time"}
+                  </button>
+                ))}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-4">
         <div>
           <h2 className="page-title flex items-center gap-2">
@@ -393,22 +437,6 @@ export default function TimesheetGrid({
           </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
-          {me.role === "admin" && (
-            <select
-              className="input ctl min-w-[170px]"
-              value={viewing.id}
-              onChange={(e) => {
-                setSelection(new Set());
-                pushParams({ agent: e.target.value });
-              }}
-            >
-              {agents.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          )}
           <div className="seg ctl" role="group" aria-label="View">
             {(
               [
@@ -461,34 +489,6 @@ export default function TimesheetGrid({
         </div>
       </div>
 
-      {me.role === "admin" && (
-        <div className="flex items-center gap-2.5 mb-3 flex-wrap text-[12.5px] text-[#52514e]">
-          <span>
-            Times shown in <strong>{zone.replace(/_/g, " ")}</strong> ({zoneOffsetLabel(zone)})
-            {zone !== UK_ZONE && <span className="text-[#77756f]"> · saved as UK time</span>}
-          </span>
-          {me.role === "admin" && agentZone !== UK_ZONE && (
-            <span className="seg seg-sm">
-              {(["local", "uk"] as const).map((m2) => (
-                <button
-                  key={m2}
-                  type="button"
-                  disabled={isPending}
-                  className={zoneMode === m2 ? "on" : ""}
-                  aria-pressed={zoneMode === m2}
-                  onClick={() => {
-                    if (m2 === zoneMode) return;
-                    setSelection(new Set());
-                    pushParams({ mode: m2 });
-                  }}
-                >
-                  {m2 === "uk" ? "UK time" : "Agent time"}
-                </button>
-              ))}
-            </span>
-          )}
-        </div>
-      )}
 
       <div className="flex items-center gap-1 mb-3 flex-wrap -ml-2">
         <button

@@ -8,6 +8,7 @@ export const DICT_C: Row[] = [
   ["View window", "Plage affichée", "Anzeigebereich", "Ventana de vista", "Fascia visualizzata", "Janela de visualização", "Weergavebereik"],
   ["Go to this month", "Aller au mois en cours", "Zum aktuellen Monat", "Ir al mes actual", "Vai al mese corrente", "Ir para o mês atual", "Naar deze maand"],
   ["Go to this week", "Aller à la semaine en cours", "Zur aktuellen Woche", "Ir a la semana actual", "Vai alla settimana corrente", "Ir para a semana atual", "Naar deze week"],
+  ["Pick a date", "Choisir une date", "Datum wählen", "Elegir una fecha", "Scegli una data", "Escolher uma data", "Kies een datum"],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],

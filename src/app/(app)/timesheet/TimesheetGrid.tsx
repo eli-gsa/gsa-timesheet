@@ -54,6 +54,15 @@ function currentYmIn(tz: string | null) {
   return todayIn(tz).slice(0, 7);
 }
 
+function dayShort(date: string) {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function dayLong(date: string) {
   return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
     weekday: "long",
@@ -113,6 +122,7 @@ export default function TimesheetGrid({
   const [projectsModalOpen, setProjectsModalOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [windowEditorOpen, setWindowEditorOpen] = useState(false);
+  const dayInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ mode: "select" | "deselect" } | null>(null);
 
   const isAdminViewingOther = me.role === "admin" && viewing.id !== me.id;
@@ -450,7 +460,7 @@ export default function TimesheetGrid({
               </button>
             ))}
           </div>
-          <div className="joined" role="group" aria-label="Navigate">
+          <div className="joined relative" role="group" aria-label="Navigate">
             <button
               type="button"
               className="icon"
@@ -461,11 +471,25 @@ export default function TimesheetGrid({
             </button>
             <button
               type="button"
-              className={view === "day" ? "" : view === "week" ? "min-w-[12rem] tabular-nums" : "min-w-[9.5rem] tabular-nums"}
-              title={view === "month" ? "Go to this month" : view === "week" ? "Go to this week" : undefined}
-              onClick={() => (view === "month" ? navMonth(0) : view === "day" ? navDay(0) : navWeek(0))}
+              className={view === "day" ? "min-w-[11rem] tabular-nums" : view === "week" ? "min-w-[12rem] tabular-nums" : "min-w-[9.5rem] tabular-nums"}
+              title={view === "month" ? "Go to this month" : view === "week" ? "Go to this week" : "Pick a date"}
+              onClick={() => {
+                if (view === "day") {
+                  const el = dayInputRef.current;
+                  if (!el) return;
+                  try {
+                    el.showPicker();
+                  } catch {
+                    el.focus();
+                    el.click();
+                  }
+                  return;
+                }
+                if (view === "month") navMonth(0);
+                else navWeek(0);
+              }}
             >
-              {view === "month" ? monthLabel(month) : view === "day" ? "Today" : weekLabel(weekStart)}
+              {view === "month" ? monthLabel(month) : view === "day" ? dayShort(day) : weekLabel(weekStart)}
             </button>
             <button
               type="button"
@@ -475,19 +499,22 @@ export default function TimesheetGrid({
             >
               <Chevron dir="right" />
             </button>
+            {view === "day" && (
+              <input
+                ref={dayInputRef}
+                type="date"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-9 right-9 opacity-0"
+                value={day}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setSelection(new Set());
+                  pushParams({ day: e.target.value, view: "day" });
+                }}
+              />
+            )}
           </div>
-          {view === "day" && (
-            <input
-              type="date"
-              className="input ctl"
-              value={day}
-              onChange={(e) => {
-                if (!e.target.value) return;
-                setSelection(new Set());
-                pushParams({ day: e.target.value, view: "day" });
-              }}
-            />
-          )}
         </div>
       </div>
 

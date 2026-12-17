@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentAgent } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
 import { UK_ZONE, todayIn } from "@/lib/timezones";
-import { HOUR_COLOURS, addDaysStr, fmtRange, isDateStr, nextMonday } from "@/lib/hours";
+import { addDaysStr, fmtRange, isDateStr, nextMonday } from "@/lib/hours";
 import { COMMON_CURRENCIES } from "@/lib/invoicing";
 import { loadAssignData, type AssignData } from "@/lib/hoursData";
 
@@ -138,22 +138,6 @@ export async function setHours(weekId: string, agentId: string, hours: number | 
     newValue: h === null ? "cleared" : String(h),
   });
   refreshAgentViews();
-}
-
-// colour = null removes it.
-export async function setColour(weekId: string, agentId: string, colour: string | null) {
-  await admin();
-  const supabase = await createClient();
-  if (colour === null) {
-    const { error } = await supabase.from("hour_colours").delete().eq("week_id", weekId).eq("agent_id", agentId);
-    if (error) throw new Error(error.message);
-    return;
-  }
-  if (!HOUR_COLOURS.some((c) => c.key === colour)) throw new Error("Unknown colour");
-  const { error } = await supabase
-    .from("hour_colours")
-    .upsert({ week_id: weekId, agent_id: agentId, colour }, { onConflict: "week_id,agent_id" });
-  if (error) throw new Error(error.message);
 }
 
 // Agent: acknowledge the "hours changed" flag. Pass the changed_at that was shown.

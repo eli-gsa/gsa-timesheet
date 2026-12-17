@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  HOUR_COLOURS,
   addDaysStr,
   cellKey,
-  colourOf,
   fmtHrs,
   fmtRange,
   halfToHours,
@@ -21,7 +19,6 @@ import {
   setBonus,
   setBonusCurrency,
   setBonusMany,
-  setColour,
   setHours,
   setHoursMany,
   setRestrictions,
@@ -61,9 +58,6 @@ export default function AssignHoursClient({
   const [cells, setCells] = useState<Record<string, number>>(() =>
     Object.fromEntries(initial.cells.map((c) => [cellKey(c.week_id, c.agent_id), c.hours]))
   );
-  const [colours, setColours] = useState<Record<string, string>>(() =>
-    Object.fromEntries(initial.colours.map((c) => [cellKey(c.week_id, c.agent_id), c.colour]))
-  );
   const [logged, setLogged] = useState<Record<string, number>>(() =>
     Object.fromEntries(initial.logged.map((c) => [cellKey(c.week_id, c.agent_id), c.half_hours]))
   );
@@ -80,7 +74,6 @@ export default function AssignHoursClient({
   const [exportOpen, setExportOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [showInactive, setShowInactive] = useState(false);
-  const [brush, setBrush] = useState<string | null | undefined>(undefined); // undefined = paint off, null = eraser
   const [err, setErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(0);
   const editing = useRef(0); // cells currently focused or mid-save: don't overwrite them with a refresh
@@ -88,7 +81,6 @@ export default function AssignHoursClient({
   const apply = useCallback((d: AssignData) => {
     setWeeks(d.weeks);
     setCells(Object.fromEntries(d.cells.map((c) => [cellKey(c.week_id, c.agent_id), c.hours])));
-    setColours(Object.fromEntries(d.colours.map((c) => [cellKey(c.week_id, c.agent_id), c.colour])));
     setLogged(Object.fromEntries(d.logged.map((c) => [cellKey(c.week_id, c.agent_id), c.half_hours])));
     setAssigned(d.assigned);
     setRates(kv(d.rates, (r: { amount: number }) => r.amount));
@@ -212,36 +204,6 @@ export default function AssignHoursClient({
         {view === "restrictions" && "Blocked = the agent can't log more hours in a week than assigned (prefilling later weeks within their hours is fine). Default: allowed."}
       </p>
 
-      {view === "hours" && (
-      <div className="flex items-center gap-1.5 flex-wrap mb-4 text-[12.5px]">
-        <span className="text-[#52514e] mr-1">Colour brush:</span>
-        <button
-          onClick={() => setBrush(undefined)}
-          className={`btn btn-sm ${brush === undefined ? "!border-[#2a78d6] !bg-[#e8f0fb] !text-[#1f5ea3] font-semibold" : ""}`}
-        >
-          Off (type hours)
-        </button>
-        {HOUR_COLOURS.map((c) => (
-          <button
-            key={c.key}
-            onClick={() => setBrush(c.key)}
-            title={c.label}
-            style={{ background: c.bg, color: c.fg }}
-            className={`rounded-md border px-2 py-1 ${brush === c.key ? "border-[#0b0b0b] font-semibold" : "border-transparent"}`}
-          >
-            {c.label}
-          </button>
-        ))}
-        <button
-          onClick={() => setBrush(null)}
-          className={`btn btn-sm ${brush === null ? "!border-[#0b0b0b] font-semibold" : ""}`}
-        >
-          Clear colour
-        </button>
-        {brush !== undefined && <span className="text-[#77756f] ml-2">Click cells to paint. Colours are only visible to admins.</span>}
-      </div>
-      )}
-
       {err && (
         <div className="mb-3 rounded-md border border-[#e5b3ad] bg-[#fbeceb] px-3 py-2 text-[13px] text-[#8a1f17]">
           {err}
@@ -258,7 +220,6 @@ export default function AssignHoursClient({
             agents={agents}
             assignedIds={new Set(assigned.filter((a) => a.project_id === p.id).map((a) => a.agent_id))}
             cells={cells}
-            colours={colours}
             logged={logged}
             rates={rates}
             leadCounts={leadCounts}
@@ -275,7 +236,6 @@ export default function AssignHoursClient({
               })
             }
             view={view}
-            brush={brush}
             forceOpen={q.length > 0}
             run={run}
             beginEdit={beginEdit}
@@ -285,14 +245,6 @@ export default function AssignHoursClient({
                 const n = { ...c };
                 if (h === null) delete n[cellKey(w, a)];
                 else n[cellKey(w, a)] = h;
-                return n;
-              })
-            }
-            onColour={(w, a, col) =>
-              setColours((c) => {
-                const n = { ...c };
-                if (col === null) delete n[cellKey(w, a)];
-                else n[cellKey(w, a)] = col;
                 return n;
               })
             }
@@ -343,7 +295,6 @@ function CampaignTable({
   agents,
   assignedIds,
   cells,
-  colours,
   logged,
   rates,
   leadCounts,
@@ -351,13 +302,11 @@ function CampaignTable({
   restricted,
   onRestrict,
   view,
-  brush,
   forceOpen,
   run,
   beginEdit,
   endEdit,
   onCell,
-  onColour,
   onCells,
   onRates,
   onCurrency,
@@ -368,7 +317,6 @@ function CampaignTable({
   agents: A[];
   assignedIds: Set<string>;
   cells: Record<string, number>;
-  colours: Record<string, string>;
   logged: Record<string, number>;
   rates: Record<string, number>;
   leadCounts: Record<string, number>;
@@ -376,13 +324,11 @@ function CampaignTable({
   restricted: Set<string>;
   onRestrict: (agentIds: string[], blocked: boolean) => void;
   view: View;
-  brush: string | null | undefined;
   forceOpen: boolean;
   run: (fn: () => Promise<void>) => Promise<void>;
   beginEdit: () => void;
   endEdit: () => void;
   onCell: (w: string, a: string, h: number | null) => void;
-  onColour: (w: string, a: string, c: string | null) => void;
   onCells: (items: Many) => void;
   onRates: (items: Many) => void;
   onCurrency: (c: string) => void;
@@ -616,9 +562,7 @@ function CampaignTable({
                           <Cell
                             key={`${w.id}|${r.id}|${cells[cellKey(w.id, r.id)] ?? ""}`}
                             value={cells[cellKey(w.id, r.id)]}
-                            colour={colours[cellKey(w.id, r.id)]}
                             logged={logged[cellKey(w.id, r.id)]}
-                            brush={brush}
                             beginEdit={beginEdit}
                             endEdit={endEdit}
                             onSave={(h) =>
@@ -627,14 +571,6 @@ function CampaignTable({
                                 onCell(w.id, r.id, h);
                               })
                             }
-                            onPaint={() => {
-                              if (brush === undefined) return;
-                              const col = brush;
-                              run(async () => {
-                                await setColour(w.id, r.id, col);
-                                onColour(w.id, r.id, col);
-                              });
-                            }}
                           />
                         ) : bonusView ? (
                           <BonusCell
@@ -939,26 +875,18 @@ function BonusCell({
 
 function Cell({
   value,
-  colour,
   logged,
-  brush,
   beginEdit,
   endEdit,
   onSave,
-  onPaint,
 }: {
   value: number | undefined;
-  colour: string | undefined;
   logged: number | undefined;
-  brush: string | null | undefined;
   beginEdit: () => void;
   endEdit: () => void;
   onSave: (h: number | null) => void;
-  onPaint: () => void;
 }) {
   const [text, setText] = useState(value === undefined ? "" : fmtHrs(value));
-  const c = colourOf(colour);
-  const painting = brush !== undefined;
 
   function commit() {
     endEdit();
@@ -973,28 +901,21 @@ function Cell({
   }
 
   return (
-    <td
-      className="px-1 py-1 border-b border-[#f0efe9]"
-      style={c ? { background: c.bg } : undefined}
-      onClick={painting ? onPaint : undefined}
-    >
+    <td className="px-1 py-1 border-b border-[#f0efe9]">
       <input
         value={text}
         inputMode="decimal"
-        readOnly={painting}
         onFocus={beginEdit}
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         }}
-        className={`w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none ${painting ? "cursor-pointer" : ""}`}
-        style={c ? { color: c.fg } : undefined}
+        className="w-full rounded border border-transparent bg-transparent px-1.5 py-0.5 text-center tabular-nums hover:border-[#d8d6ce] focus:border-[#2a78d6] focus:bg-white focus:outline-none"
       />
       <div
         className="text-center text-[10.5px] leading-tight tabular-nums text-[#77756f]"
         title="Hours logged so far in this week (UK dates)"
-        style={c ? { color: c.fg, opacity: 0.75 } : undefined}
       >
         ({fmtHrs(halfToHours(logged ?? 0))})
       </div>
@@ -1018,9 +939,9 @@ function WeekEditor({
   const [confirm, setConfirm] = useState(false);
   const bad = !s || !e || s > e;
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/30 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-lg bg-white p-4 shadow-xl" onClick={(ev) => ev.stopPropagation()}>
-        <h4 className="font-semibold mb-3">Edit week</h4>
+    <div className="fixed inset-0 z-[100] bg-[#0b0b0b]/40 backdrop-blur-[2px] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="w-full max-w-sm bg-white border border-[#e7e6df] rounded-2xl p-5 shadow-[0_12px_32px_rgba(11,11,11,0.16)]" onClick={(ev) => ev.stopPropagation()}>
+        <h4 className="text-[16px] font-semibold tracking-tight mb-3">Edit week</h4>
         <div className="flex gap-3 mb-2">
           <label className="flex-1 text-[12px] text-[#52514e]">
             Starts

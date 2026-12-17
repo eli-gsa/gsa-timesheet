@@ -119,7 +119,7 @@ const timesheet: GuideItem[] = [
       "At the top of **My Timesheet** you get one card for every campaign that has hours scheduled for the current week. Each card shows:",
     ],
     steps: [
-      "The campaign name with its colour dot.",
+      "The campaign name.",
       "**This week** with the dates of the scheduled week.",
       "A progress bar, plus **logged / assigned** hours, for example **12 / 15h**.",
       "How many hours are **left**, or how many you are **over**.",
@@ -209,9 +209,9 @@ const timesheet: GuideItem[] = [
     steps: [
       "Open **My Timesheet**.",
       "Click the button that says how many you have, for example **3 projects**.",
-      "A list shows each campaign with its colour.",
+      "A list shows each campaign.",
     ],
-    see: "Your campaign colours match the coloured slots in the grid and the legend beside the buttons.",
+    see: "Each campaign you are on, one per line. Slots you fill in the grid carry the campaign name.",
     callouts: [
       { kind: "note", text: "Everyone sees the same pages. What differs from person to person is which campaigns they are on, so your list may be longer or shorter than a colleague's." },
       { kind: "tip", text: "A campaign missing from the list means you are not assigned to it, or it has been archived. See \"A campaign is missing\"." },

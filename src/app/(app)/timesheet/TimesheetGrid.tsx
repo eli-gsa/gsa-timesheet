@@ -781,7 +781,6 @@ function ProjectsModal({
         {projects.length ? (
           projects.map((p) => (
             <div key={p.id} className="flex items-center gap-2 px-2 py-1.5 text-[12.5px]">
-              <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: p.color }} />
               {isAdmin ? (
                 <button
                   className="text-[#2a78d6] hover:underline"
@@ -917,14 +916,14 @@ function ProjectSummaryModal({
       ) : isPending && !totals ? (
         <p className="text-[12.5px] text-[#77756f]">Loading…</p>
       ) : (
-        <div className="border border-[#e7e6df] rounded-lg overflow-hidden">
+        <div className="card overflow-hidden">
           <table className="w-full text-[12.5px] border-collapse">
-            <thead className="bg-[#f3f2ee]">
+            <thead className="bg-[#f6f5f1]">
               <tr>
-                <th className="text-left px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Project</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">1/2 hrs</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">Hours</th>
-                <th className="text-right px-2.5 py-1.5 text-[11px] uppercase text-[#77756f]">
+                <th className="text-left px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Project</th>
+                <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">1/2 hrs</th>
+                <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">Hours</th>
+                <th className="text-right px-3 py-2 text-[11px] uppercase tracking-wide text-[#52514e] font-semibold">
                   Days (÷{standardDayHours}h)
                 </th>
               </tr>
@@ -932,25 +931,24 @@ function ProjectSummaryModal({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.project.id} className={`border-t border-[#e7e6df] ${r.reason ? "text-[#77756f]" : ""}`}>
-                  <td className="px-2.5 py-1">
+                  <td className="px-3 py-1.5">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: r.project.color }} />
                       {r.project.name}
                       {r.reason && (
                         <em className="not-italic text-[10.5px] uppercase tracking-wide">({r.reason})</em>
                       )}
                     </span>
                   </td>
-                  <td className="px-2.5 py-1 text-right tabular-nums">{r.hh}</td>
-                  <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(r.hrs)}</td>
-                  <td className="px-2.5 py-1 text-right tabular-nums">{fmtHours(r.days)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{r.hh}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(r.hrs)}</td>
+                  <td className="px-3 py-1.5 text-right tabular-nums">{fmtHours(r.days)}</td>
                 </tr>
               ))}
-              <tr className="border-t border-[#e7e6df] bg-[#f3f2ee]">
-                <td className="px-2.5 py-1 font-semibold">Total</td>
-                <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{totHH}</td>
-                <td className="px-2.5 py-1 text-right tabular-nums font-semibold">{fmtHours(totHH * 0.5)}</td>
-                <td className="px-2.5 py-1 text-right tabular-nums font-semibold">
+              <tr className="border-t border-[#e7e6df] bg-[#f6f5f1]">
+                <td className="px-3 py-1.5 font-semibold">Total</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{totHH}</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">{fmtHours(totHH * 0.5)}</td>
+                <td className="px-3 py-1.5 text-right tabular-nums font-semibold">
                   {fmtHours((totHH * 0.5) / standardDayHours)}
                 </td>
               </tr>
@@ -1127,7 +1125,6 @@ function LeadsModal({
           ×
         </button>
         <div className="flex items-center gap-2 mb-3">
-          <span className="w-2.5 h-2.5 rounded-sm" style={{ background: project.color }} />
           <select
             className="input input-sm"
             value={project.id}

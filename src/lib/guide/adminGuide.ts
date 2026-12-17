@@ -427,7 +427,6 @@ const hours: GuideItem[] = [
       "In the project's table, click a cell for an agent and week and type their hours. It saves by itself: the top right says **Saving…** and then **Saved**.",
       "The small number in brackets under each cell is how many hours the agent has already logged in that week (UK dates). Compare it with what you assigned.",
       "To fill many cells at once, use **Fill** at the top of a week (that week for everyone), **Fill** on an agent's row (all weeks for them) or **Autofill campaign** (everything). Enter the value and click **Apply**.",
-      "Optional: use the **Colour brush** to colour cells (for example to mark leave). Click cells to paint. Only admins see these colours.",
       "Use **Export…** for an Excel or PDF copy of the schedule.",
     ],
     {
@@ -435,7 +434,6 @@ const hours: GuideItem[] = [
         "Open **Assign Hours and Lead Bonuses** and choose the **Hours** tab.",
         "Type hours into a cell for an agent and week. It saves by itself (the top right says **Saving…** then **Saved**).",
         "To fill many cells at once, use **Autofill campaign** or the fill button above a week, then click **Apply**.",
-        "Optional: use the **Colour brush** to colour cells. Only admins see these colours.",
       ],
       see: "Agents see their hours on Schedule and Lead Summary, and a banner tells them when the hours change.",
       mistakes: [
@@ -445,7 +443,7 @@ const hours: GuideItem[] = [
       callouts: [
         { kind: "warning", text: "Agents see these numbers and are told when they change. Hours are a plan, not a promise (agents are told this too), so change them freely but carefully." },
       ],
-      keywords: ["weekly hours", "schedule hours", "assign", "fill", "autofill", "colour brush", "export schedule"],
+      keywords: ["weekly hours", "schedule hours", "assign", "fill", "autofill", "export schedule"],
     }
   ),
   t(
@@ -1010,6 +1008,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "The colour brush was removed from Assign Hours and Lead Bonuses.", itemId: "a-assign-hours" },
         { date: "2026-12-17", text: "Overview now has a month selector, so you can look at earlier months.", itemId: "a-overview" },
         { date: "2026-12-16", text: "Admins can now edit guide wording and add annotated screenshots inside the app, with history and restore.", itemId: "a-edit-guide" },
         { date: "2026-12-16", text: "The Admin guide was added, in Simple and Detailed editions, with a developer handover section.", itemId: "a-map" },

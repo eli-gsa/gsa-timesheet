@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAgent } from "@/lib/data";
 import { loadGuides } from "@/lib/guide/load";
 import type { Contact } from "@/lib/guide/types";
+import { isLang } from "@/lib/i18n/languages";
 import HelpClient, { type HelpGuides } from "./HelpClient";
 
 // The Help tab. Agents see the Agent guide. Admins also get the Admin guide (Simple
@@ -16,7 +17,7 @@ export default async function HelpPage() {
   const isAdmin = me.role === "admin";
   const supabase = await createClient();
 
-  const guides: HelpGuides = await loadGuides(supabase, isAdmin);
+  const guides: HelpGuides = await loadGuides(supabase, isAdmin, isLang(me.language) ? me.language : "en");
 
   const { data } = await supabase.rpc("guide_contacts");
   const contacts = ((data as Contact[] | null) ?? []).filter((c) => c.contact_role);

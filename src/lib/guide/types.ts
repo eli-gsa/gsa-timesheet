@@ -61,6 +61,7 @@ export type Guide = {
   id: GuideId;
   title: string;
   version: string; // shown on the cover and in the footer
+  pdfVersion?: string; // the English version line, kept for the PDF file name when `version` is translated
   edition?: string; // "Simple" | "Detailed" (Admin guide only): shown on the cover, footer and file name
   updated: string; // ISO date of the last update
   intro: string[]; // purpose of the document

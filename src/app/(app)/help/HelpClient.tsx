@@ -852,7 +852,13 @@ function GuideView({
 // Admin guide, Simple edition, and the choice is not remembered between visits.
 
 type View = "agent" | "admin-simple" | "admin-detailed";
-export type HelpGuides = { agent: Guide; adminSimple?: Guide; adminDetailed?: Guide };
+export type HelpGuides = {
+  agent: Guide;
+  adminSimple?: Guide;
+  adminDetailed?: Guide;
+  // Admins reading in another language: the English guides the task editor works on.
+  edit?: { agent: Guide; adminDetailed?: Guide };
+};
 
 const SELECT = "input input-sm";
 
@@ -953,7 +959,13 @@ export default function HelpClient({
       downloadUrl={downloadUrl}
       headerExtra={extra}
       openId={openId}
-      editGuide={isAdmin ? (family === "admin" ? guides.adminDetailed : guides.agent) : undefined}
+      editGuide={
+        isAdmin
+          ? family === "admin"
+            ? (guides.edit?.adminDetailed ?? guides.adminDetailed)
+            : (guides.edit?.agent ?? guides.agent)
+          : undefined
+      }
     />
   );
 }

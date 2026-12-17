@@ -314,7 +314,7 @@ export default function GuideEditor({
               )}
             </div>
             <p className="text-[12px] text-[#6b6963]">
-              The guides are English only for now. When translations are added, a task you edit here will be flagged as needing a translation update.
+              A task you edit here is shown exactly as you write it, in every language. Its built-in translations are no longer used for that task.
             </p>
           </div>
         )}

@@ -7,14 +7,23 @@ import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/logoData";
 // control character) would make drawText throw. Fold accents to plain
 // letters first ("Zoë" -> "Zoe"), then replace whatever is left.
 export function safe(s: string): string {
-  const folded = s
+  const flat = s
     .replace(/[–—−]/g, "-") // en/em dash, minus
     .replace(/[‘’‛]/g, "'")
-    .replace(/[“”]/g, '"')
+    .replace(/[“”„]/g, '"')
     .replace(/×/g, "x")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "");
-  return folded.replace(/[^\x20-\x7E¡-ÿ]/g, "?");
+    .replace(/…/g, "...")
+    .replace(/œ/g, "oe")
+    .replace(/Œ/g, "OE")
+    .normalize("NFC");
+  // Keep what the standard fonts can draw (ASCII + Latin-1, so é ü ñ ç ã are kept);
+  // for anything else fold the accent away ("ő" -> "o"), then replace what is left.
+  let out = "";
+  for (const ch of flat) {
+    if (/[\x20-\x7E¡-ÿ]/.test(ch)) out += ch;
+    else out += ch.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7E¡-ÿ]/g, "?");
+  }
+  return out;
 }
 
 export function fit(font: PDFFont, text: string, size: number, maxW: number): string {

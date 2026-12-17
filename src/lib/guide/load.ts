@@ -3,14 +3,22 @@ import { buildAgentGuide } from "./agentGuide";
 import { buildAdminGuide } from "./adminGuide";
 import { applyEdits, type EditRow, type ImageRow } from "./edits";
 import { toSimple, type Guide } from "./types";
+import { loadGuideTr, translateGuide } from "./translate";
 
-export type LoadedGuides = { agent: Guide; adminSimple?: Guide; adminDetailed?: Guide };
+export type LoadedGuides = {
+  agent: Guide;
+  adminSimple?: Guide;
+  adminDetailed?: Guide;
+  // Admins reading in another language: the English guides, because the task editor
+  // always works on the English text (what you see in the editor is what is saved).
+  edit?: { agent: Guide; adminDetailed?: Guide };
+};
 
 // Builds the guides from the code and lays the admins' in-app edits, screenshots and
 // "mark as new" notes on top. Before migration 0020 is run the two tables don't
 // exist: that just means "no edits yet", never an error. Admin-guide content is only
 // built for admins (and the database rules hide its rows from everyone else too).
-export async function loadGuides(supabase: SupabaseClient, isAdmin: boolean): Promise<LoadedGuides> {
+export async function loadGuides(supabase: SupabaseClient, isAdmin: boolean, lang = "en"): Promise<LoadedGuides> {
   let current: EditRow[] = [];
   let newsRows: EditRow[] = [];
   let images: ImageRow[] = [];
@@ -25,11 +33,18 @@ export async function loadGuides(supabase: SupabaseClient, isAdmin: boolean): Pr
     .order("created_at", { ascending: true });
   if (!im.error) images = (im.data as ImageRow[] | null) ?? [];
 
-  const out: LoadedGuides = { agent: applyEdits(buildAgentGuide(), current, newsRows, images) };
-  if (isAdmin) {
-    const detailed = applyEdits(buildAdminGuide(), current, newsRows, images);
-    out.adminDetailed = detailed;
-    out.adminSimple = toSimple(detailed);
+  const agent = applyEdits(buildAgentGuide(), current, newsRows, images);
+  const detailed = isAdmin ? applyEdits(buildAdminGuide(), current, newsRows, images) : undefined;
+  const tr = await loadGuideTr(lang);
+  if (!tr) {
+    return { agent, adminDetailed: detailed, adminSimple: detailed ? toSimple(detailed) : undefined };
   }
-  return out;
+  const tAgent = translateGuide(agent, tr, lang);
+  const tDetailed = detailed ? translateGuide(detailed, tr, lang) : undefined;
+  return {
+    agent: tAgent,
+    adminDetailed: tDetailed,
+    adminSimple: tDetailed ? toSimple(tDetailed) : undefined,
+    edit: detailed ? { agent, adminDetailed: detailed } : undefined,
+  };
 }

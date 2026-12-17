@@ -25,7 +25,8 @@ import {
 } from "pdf-lib";
 import { LOGO_ASPECT, LOGO_PNG_BASE64 } from "@/lib/logoData";
 import { b64ToBytes, safe } from "@/lib/pdfKit";
-import { CONTACT_LABEL, plain, type Block, type Callout, type Contact, type Guide, type GuideImage, type GuideItem, type Section } from "./types";
+import { LOCALES, pdfLabels, type PdfLabels } from "./pdfLabels";
+import { plain, type Block, type Callout, type Contact, type Guide, type GuideImage, type GuideItem, type Section } from "./types";
 
 export type ImageBytes = Map<string, { mime: string; bytes: Uint8Array }>;
 
@@ -43,15 +44,10 @@ const BLUE = rgb(0.165, 0.471, 0.839);
 const BAND = rgb(0.93, 0.95, 0.985);
 const WHITE = rgb(1, 1, 1);
 
-const CALLOUT: Record<Callout["kind"], { bg: ReturnType<typeof rgb>; bar: ReturnType<typeof rgb>; name: string }> = {
-  tip: { bg: rgb(0.935, 0.973, 0.945), bar: rgb(0.114, 0.478, 0.271), name: "TIP" },
-  note: { bg: rgb(0.933, 0.957, 0.988), bar: rgb(0.165, 0.471, 0.839), name: "NOTE" },
-  warning: { bg: rgb(0.992, 0.953, 0.906), bar: rgb(0.698, 0.369, 0.035), name: "WARNING" },
-};
-
-const CONTACT_FOR: Record<Contact["contact_role"], string> = {
-  head_admin: "Admin and scheduling questions: hours, assigned weeks, campaigns and timesheet corrections.",
-  head_technical: "Technical problems: the app not loading, errors, or something that looks broken.",
+const CALLOUT: Record<Callout["kind"], { bg: ReturnType<typeof rgb>; bar: ReturnType<typeof rgb> }> = {
+  tip: { bg: rgb(0.935, 0.973, 0.945), bar: rgb(0.114, 0.478, 0.271) },
+  note: { bg: rgb(0.933, 0.957, 0.988), bar: rgb(0.165, 0.471, 0.839) },
+  warning: { bg: rgb(0.992, 0.953, 0.906), bar: rgb(0.698, 0.369, 0.035) },
 };
 
 type Word = { t: string; bold: boolean; glue: boolean }; // glue: no space before it (e.g. a full stop after bold text)
@@ -63,8 +59,8 @@ const M = 56;
 const CW = W - 2 * M;
 const FOOT = 40;
 
-function fmtDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+function fmtDate(iso: string, locale = "en-GB") {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 class Writer {
@@ -77,9 +73,11 @@ class Writer {
   y = 0;
   pageNo = 0;
   coverPage = 1;
+  L: PdfLabels = pdfLabels("en");
 
-  static async create(title: string) {
+  static async create(title: string, L: PdfLabels) {
     const w = new Writer();
+    w.L = L;
     w.pdf = await PDFDocument.create();
     w.pdf.setTitle(safe(title));
     w.pdf.setProducer("GSA Timesheet");
@@ -208,7 +206,7 @@ class Writer {
     const st = CALLOUT[c.kind];
     const size = 9.5;
     const lh = 13.5;
-    const label = st.name;
+    const label = this.L[c.kind];
     const labW = this.bold.widthOfTextAtSize(label, 7.5) + 8;
     // the label sits at the start of the first line; wrap conservatively for all lines
     const body = this.wrap(c.text, size, CW - 24 - labW);
@@ -408,7 +406,7 @@ class Writer {
       if (i === 0) return; // no footer on the cover
       p.drawLine({ start: { x: M, y: FOOT + 6 }, end: { x: W - M, y: FOOT + 6 }, thickness: 0.4, color: RULE });
       p.drawText(safe(footerText), { x: M, y: FOOT - 8, size: 7.5, font: this.reg, color: MUTED });
-      const t = `Page ${i + 1} of ${total}`;
+      const t = this.L.page(i + 1, total);
       p.drawText(t, { x: W - M - this.reg.widthOfTextAtSize(t, 7.5), y: FOOT - 8, size: 7.5, font: this.reg, color: MUTED });
     });
   }
@@ -476,8 +474,10 @@ function addOutline(pdf: PDFDocument, entries: { title: string; level: 0 | 1; po
   pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
 }
 
-async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Pos>, images: ImageBytes) {
-  const w = await Writer.create(guide.title);
+async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Pos>, images: ImageBytes, lang: string) {
+  const L = pdfLabels(lang);
+  const locale = LOCALES[lang] ?? "en-GB";
+  const w = await Writer.create(guide.title, L);
   const pagesOut = new Map<string, Pos>();
   const links: { page: PDFPage; rect: [number, number, number, number]; id: string }[] = [];
   const mark = (id: string, y: number) => pagesOut.set(id, { page: w.pageNo, y });
@@ -492,16 +492,16 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
   const [a, b] = t.includes(":") ? [t.split(":")[0] + ":", t.split(":").slice(1).join(":").trim()] : [t, ""];
   w.page.drawText(a, { x: M, y: H * 0.5 - 20, size: 20, font: w.reg, color: MUTED });
   w.page.drawText(b || a, { x: M, y: H * 0.5 - 56, size: 38, font: w.bold, color: NAVY });
-  w.page.drawText(safe(`${guide.edition ? guide.edition + " edition  |  " : ""}${guide.version}`), { x: M, y: H * 0.5 - 90, size: 14, font: w.reg, color: INK });
-  w.page.drawText(safe(`Last updated ${fmtDate(guide.updated)}`), { x: M, y: H * 0.5 - 110, size: 10, font: w.reg, color: MUTED });
+  w.page.drawText(safe(`${guide.edition ? guide.edition + " " + L.edition + "  |  " : ""}${guide.version}`), { x: M, y: H * 0.5 - 90, size: 14, font: w.reg, color: INK });
+  w.page.drawText(safe(`${L.updated} ${fmtDate(guide.updated, locale)}`), { x: M, y: H * 0.5 - 110, size: 10, font: w.reg, color: MUTED });
   w.page.drawRectangle({ x: 0, y: 0, width: W, height: 22, color: NAVY });
-  w.page.drawText("Internal use only", { x: M, y: 7.5, size: 8, font: w.reg, color: WHITE });
+  w.page.drawText(safe(L.internal), { x: M, y: 7.5, size: 8, font: w.reg, color: WHITE });
 
   // ---- contents
   w.newPage();
-  w.page.drawText("Contents", { x: M, y: w.y - 22, size: 22, font: w.bold, color: NAVY });
+  w.page.drawText(safe(L.contents), { x: M, y: w.y - 22, size: 22, font: w.bold, color: NAVY });
   w.y -= 44;
-  w.page.drawText("Every task in this guide, where to find it in the app, and the page it is on.", { x: M, y: w.y - 8, size: 9, font: w.reg, color: MUTED });
+  w.page.drawText(safe(L.contentsBlurb), { x: M, y: w.y - 8, size: 9, font: w.reg, color: MUTED });
   w.y -= 26;
 
   const tocSections = guide.sections.filter((s) => s.kind === "task" || s.kind === "trouble" || s.kind === "rules" || s.kind === "developer");
@@ -562,7 +562,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
 
   // ---- body
   w.newPage();
-  w.page.drawText("About this guide", { x: M, y: w.y - 20, size: 20, font: w.bold, color: NAVY });
+  w.page.drawText(safe(L.about), { x: M, y: w.y - 20, size: 20, font: w.bold, color: NAVY });
   w.y -= 38;
   for (const p of guide.intro) w.para(p, { size: 10.5, after: 7 });
 
@@ -584,21 +584,21 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
       if (it.num) w.page.drawText(it.num, { x: M + 8, y: top - 15, size: 8.5, font: w.bold, color: BLUE });
       w.page.drawText(clip(plain(it.title), w.bold, 11.5, CW - 70), { x: M + (it.num ? 42 : 8), y: top - 15, size: 11.5, font: w.bold, color: INK });
       w.y -= 30;
-      w.para(`**Where:** ${it.where}     **Who:** ${it.who}`, { size: 9, color: MUTED, after: 3 });
+      w.para(`**${L.where}:** ${it.where}     **${L.who}:** ${it.who}`, { size: 9, color: MUTED, after: 3 });
       w.para(it.summary, { size: 10, color: BODY, after: 4 });
       for (const p of it.intro ?? []) w.para(p, { after: 4 });
       if (it.steps.length) {
-        w.label("Steps");
+        w.label(L.steps);
         w.numbered(it.steps);
       }
       for (const im of it.images ?? []) await w.image(im, images);
       for (const b of it.blocks ?? []) w.block(b);
       if (it.see) {
-        w.label("What you should see");
+        w.label(L.see);
         w.para(it.see, { after: 6 });
       }
       if (it.mistakes?.length) {
-        w.label("Common mistakes");
+        w.label(L.mistakes);
         w.bullets(it.mistakes);
       }
       for (const c of it.callouts ?? []) w.callout(c);
@@ -631,24 +631,24 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
       for (const role of ["head_admin", "head_technical"] as const) {
         const people = contacts.filter((c) => c.contact_role === role);
         w.ensure(70);
-        w.page.drawText(CONTACT_LABEL[role], { x: M, y: w.y - 10, size: 11, font: w.bold, color: NAVY });
+        w.page.drawText(safe(role === "head_admin" ? L.headAdmin : L.headTechnical), { x: M, y: w.y - 10, size: 11, font: w.bold, color: NAVY });
         w.y -= 18;
-        w.para(CONTACT_FOR[role], { color: MUTED, after: 3 });
-        if (people.length === 0) w.para("Not assigned yet. Ask an admin.", { after: 8 });
+        w.para(role === "head_admin" ? L.forAdmin : L.forTechnical, { color: MUTED, after: 3 });
+        if (people.length === 0) w.para(L.unassigned, { after: 8 });
         for (const p of people) w.para(`**${p.name}**  ${p.email}`, { after: 8 });
       }
-      w.para("Can't sign in at all? Double-check your details and try again; if it still fails, contact an admin.", { color: MUTED });
+      w.para(L.cantSignIn, { color: MUTED });
     }
 
     if (s.kind === "news") {
       for (const n of guide.news) {
-        w.para(`**${fmtDate(n.date)}**   ${n.text}`, { after: 6 });
+        w.para(`**${fmtDate(n.date, locale)}**   ${n.text}`, { after: 6 });
       }
     }
     w.y -= 8;
   }
 
-  w.footer(`${guide.title}${guide.edition ? `  |  ${guide.edition}` : ""}  |  ${guide.version}  |  Internal use only`, w.pdf.getPageCount());
+  w.footer(`${guide.title}${guide.edition ? `  |  ${guide.edition}` : ""}  |  ${guide.version}  |  ${L.internal}`, w.pdf.getPageCount());
 
   // Second pass only: the target positions are known, so the contents become clickable
   // and the bookmark pane is added.
@@ -659,7 +659,7 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
     }
     const entries: { title: string; level: 0 | 1; pos: Pos }[] = [];
     const about = pagesIn.get("about");
-    if (about) entries.push({ title: "About this guide", level: 0, pos: about });
+    if (about) entries.push({ title: L.about, level: 0, pos: about });
     for (const sec of guide.sections) {
       const sp = pagesIn.get(sec.id);
       if (!sp) continue;
@@ -674,8 +674,8 @@ async function render(guide: Guide, contacts: Contact[], pagesIn: Map<string, Po
   return { pdf: w.pdf, pages: pagesOut };
 }
 
-export async function buildGuidePdf(guide: Guide, contacts: Contact[], images: ImageBytes = new Map()): Promise<Uint8Array> {
-  const first = await render(guide, contacts, new Map(), images);
-  const second = await render(guide, contacts, first.pages, images);
+export async function buildGuidePdf(guide: Guide, contacts: Contact[], images: ImageBytes = new Map(), lang = "en"): Promise<Uint8Array> {
+  const first = await render(guide, contacts, new Map(), images, lang);
+  const second = await render(guide, contacts, first.pages, images, lang);
   return second.pdf.save();
 }

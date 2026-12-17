@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentAgent } from "@/lib/data";
 import { logAudit } from "@/lib/audit";
+import { isLang } from "@/lib/i18n/languages";
 import { loadGuides } from "@/lib/guide/load";
 import { buildGuidePdf } from "@/lib/guide/guidePdf";
 import { guidePdfName } from "@/lib/guide/format";
@@ -27,7 +28,8 @@ export async function GET(request: NextRequest) {
   if (which === "admin" && me.role !== "admin") return bad(403, "Not allowed");
 
   const supabase = await createClient();
-  const loaded = await loadGuides(supabase, me.role === "admin");
+  const lang = isLang(me.language) ? me.language : "en";
+  const loaded = await loadGuides(supabase, me.role === "admin", lang);
   const guide = which === "agent" ? loaded.agent : edition === "detailed" ? loaded.adminDetailed! : loaded.adminSimple!;
 
   const { data } = await supabase.rpc("guide_contacts");
@@ -43,7 +45,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const bytes = await buildGuidePdf(guide, contacts, images);
+  const bytes = await buildGuidePdf(guide, contacts, images, lang);
   const name = guidePdfName(guide);
 
   await logAudit(supabase, {

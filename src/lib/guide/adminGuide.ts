@@ -256,9 +256,9 @@ const agents: GuideItem[] = [
       ],
       see: "Menus, buttons, messages and dates change to the chosen language. Names, project names and anything typed by people stay as they were typed.",
       callouts: [
-        { kind: "note", text: "The translations are a first draft. Anything not translated yet shows in English. The guides (Help page), PDF downloads and Excel exports are still in English for now." },
+        { kind: "note", text: "The translations are a first draft. Anything not translated yet shows in English. The guides (Help page) and PDF downloads follow your language too, but text an admin has changed in the app stays as it was written, and Excel exports are still in English for now." },
       ],
-      mistakes: ["Expecting the Help guides or exported files to change language. They are English only for now."],
+      mistakes: ["Expecting exported Excel files to change language. They are English only for now."],
       keywords: ["language", "translate", "french", "german", "spanish", "italian", "portuguese", "dutch", "english"],
     }
   ),

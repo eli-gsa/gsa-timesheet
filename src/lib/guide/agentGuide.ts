@@ -68,7 +68,7 @@ const gettingStarted: GuideItem[] = [
     ],
     see: "Everything on screen is shown in the language you chose. Your choice is saved, so it is the same next time you sign in.",
     callouts: [
-      { kind: "note", text: "The translations are a first draft, and anything not translated yet stays in English. This guide and the PDF download are in English for now." },
+      { kind: "note", text: "The translations are a first draft, and anything not translated yet stays in English. The guide and its PDF download are translated too, but text an admin has changed in the app stays as it was written." },
     ],
   },
   {

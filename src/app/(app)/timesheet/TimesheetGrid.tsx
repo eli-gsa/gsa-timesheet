@@ -392,10 +392,10 @@ export default function TimesheetGrid({
             <span className="tabular-nums">{fmtHours(totalHours)}h</span> logged
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {me.role === "admin" && (
             <select
-              className="input min-w-[170px]"
+              className="input ctl min-w-[170px]"
               value={viewing.id}
               onChange={(e) => {
                 setSelection(new Set());
@@ -409,7 +409,7 @@ export default function TimesheetGrid({
               ))}
             </select>
           )}
-          <div className="seg" role="group" aria-label="View">
+          <div className="seg ctl" role="group" aria-label="View">
             {(
               [
                 ["month", "Month"],
@@ -422,59 +422,54 @@ export default function TimesheetGrid({
               </button>
             ))}
           </div>
-          {view === "month" ? (
-            <>
-              <button className="btn" onClick={() => navMonth(-1)}>
-                ←
-              </button>
-              <button className="btn" onClick={() => navMonth(0)}>
-                Today
-              </button>
-              <button className="btn" onClick={() => navMonth(1)}>
-                →
-              </button>
-            </>
-          ) : view === "day" ? (
-            <>
-              <button className="btn" onClick={() => navDay(-1)}>
-                ←
-              </button>
-              <button className="btn" onClick={() => navDay(0)}>
-                Today
-              </button>
-              <button className="btn" onClick={() => navDay(1)}>
-                →
-              </button>
-              <input
-                type="date"
-                className="input input-sm"
-                value={day}
-                onChange={(e) => {
-                  if (!e.target.value) return;
-                  setSelection(new Set());
-                  pushParams({ day: e.target.value, view: "day" });
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <button className="btn" onClick={() => navWeek(-1)}>
-                ←
-              </button>
-              <button className="btn" onClick={() => navWeek(0)}>
-                This week
-              </button>
-              <button className="btn" onClick={() => navWeek(1)}>
-                →
-              </button>
-            </>
+          <div className="joined" role="group" aria-label="Navigate">
+            <button
+              type="button"
+              className="icon"
+              aria-label="Previous"
+              onClick={() => (view === "month" ? navMonth(-1) : view === "day" ? navDay(-1) : navWeek(-1))}
+            >
+              <Chevron dir="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => (view === "month" ? navMonth(0) : view === "day" ? navDay(0) : navWeek(0))}
+            >
+              {view === "month" ? "Today" : view === "day" ? "Today" : "This week"}
+            </button>
+            <button
+              type="button"
+              className="icon"
+              aria-label="Next"
+              onClick={() => (view === "month" ? navMonth(1) : view === "day" ? navDay(1) : navWeek(1))}
+            >
+              <Chevron dir="right" />
+            </button>
+          </div>
+          {view === "day" && (
+            <input
+              type="date"
+              className="input ctl"
+              value={day}
+              onChange={(e) => {
+                if (!e.target.value) return;
+                setSelection(new Set());
+                pushParams({ day: e.target.value, view: "day" });
+              }}
+            />
           )}
           {canEdit && (
             <button
-              className="btn"
+              type="button"
+              className="btn btn-ghost ctl"
+              title="View window"
               onClick={() => setWindowEditorOpen(true)}
             >
-              View window: {slotTime(startSlot)}–{slotTime(endSlot)}
+              <ClockIcon />
+              <span>View window</span>
+              <span className="tabular-nums text-[#77756f]">
+                {slotTime(startSlot)}–{slotTime(endSlot)}
+              </span>
             </button>
           )}
         </div>
@@ -509,9 +504,9 @@ export default function TimesheetGrid({
         </div>
       )}
 
-      <div className="flex items-center gap-2 mb-3 flex-wrap">
+      <div className="flex items-center gap-1 mb-3 flex-wrap -ml-2">
         <button
-          className="btn"
+          className="btn btn-sm btn-ghost"
           onClick={() => setProjectsModalOpen(true)}
           disabled={projects.length === 0}
         >
@@ -519,13 +514,13 @@ export default function TimesheetGrid({
           <span className="rounded-full bg-[#efeee9] px-1.5 text-[11px] font-semibold tabular-nums text-[#52514e]">{projects.length}</span>
         </button>
         <button
-          className="btn"
+          className="btn btn-sm btn-ghost"
           onClick={() => setSummaryOpen(true)}
         >
           Project Summary
         </button>
         <button
-          className="btn"
+          className="btn btn-sm btn-ghost"
           onClick={() => setLeadsProject(projects[0] ?? null)}
           disabled={projects.length === 0}
         >
@@ -1253,5 +1248,22 @@ function LeadsModal({
         )}
       </div>
     </div>
+  );
+}
+
+function Chevron({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={dir === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 4.8V8l2.2 1.4" />
+    </svg>
   );
 }

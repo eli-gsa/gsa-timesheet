@@ -1,5 +1,6 @@
 "use server";
 
+import { parseWorkSettings, WORK_SETTING_KEYS } from "@/lib/workSettings";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentAgent } from "@/lib/data";
@@ -179,7 +180,7 @@ export async function getAgentRangeTotals(
 
   const [{ data: rows, error }, { data: setting }] = await Promise.all([
     supabase.rpc("agent_range_totals_local", { p_agent: agentId, p_from: startDate, p_to: endDate, p_tz: zone }),
-    supabase.from("settings").select("value").eq("key", "standard_work_day").maybeSingle(),
+    supabase.from("settings").select("key, value").in("key", WORK_SETTING_KEYS),
   ]);
   if (error) throw new Error(error.message);
 
@@ -187,11 +188,7 @@ export async function getAgentRangeTotals(
   for (const r of (rows ?? []) as { project_id: string; half_hours: number }[]) {
     totals[r.project_id] = Number(r.half_hours); // half-hours
   }
-  const win = (setting?.value as { startSlot: number; endSlot: number } | undefined) ?? {
-    startSlot: 16,
-    endSlot: 34,
-  };
-  const standardDayHours = Math.max(0.5, (win.endSlot - win.startSlot) * 0.5);
+  const standardDayHours = parseWorkSettings(setting).hoursPerDay;
 
   return { totals, standardDayHours };
 }

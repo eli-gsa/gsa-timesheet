@@ -1,3 +1,4 @@
+import { parseWorkSettings, WORK_SETTING_KEYS } from "@/lib/workSettings";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgent } from "@/lib/data";
 import { todayIn, zoneOf, zoneOffsetLabel } from "@/lib/timezones";
@@ -49,11 +50,10 @@ export default async function SummaryPage({ searchParams }: { searchParams: Prom
   const [{ data: dayRows }, { data: projects }, { data: setting }] = await Promise.all([
     supabase.rpc("agent_daily_totals_local", { p_agent: me.id, p_start: monthStart, p_end: monthEnd, p_tz: zone }),
     supabase.from("projects").select("id, name, color"),
-    supabase.from("settings").select("value").eq("key", "standard_work_day").maybeSingle(),
+    supabase.from("settings").select("key, value").in("key", WORK_SETTING_KEYS),
   ]);
 
-  const win = (setting?.value as { startSlot: number; endSlot: number } | undefined) ?? { startSlot: 16, endSlot: 34 };
-  const standardDayHours = Math.max(0.5, (win.endSlot - win.startSlot) * 0.5);
+  const standardDayHours = parseWorkSettings(setting).hoursPerDay;
 
   const info = new Map<string, { name: string; color: string }>(
     ((projects ?? []) as { id: string; name: string; color: string }[]).map((p) => [p.id, { name: p.name, color: p.color }])

@@ -99,6 +99,10 @@ Total hands-on time: roughly 30–45 minutes.
      table that keeps every edit admins make to guide wording (nothing is ever
      overwritten) and a table for screenshots attached to guide tasks. Additive.
      Run **before** deploying.
+   - `supabase/migrations/0021_default_view_hours_per_day.sql` — Settings now has
+     "Hours per working day" and "Default timesheet view"; this seeds the hours
+     from the old work day and makes new agents start on the default view.
+     Safe to run before or after deploying.
    - *(Optional, only if the read-only `reporting` schema exists)*
      `supabase/reporting_views_utc.sql` — adds `timezone`, `agent_timezone`
      and `starts_at_utc` to the reporting views.

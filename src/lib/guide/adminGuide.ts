@@ -53,7 +53,7 @@ const start: GuideItem[] = [
       "**Assign Hours and Lead Bonuses** is the weekly plan: hours per agent per week, lead bonuses, and the optional hours limit.",
       "**Reports** and **Invoicing** report on hours worked and produce the monthly invoices.",
       "**Audit log** is the record of every change, plus feedback on this guide.",
-      "**Settings** controls who can sign in, who is pre-approved as admin, the standard work day and lead types.",
+      "**Settings** controls who can sign in, who is pre-approved as admin, the hours per working day, the default timesheet view and lead types.",
       "**My Timesheet**, **My Summary** and **Schedule and Lead Summary** are the pages agents use, available to you for your own hours. **Help** holds this guide and the Agent guide.",
     ],
     {
@@ -64,7 +64,7 @@ const start: GuideItem[] = [
         "**Assign Hours and Lead Bonuses**: the weekly hours plan for each agent, lead bonuses and the optional hours limit.",
         "**Reports** and **Invoicing**: reports on hours worked, and monthly invoices.",
         "**Audit log**: a record of every change, plus feedback on this guide.",
-        "**Settings**: who can sign in, who is pre-approved as admin, the standard work day and lead types.",
+        "**Settings**: who can sign in, who is pre-approved as admin, hours per working day, the default timesheet view and lead types.",
         "**My Timesheet**, **My Summary**, **Schedule and Lead Summary** and **Help**: the same pages agents use.",
       ],
       see: "The sidebar lists these pages in this order, with Help last.",
@@ -672,17 +672,35 @@ const settings: GuideItem[] = [
   ),
   t(
     "a-workday",
-    "Set the standard work day",
-    "Settings > Standard work day",
-    "The length of a working day used for day counts.",
+    "Set the hours per working day",
+    "Settings > Hours per working day",
+    "The length of a working day, used for day counts in My Summary.",
     [
       "Open **Settings**.",
-      "Under **Standard work day**, set **Start slot** (0 to 47) and **End slot** (1 to 48). Each slot is half an hour, so slot 18 is 09:00.",
+      "Under **Hours per working day**, type the number of hours (for example 9 or 7.5).",
       "Click **Save**.",
     ],
     {
-      simple: ["Open **Settings**.", "Under **Standard work day**, set the start and end and click **Save**."],
-      keywords: ["work day", "working hours", "slots", "day length"],
+      simple: ["Open **Settings**.", "Under **Hours per working day**, type the hours and click **Save**."],
+      see: "My Summary and Project Summary divide hours by this number to show days worked.",
+      keywords: ["work day", "working hours", "hours per day", "day length", "days worked"],
+    }
+  ),
+  t(
+    "a-default-view",
+    "Set the default timesheet view",
+    "Settings > Default timesheet view",
+    "The hours of the day agents see in their timesheet to start with.",
+    [
+      "Open **Settings**.",
+      "Under **Default timesheet view**, choose **From** and **To**.",
+      "Click **Save**.",
+    ],
+    {
+      simple: ["Open **Settings**.", "Under **Default timesheet view**, choose **From** and **To** and click **Save**."],
+      see: "New agents start on this window, and so does anyone who has not changed their own. Agents who set their own **View window** keep it.",
+      callouts: [{ kind: "note", text: "Agents can still change their own view window at any time from the top-left corner of their timesheet grid." }],
+      keywords: ["default view", "view window", "hours shown", "new agents", "timesheet hours", "24 hours"],
     }
   ),
   t(
@@ -1008,6 +1026,7 @@ export function buildAdminGuide(): Guide {
         { id: "whats-new", title: "What's new", kind: "news", defaultOpen: true },
       ],
       news: [
+        { date: "2026-12-17", text: "Settings: the Standard work day was split into Hours per working day (used for day counts) and Default timesheet view (the window agents see by default).", itemId: "a-default-view" },
         { date: "2026-12-17", text: "Invoicing: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-invoice-grid" },
         { date: "2026-12-17", text: "Reports: Export now works like Assign Hours. Click Export…, choose the format and click Download.", itemId: "a-report" },
         { date: "2026-12-17", text: "Reports: the \"Hours by project over time\" chart now has a campaign picker, and the Automatic monthly breakdown section was removed from the page (exports still include it).", itemId: "a-report" },

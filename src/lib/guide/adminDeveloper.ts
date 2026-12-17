@@ -181,7 +181,7 @@ export const developerItems: GuideItem[] = [
           ["project_groups, project_group_members", "Campaign groups used in Reports."],
           ["invoice_rates, invoices", "Private hourly rates per admin, and the record of invoice numbers issued."],
           ["audit_log", "Every change, with who made it, when, and the old and new value."],
-          ["settings, allowed_domains, admin_emails", "Standard work day, which domains may sign in, and which emails become admins on first sign-in."],
+          ["settings, allowed_domains, admin_emails", "Hours per working day and the default timesheet view (hours_per_day, default_view_window), which domains may sign in, and which emails become admins on first sign-in."],
           ["guide_feedback", "'Was this helpful?' answers from the Help guide (Audit log > Feedback)."],
           ["guide_edits, guide_images", "Admins' in-app edits to guide wording (every version kept) and the screenshots attached to guide tasks (stored as base64 text, up to 2 MB each)."],
           ["allocations, allocation_entries", "The retired 'hours remaining' feature. Kept for history, no longer used by the app."],

@@ -2,34 +2,36 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { LeadType, StandardWorkDay } from "@/lib/types";
-import { addLeadType, removeLeadType, updateStandardWorkDay } from "@/lib/actions/settings";
+import type { LeadType } from "@/lib/types";
+import { slotTime } from "@/lib/types";
+import { addLeadType, removeLeadType, updateHoursPerDay, updateDefaultViewWindow } from "@/lib/actions/settings";
 import { addAdminEmail, addAllowedDomain, removeAdminEmail, removeAllowedDomain } from "@/lib/actions/agents";
 import { useBusyTransition } from "@/components/BusyOverlay";
 import HelpLink from "@/components/HelpLink";
 
-function slotToTime(slot: number) {
-  const h = Math.floor(slot / 2);
-  const min = (slot % 2) * 30;
-  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-}
-
 export default function SettingsClient({
   leadTypes,
-  standardWorkDay,
+  hoursPerDay,
+  defaultView,
   domains,
   adminEmails,
 }: {
   leadTypes: LeadType[];
-  standardWorkDay: StandardWorkDay;
+  hoursPerDay: number;
+  defaultView: { startSlot: number; endSlot: number };
   domains: string[];
   adminEmails: string[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useBusyTransition();
   const [newType, setNewType] = useState("");
-  const [start, setStart] = useState(standardWorkDay.startSlot);
-  const [end, setEnd] = useState(standardWorkDay.endSlot);
+  const [hours, setHours] = useState(String(hoursPerDay));
+  const [start, setStart] = useState(defaultView.startSlot);
+  const [end, setEnd] = useState(defaultView.endSlot);
+  const [saved, setSaved] = useState<"hours" | "view" | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const hoursNum = Number(hours);
+  const hoursOk = hours.trim() !== "" && hoursNum > 0 && hoursNum <= 24;
   const [newDomain, setNewDomain] = useState("");
   const [newAdminEmail, setNewAdminEmail] = useState("");
 
@@ -44,46 +46,111 @@ export default function SettingsClient({
         </h2>
 
       <div className="card p-4">
-        <h3 className="text-[13.5px] font-semibold mb-2.5">Standard work day</h3>
+        <h3 className="text-[13.5px] font-semibold mb-1">Hours per working day</h3>
+        <p className="text-[12px] text-[#77756f] mb-2.5">Used for the day counts in My Summary and Project Summary.</p>
         <div className="flex items-end gap-2 flex-wrap">
           <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
-            Start slot (0–47)
+            Hours
             <input
               type="number"
-              min={0}
-              max={47}
-              value={start}
-              onChange={(e) => setStart(Number(e.target.value))}
-              className="input input-sm w-24"
+              min={0.5}
+              max={24}
+              step={0.5}
+              value={hours}
+              onChange={(e) => {
+                setHours(e.target.value);
+                setSaved(null);
+              }}
+              className="input ctl w-24"
             />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
-            End slot (1–48)
-            <input
-              type="number"
-              min={1}
-              max={48}
-              value={end}
-              onChange={(e) => setEnd(Number(e.target.value))}
-              className="input input-sm w-24"
-            />
-          </label>
-          <span className="text-[12px] text-[#77756f] pb-2">
-            = {slotToTime(start)}–{slotToTime(end)}
-          </span>
           <button
-            className="btn btn-sm"
-            disabled={isPending}
+            className="btn ctl"
+            disabled={isPending || !hoursOk}
             onClick={() =>
               startTransition(async () => {
-                await updateStandardWorkDay({ startSlot: start, endSlot: end });
-                refresh();
+                try {
+                  setErr(null);
+                  await updateHoursPerDay(hoursNum);
+                  setSaved("hours");
+                  refresh();
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : "Couldn't save.");
+                }
               })
             }
           >
             Save
           </button>
+          {saved === "hours" && <span className="text-[12px] text-[#77756f] pb-2">Saved</span>}
         </div>
+      </div>
+
+      <div className="card p-4">
+        <h3 className="text-[13.5px] font-semibold mb-1">Default timesheet view</h3>
+        <p className="text-[12px] text-[#77756f] mb-2.5">
+          The hours agents see in their timesheet. It applies to new agents and to agents who have not changed their own view window.
+        </p>
+        <div className="flex items-end gap-2 flex-wrap">
+          <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
+            From
+            <select
+              value={start}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setStart(v);
+                if (end <= v) setEnd(Math.min(48, v + 1));
+                setSaved(null);
+              }}
+              className="input ctl w-28"
+            >
+              {Array.from({ length: 48 }, (_, i) => (
+                <option key={i} value={i}>
+                  {slotTime(i)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-[12px] text-[#52514e]">
+            To
+            <select
+              value={end}
+              onChange={(e) => {
+                setEnd(Number(e.target.value));
+                setSaved(null);
+              }}
+              className="input ctl w-28"
+            >
+              {Array.from({ length: 48 }, (_, i) => i + 1)
+                .filter((v) => v > start)
+                .map((v) => (
+                  <option key={v} value={v}>
+                    {slotTime(v)}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button
+            className="btn ctl"
+            disabled={isPending}
+            onClick={() =>
+              startTransition(async () => {
+                try {
+                  setErr(null);
+                  await updateDefaultViewWindow(start, end);
+                  setSaved("view");
+                  refresh();
+                } catch (e) {
+                  setErr(e instanceof Error ? e.message : "Couldn't save.");
+                }
+              })
+            }
+          >
+            Save
+          </button>
+          {saved === "view" && <span className="text-[12px] text-[#77756f] pb-2">Saved</span>}
+        </div>
+        {err && <p className="mt-2 text-[12.5px] text-[#8a1f17]">{err}</p>}
       </div>
 
       <div className="card p-4">

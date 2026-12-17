@@ -461,9 +461,11 @@ export default function TimesheetGrid({
             </button>
             <button
               type="button"
+              className={view === "month" ? "min-w-[9.5rem] tabular-nums" : ""}
+              title={view === "month" ? "Go to this month" : undefined}
               onClick={() => (view === "month" ? navMonth(0) : view === "day" ? navDay(0) : navWeek(0))}
             >
-              {view === "month" ? "Today" : view === "day" ? "Today" : "This week"}
+              {view === "month" ? monthLabel(month) : view === "day" ? "Today" : "This week"}
             </button>
             <button
               type="button"

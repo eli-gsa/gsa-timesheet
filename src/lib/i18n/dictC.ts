@@ -6,6 +6,7 @@ import type { Row } from "./dictA";
 
 export const DICT_C: Row[] = [
   ["View window", "Plage affichée", "Anzeigebereich", "Ventana de vista", "Fascia visualizzata", "Janela de visualização", "Weergavebereik"],
+  ["Go to this month", "Aller au mois en cours", "Zum aktuellen Monat", "Ir al mes actual", "Vai al mese corrente", "Ir para o mês atual", "Naar deze maand"],
   ["Previous", "Précédent", "Zurück", "Anterior", "Precedente", "Anterior", "Vorige"],
   ["Next", "Suivant", "Weiter", "Siguiente", "Successivo", "Seguinte", "Volgende"],
   ["selected", "sélectionné(s)", "ausgewählt", "seleccionado(s)", "selezionato/i", "selecionado(s)", "geselecteerd"],

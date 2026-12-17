@@ -532,12 +532,6 @@ export default function TimesheetGrid({
           Leads
         </button>
         <div className="flex items-center gap-3.5 flex-wrap text-[12px] text-[#52514e] sm:ml-2">
-          {projects.map((p) => (
-            <span key={p.id} className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: p.color }} />
-              {p.name}
-            </span>
-          ))}
           {historyInRange.map((p) => (
             <span key={p.id} className="inline-flex items-center gap-1.5 text-[#77756f]">
               <span

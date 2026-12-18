@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { VIEW_AS_AGENT, VIEW_COOKIE } from "@/lib/viewMode";
 import { createClient } from "@/lib/supabase/server";
 import type { Agent } from "@/lib/types";
 
@@ -29,7 +30,13 @@ export async function getCurrentAgent(): Promise<Agent | null> {
   }
 
   const { data } = await supabase.from("agents").select("*").eq("id", userId).maybeSingle();
-  return (data as Agent) ?? null;
+  const agent = (data as Agent) ?? null;
+  // A real admin who chose "View as agent" is shown the app as an agent would see it.
+  if (agent && agent.role === "admin") {
+    const jar = await cookies();
+    if (jar.get(VIEW_COOKIE)?.value === VIEW_AS_AGENT) return { ...agent, role: "agent", previewAsAgent: true };
+  }
+  return agent;
 }
 
 // Use at the top of any admin-only Server Component / Server Action.

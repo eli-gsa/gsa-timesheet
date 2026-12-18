@@ -9,6 +9,7 @@ import { appVersionLabel } from "@/lib/version";
 import { BusyProvider } from "@/components/BusyOverlay";
 import LanguageProvider from "@/components/LanguageProvider";
 import LanguagePicker from "@/components/LanguagePicker";
+import ViewSwitch from "./ViewSwitch";
 import { isLang } from "@/lib/i18n/languages";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -73,6 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             >
               {agent.role}
             </span>
+            {(agent.role === "admin" || agent.previewAsAgent) && <ViewSwitch previewing={!!agent.previewAsAgent} />}
             <LanguagePicker agentId={agent.id} lang={lang} />
             <form action={signOut}>
               <button className="btn btn-sm">Sign out</button>

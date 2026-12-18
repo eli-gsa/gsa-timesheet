@@ -24,6 +24,8 @@ export interface Agent {
   contact_role?: ContactRole | null;
   // Display language (migration 0019): en, fr, de, es, it, pt or nl. Missing = en.
   language?: string | null;
+  // Set by getCurrentAgent() when a real admin is previewing the app as an agent (see lib/viewMode.ts).
+  previewAsAgent?: boolean;
   created_at: string;
 }
 

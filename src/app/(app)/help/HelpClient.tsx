@@ -897,16 +897,31 @@ export default function HelpClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guides]);
 
+  // Follows a link only when the link itself changes (page load, a "?" button, a pasted
+  // link). It must not re-run when the reader picks a guide in the drop-down, or a leftover
+  // #id from the other guide would snap the view straight back.
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
   useEffect(() => {
     const run = () => {
       const id = openId || decodeURIComponent(window.location.hash.replace(/^#/, ""));
       const where = id ? owners.get(id) : undefined;
-      if (where && !where.includes(view)) setView(where[0]);
+      if (where && !where.includes(viewRef.current)) setView(where[0]);
     };
     run();
     window.addEventListener("hashchange", run);
     return () => window.removeEventListener("hashchange", run);
-  }, [owners, view, openId]);
+  }, [owners, openId]);
+
+  // A reader's own pick of guide or edition: also drop the #id of whatever was open before.
+  const pick = (v: View) => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    setView(v);
+  };
 
   const family = view === "agent" ? "agent" : "admin";
   const edition = view === "admin-detailed" ? "Detailed" : "Simple";
@@ -925,7 +940,7 @@ export default function HelpClient({
           className={SELECT}
           value={family}
           onChange={(e) => {
-            setView(e.target.value === "agent" ? "agent" : "admin-simple");
+            pick(e.target.value === "agent" ? "agent" : "admin-simple");
           }}
         >
           <option value="admin">Admin guide</option>
@@ -939,7 +954,7 @@ export default function HelpClient({
             className={SELECT}
             value={edition}
             onChange={(e) => {
-              setView(e.target.value === "Detailed" ? "admin-detailed" : "admin-simple");
+              pick(e.target.value === "Detailed" ? "admin-detailed" : "admin-simple");
             }}
           >
             <option value="Simple">Simple</option>

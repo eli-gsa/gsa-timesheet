@@ -249,7 +249,10 @@ class Writer {
       }
       this.embedded.set(im.id, img);
     }
-    const width = Math.min(CW / 2, 300);
+    // Wide screenshots (whole screens) get the full text width so the small print stays readable;
+    // narrow ones (a menu, a dialog) stay modest. Very tall ones are scaled down to fit.
+    let width = im.w >= 700 ? CW : Math.min(CW / 2, 300);
+    if ((width * im.h) / im.w > 330) width = (330 * im.w) / im.h;
     const height = (width * im.h) / im.w;
     const cap = im.caption ? this.wrap(im.caption, 8.5, width) : [];
     const capH = cap.length ? cap.length * 11.5 + 6 : 0;

@@ -455,7 +455,16 @@ function Shots({ guide, item, onChanged }: { guide: GuideId; item: GuideItem; on
         <p className="text-[12.5px] text-[#6b6963]">No screenshots on this task yet.</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {images.map((im, i) => (
+          {images.map((im, i) => im.builtin ? (
+            <li key={im.id} className="flex gap-3 rounded-lg border border-[#e7e6df] bg-[#faf9f5] p-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/help/image/${im.id}`} alt="" className="h-24 w-36 shrink-0 rounded-md border border-[#e7e6df] object-cover object-top" />
+              <div className="flex flex-1 flex-col gap-1">
+                <p className="text-[12.5px] text-[#2b2a27]">{im.caption}</p>
+                <p className="text-[11.5px] text-[#6b6963]">Built-in screenshot: it comes with the app and can&apos;t be changed or removed here.</p>
+              </div>
+            </li>
+          ) : (
             <li key={im.id} className="flex gap-3 rounded-lg border border-[#e7e6df] bg-white p-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/help/image/${im.id}`} alt="" className="h-24 w-36 shrink-0 rounded-md border border-[#e7e6df] object-cover object-top" />
@@ -481,7 +490,7 @@ function Shots({ guide, item, onChanged }: { guide: GuideId; item: GuideItem; on
                 <div className="flex items-center gap-1.5">
                   <button
                     className={SMALLBTN}
-                    disabled={pending || i === 0}
+                    disabled={pending || i === 0 || !!images[i - 1]?.builtin}
                     onClick={() => start(async () => { await moveGuideImage(im.id, -1); onChanged(); })}
                   >
                     ↑ Earlier

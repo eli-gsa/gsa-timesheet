@@ -1,3 +1,4 @@
+import { builtinShotData } from "@/lib/guide/shots/load";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentAgent } from "@/lib/data";
@@ -38,8 +39,13 @@ export async function GET(request: NextRequest) {
   // Screenshots go into the PDF too: fetch their bytes (the Help page never needs them).
   const imageIds = allItems(guide).flatMap((x) => (x.item.images ?? []).map((i) => i.id));
   const images = new Map<string, { mime: string; bytes: Uint8Array }>();
-  if (imageIds.length) {
-    const { data: rows } = await supabase.from("guide_images").select("id,mime,data").in("id", imageIds);
+  for (const id of imageIds.filter((x) => x.startsWith("b-"))) {
+    const b64 = await builtinShotData(id);
+    if (b64) images.set(id, { mime: "image/png", bytes: new Uint8Array(Buffer.from(b64, "base64")) });
+  }
+  const dbIds = imageIds.filter((x) => !x.startsWith("b-"));
+  if (dbIds.length) {
+    const { data: rows } = await supabase.from("guide_images").select("id,mime,data").in("id", dbIds);
     for (const r of (rows as { id: string; mime: string; data: string }[] | null) ?? []) {
       images.set(r.id, { mime: r.mime, bytes: new Uint8Array(Buffer.from(r.data, "base64")) });
     }

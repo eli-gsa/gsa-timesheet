@@ -4,6 +4,28 @@ import { buildAdminGuide } from "./adminGuide";
 import { applyEdits, type EditRow, type ImageRow } from "./edits";
 import { toSimple, type Guide } from "./types";
 import { loadGuideTr, translateGuide } from "./translate";
+import { BUILTIN_SHOTS } from "./shots/meta";
+import { allItems } from "./types";
+
+// Lays the screenshots that ship with the app in front of the ones admins attached.
+function attachBuiltin(g: Guide, which: "agent" | "admin") {
+  const byId = new Map(allItems(g).map((x) => [x.item.id, x.item]));
+  const mine = BUILTIN_SHOTS.filter((s) => s.guide === which);
+  for (const s of [...mine].reverse()) {
+    const it = byId.get(s.item);
+    if (!it) continue;
+    (it.images ??= []).unshift({ id: s.id, caption: s.caption, w: s.w, h: s.h, mime: "image/png", builtin: true });
+  }
+}
+
+// The built-in screenshots show the English screens, so only their captions are translated.
+function translateCaptions(g: Guide, tr: Record<string, string> | undefined): Guide {
+  if (!tr) return g;
+  for (const { item } of allItems(g)) {
+    for (const im of item.images ?? []) if (im.builtin) im.caption = tr[im.caption] ?? im.caption;
+  }
+  return g;
+}
 
 export type LoadedGuides = {
   agent: Guide;
@@ -35,11 +57,14 @@ export async function loadGuides(supabase: SupabaseClient, isAdmin: boolean, lan
 
   const agent = applyEdits(buildAgentGuide(), current, newsRows, images);
   const detailed = isAdmin ? applyEdits(buildAdminGuide(), current, newsRows, images) : undefined;
+  attachBuiltin(agent, "agent");
+  if (detailed) attachBuiltin(detailed, "admin");
   const tr = await loadGuideTr(lang);
   if (!tr) {
     return { agent, adminDetailed: detailed, adminSimple: detailed ? toSimple(detailed) : undefined };
   }
-  const tAgent = translateGuide(agent, tr, lang);
+  const capTr = (await import("./shots/captions")).default[lang];
+  const tAgent = translateCaptions(structuredClone(translateGuide(agent, tr, lang)), capTr);
   const tDetailed = detailed ? translateGuide(detailed, tr, lang) : undefined;
   return {
     agent: tAgent,

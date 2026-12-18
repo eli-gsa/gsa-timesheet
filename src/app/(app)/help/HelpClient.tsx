@@ -225,7 +225,7 @@ function Feedback({ guide, item }: { guide: Guide["id"]; item: GuideItem }) {
 // on the picture (markers) are explained in the caption.
 function Figure({ im }: { im: GuideImage }) {
   return (
-    <figure className="w-full sm:w-1/2">
+    <figure className={`w-full ${im.w < 700 ? "sm:w-1/2" : ""}`} style={{ maxWidth: im.w }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/help/image/${im.id}`}

@@ -40,7 +40,8 @@ export type GuideItem = {
 };
 
 // A screenshot attached to a task. The picture itself is fetched from /help/image/<id>.
-export type GuideImage = { id: string; caption: string; w: number; h: number; mime: string };
+// builtin: ships with the app (ids start with "b-"); it cannot be edited or deleted in the editor.
+export type GuideImage = { id: string; caption: string; w: number; h: number; mime: string; builtin?: boolean };
 
 export type SectionKind = "task" | "trouble" | "rules" | "developer" | "glossary" | "contacts" | "news";
 
